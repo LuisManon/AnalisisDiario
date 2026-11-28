@@ -9,6 +9,14 @@
     "provisionalSource": "https://labanca.do/loterias/la-primera/quinielon-dia/2026-11-28/"
   },
   {
+    "date": "2026-11-28",
+    "session": "noche",
+    "number": 26,
+    "drawId": 916,
+    "source": "https://laprimera.do/resultados/",
+    "verification": "confirmed"
+  },
+  {
     "date": "2026-11-27",
     "session": "dia",
     "number": 53,
