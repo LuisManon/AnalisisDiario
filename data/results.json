@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-11-28",
+    "day": "sabado",
+    "numbers": [
+      13,
+      15,
+      21,
+      22,
+      27,
+      28
+    ],
+    "plus": 3,
+    "source": "https://www.loteriasdominicanas.com.do/loteria-leidsa/loto-mas"
+  },
+  {
     "date": "2026-11-25",
     "day": "miercoles",
     "numbers": [
@@ -11,7 +25,7 @@
       40
     ],
     "plus": 11,
-    "source": "https://www.loteriasdominicanas.com.do/loteria-leidsa/loto-mas"
+    "source": "https://www.yelu.do/leidsa/results/loto-mas"
   },
   {
     "date": "2026-11-21",
