@@ -1,0 +1,3933 @@
+{
+  "targetDate": "2026-12-01",
+  "generatedAt": "2026-12-01T01:17:36.898Z",
+  "analysisFrom": "2026-09-15",
+  "analysisTo": "2026-11-30",
+  "sampleSize": 77,
+  "algorithm": "kino-v13.3",
+  "coverageExposure": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    23,
+    23,
+    24,
+    24,
+    24,
+    24,
+    23,
+    24,
+    24,
+    24,
+    23,
+    23,
+    23,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    23,
+    24,
+    23,
+    24,
+    24,
+    23,
+    24,
+    24,
+    23,
+    24,
+    24,
+    24,
+    24,
+    23,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    23,
+    24,
+    24,
+    23,
+    24,
+    24,
+    24,
+    24,
+    24,
+    23,
+    24,
+    24,
+    23,
+    23,
+    24,
+    24,
+    24,
+    24
+  ],
+  "hybridPlan": {
+    "diversified": 160,
+    "directed": 40,
+    "families": 8,
+    "familySize": 5
+  },
+  "excludedByDelay": [],
+  "plays": [
+    {
+      "id": 1,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        10,
+        21,
+        28,
+        42,
+        43,
+        54,
+        67,
+        73,
+        83
+      ],
+      "hot": 3,
+      "middle": 2,
+      "cold": 5
+    },
+    {
+      "id": 2,
+      "profile": "exploratoria",
+      "numbers": [
+        12,
+        21,
+        26,
+        34,
+        35,
+        39,
+        44,
+        46,
+        51,
+        84
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 3,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        12,
+        18,
+        20,
+        25,
+        42,
+        62,
+        74,
+        78,
+        81
+      ],
+      "hot": 5,
+      "middle": 1,
+      "cold": 4
+    },
+    {
+      "id": 4,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        19,
+        29,
+        33,
+        35,
+        36,
+        53,
+        58,
+        60,
+        72
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 5,
+      "profile": "exploratoria",
+      "numbers": [
+        25,
+        28,
+        30,
+        31,
+        40,
+        53,
+        63,
+        66,
+        71,
+        74
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 6,
+      "profile": "exploratoria",
+      "numbers": [
+        7,
+        45,
+        47,
+        50,
+        61,
+        67,
+        72,
+        74,
+        79,
+        84
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 7,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        14,
+        34,
+        41,
+        43,
+        48,
+        49,
+        56,
+        64,
+        70
+      ],
+      "hot": 5,
+      "middle": 1,
+      "cold": 4
+    },
+    {
+      "id": 8,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        11,
+        17,
+        28,
+        29,
+        38,
+        57,
+        65,
+        71,
+        75
+      ],
+      "hot": 3,
+      "middle": 5,
+      "cold": 2
+    },
+    {
+      "id": 9,
+      "profile": "exploratoria",
+      "numbers": [
+        7,
+        17,
+        18,
+        23,
+        32,
+        40,
+        44,
+        49,
+        60,
+        69
+      ],
+      "hot": 5,
+      "middle": 4,
+      "cold": 1
+    },
+    {
+      "id": 10,
+      "profile": "exploratoria",
+      "numbers": [
+        8,
+        16,
+        24,
+        33,
+        37,
+        43,
+        50,
+        61,
+        68,
+        81
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 11,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        6,
+        10,
+        36,
+        40,
+        50,
+        62,
+        68,
+        70,
+        75
+      ],
+      "hot": 2,
+      "middle": 4,
+      "cold": 4
+    },
+    {
+      "id": 12,
+      "profile": "exploratoria",
+      "numbers": [
+        9,
+        10,
+        19,
+        22,
+        27,
+        37,
+        41,
+        44,
+        75,
+        78
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 13,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        9,
+        14,
+        17,
+        25,
+        51,
+        58,
+        76,
+        79,
+        80
+      ],
+      "hot": 3,
+      "middle": 5,
+      "cold": 2
+    },
+    {
+      "id": 14,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        6,
+        9,
+        19,
+        23,
+        37,
+        39,
+        52,
+        65,
+        83
+      ],
+      "hot": 2,
+      "middle": 3,
+      "cold": 5
+    },
+    {
+      "id": 15,
+      "profile": "exploratoria",
+      "numbers": [
+        8,
+        22,
+        45,
+        47,
+        54,
+        69,
+        70,
+        77,
+        83,
+        84
+      ],
+      "hot": 2,
+      "middle": 4,
+      "cold": 4
+    },
+    {
+      "id": 16,
+      "profile": "exploratoria",
+      "numbers": [
+        20,
+        27,
+        30,
+        45,
+        48,
+        49,
+        59,
+        66,
+        68,
+        76
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 17,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        15,
+        17,
+        21,
+        39,
+        55,
+        56,
+        65,
+        71,
+        74
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 18,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        22,
+        28,
+        32,
+        53,
+        55,
+        59,
+        72,
+        73,
+        79
+      ],
+      "hot": 2,
+      "middle": 5,
+      "cold": 3
+    },
+    {
+      "id": 19,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        2,
+        4,
+        20,
+        22,
+        23,
+        26,
+        30,
+        61,
+        80
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 20,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        11,
+        24,
+        27,
+        30,
+        54,
+        74,
+        77,
+        79,
+        82
+      ],
+      "hot": 5,
+      "middle": 3,
+      "cold": 2
+    },
+    {
+      "id": 21,
+      "profile": "exploratoria",
+      "numbers": [
+        8,
+        11,
+        12,
+        31,
+        58,
+        63,
+        64,
+        67,
+        73,
+        75
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 22,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        13,
+        14,
+        20,
+        31,
+        36,
+        52,
+        63,
+        69,
+        77
+      ],
+      "hot": 3,
+      "middle": 5,
+      "cold": 2
+    },
+    {
+      "id": 23,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        13,
+        34,
+        44,
+        55,
+        67,
+        70,
+        76,
+        78,
+        81
+      ],
+      "hot": 2,
+      "middle": 3,
+      "cold": 5
+    },
+    {
+      "id": 24,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        15,
+        21,
+        25,
+        31,
+        52,
+        59,
+        64,
+        80,
+        82
+      ],
+      "hot": 1,
+      "middle": 5,
+      "cold": 4
+    },
+    {
+      "id": 25,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        9,
+        12,
+        21,
+        24,
+        27,
+        29,
+        42,
+        47,
+        50
+      ],
+      "hot": 4,
+      "middle": 4,
+      "cold": 2
+    },
+    {
+      "id": 26,
+      "profile": "exploratoria",
+      "numbers": [
+        18,
+        28,
+        33,
+        40,
+        46,
+        50,
+        52,
+        57,
+        62,
+        76
+      ],
+      "hot": 3,
+      "middle": 2,
+      "cold": 5
+    },
+    {
+      "id": 27,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        3,
+        5,
+        9,
+        17,
+        32,
+        43,
+        54,
+        61,
+        66
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 28,
+      "profile": "exploratoria",
+      "numbers": [
+        7,
+        38,
+        43,
+        49,
+        53,
+        58,
+        59,
+        62,
+        69,
+        74
+      ],
+      "hot": 6,
+      "middle": 2,
+      "cold": 2
+    },
+    {
+      "id": 29,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        7,
+        22,
+        29,
+        33,
+        46,
+        51,
+        64,
+        81,
+        83
+      ],
+      "hot": 5,
+      "middle": 4,
+      "cold": 1
+    },
+    {
+      "id": 30,
+      "profile": "exploratoria",
+      "numbers": [
+        15,
+        23,
+        27,
+        33,
+        36,
+        39,
+        45,
+        50,
+        55,
+        73
+      ],
+      "hot": 2,
+      "middle": 7,
+      "cold": 1
+    },
+    {
+      "id": 31,
+      "profile": "exploratoria",
+      "numbers": [
+        17,
+        18,
+        37,
+        54,
+        65,
+        68,
+        72,
+        73,
+        78,
+        82
+      ],
+      "hot": 0,
+      "middle": 4,
+      "cold": 6
+    },
+    {
+      "id": 32,
+      "profile": "exploratoria",
+      "numbers": [
+        13,
+        24,
+        33,
+        42,
+        44,
+        51,
+        53,
+        56,
+        63,
+        69
+      ],
+      "hot": 5,
+      "middle": 3,
+      "cold": 2
+    },
+    {
+      "id": 33,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        11,
+        19,
+        25,
+        55,
+        62,
+        64,
+        70,
+        77,
+        82
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 34,
+      "profile": "exploratoria",
+      "numbers": [
+        26,
+        27,
+        48,
+        52,
+        54,
+        60,
+        62,
+        75,
+        79,
+        81
+      ],
+      "hot": 4,
+      "middle": 2,
+      "cold": 4
+    },
+    {
+      "id": 35,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        10,
+        15,
+        16,
+        32,
+        42,
+        61,
+        71,
+        82,
+        84
+      ],
+      "hot": 4,
+      "middle": 4,
+      "cold": 2
+    },
+    {
+      "id": 36,
+      "profile": "exploratoria",
+      "numbers": [
+        7,
+        11,
+        23,
+        35,
+        41,
+        52,
+        55,
+        63,
+        68,
+        72
+      ],
+      "hot": 3,
+      "middle": 5,
+      "cold": 2
+    },
+    {
+      "id": 37,
+      "profile": "exploratoria",
+      "numbers": [
+        8,
+        15,
+        20,
+        22,
+        29,
+        36,
+        38,
+        39,
+        44,
+        63
+      ],
+      "hot": 2,
+      "middle": 7,
+      "cold": 1
+    },
+    {
+      "id": 38,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        7,
+        10,
+        24,
+        31,
+        39,
+        57,
+        78,
+        80,
+        82
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 39,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        14,
+        24,
+        29,
+        30,
+        32,
+        35,
+        46,
+        60,
+        67
+      ],
+      "hot": 2,
+      "middle": 5,
+      "cold": 3
+    },
+    {
+      "id": 40,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        8,
+        13,
+        16,
+        19,
+        31,
+        46,
+        47,
+        54,
+        56
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 41,
+      "profile": "exploratoria",
+      "numbers": [
+        13,
+        14,
+        21,
+        29,
+        31,
+        39,
+        59,
+        61,
+        62,
+        75
+      ],
+      "hot": 1,
+      "middle": 6,
+      "cold": 3
+    },
+    {
+      "id": 42,
+      "profile": "exploratoria",
+      "numbers": [
+        16,
+        23,
+        25,
+        28,
+        56,
+        59,
+        70,
+        72,
+        81,
+        83
+      ],
+      "hot": 2,
+      "middle": 4,
+      "cold": 4
+    },
+    {
+      "id": 43,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        5,
+        6,
+        18,
+        20,
+        36,
+        43,
+        45,
+        71,
+        72
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 44,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        11,
+        23,
+        35,
+        43,
+        48,
+        51,
+        60,
+        74,
+        80
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 45,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        10,
+        18,
+        33,
+        38,
+        41,
+        64,
+        66,
+        77,
+        79
+      ],
+      "hot": 5,
+      "middle": 1,
+      "cold": 4
+    },
+    {
+      "id": 46,
+      "profile": "exploratoria",
+      "numbers": [
+        12,
+        16,
+        19,
+        38,
+        40,
+        42,
+        44,
+        70,
+        73,
+        80
+      ],
+      "hot": 6,
+      "middle": 1,
+      "cold": 3
+    },
+    {
+      "id": 47,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        23,
+        35,
+        42,
+        49,
+        56,
+        65,
+        66,
+        75,
+        80
+      ],
+      "hot": 4,
+      "middle": 2,
+      "cold": 4
+    },
+    {
+      "id": 48,
+      "profile": "exploratoria",
+      "numbers": [
+        10,
+        17,
+        34,
+        35,
+        50,
+        59,
+        63,
+        74,
+        78,
+        81
+      ],
+      "hot": 2,
+      "middle": 5,
+      "cold": 3
+    },
+    {
+      "id": 49,
+      "profile": "exploratoria",
+      "numbers": [
+        9,
+        20,
+        24,
+        35,
+        38,
+        43,
+        58,
+        65,
+        73,
+        76
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 50,
+      "profile": "exploratoria",
+      "numbers": [
+        13,
+        15,
+        30,
+        40,
+        45,
+        48,
+        53,
+        57,
+        78,
+        83
+      ],
+      "hot": 1,
+      "middle": 3,
+      "cold": 6
+    },
+    {
+      "id": 51,
+      "profile": "exploratoria",
+      "numbers": [
+        13,
+        18,
+        19,
+        21,
+        30,
+        32,
+        34,
+        61,
+        63,
+        71
+      ],
+      "hot": 2,
+      "middle": 3,
+      "cold": 5
+    },
+    {
+      "id": 52,
+      "profile": "exploratoria",
+      "numbers": [
+        10,
+        28,
+        31,
+        32,
+        37,
+        38,
+        55,
+        68,
+        74,
+        84
+      ],
+      "hot": 2,
+      "middle": 6,
+      "cold": 2
+    },
+    {
+      "id": 53,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        5,
+        11,
+        15,
+        41,
+        47,
+        60,
+        71,
+        76,
+        77
+      ],
+      "hot": 5,
+      "middle": 3,
+      "cold": 2
+    },
+    {
+      "id": 54,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        5,
+        36,
+        37,
+        49,
+        52,
+        54,
+        57,
+        58,
+        79
+      ],
+      "hot": 4,
+      "middle": 2,
+      "cold": 4
+    },
+    {
+      "id": 55,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        12,
+        14,
+        15,
+        23,
+        28,
+        47,
+        61,
+        62,
+        82
+      ],
+      "hot": 2,
+      "middle": 6,
+      "cold": 2
+    },
+    {
+      "id": 56,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        6,
+        8,
+        26,
+        41,
+        53,
+        55,
+        66,
+        69,
+        81
+      ],
+      "hot": 3,
+      "middle": 1,
+      "cold": 6
+    },
+    {
+      "id": 57,
+      "profile": "exploratoria",
+      "numbers": [
+        10,
+        19,
+        21,
+        40,
+        48,
+        50,
+        56,
+        66,
+        72,
+        77
+      ],
+      "hot": 2,
+      "middle": 1,
+      "cold": 7
+    },
+    {
+      "id": 58,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        12,
+        17,
+        24,
+        25,
+        28,
+        34,
+        36,
+        38,
+        75
+      ],
+      "hot": 4,
+      "middle": 5,
+      "cold": 1
+    },
+    {
+      "id": 59,
+      "profile": "exploratoria",
+      "numbers": [
+        10,
+        25,
+        45,
+        47,
+        49,
+        51,
+        52,
+        54,
+        63,
+        68
+      ],
+      "hot": 1,
+      "middle": 7,
+      "cold": 2
+    },
+    {
+      "id": 60,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        12,
+        52,
+        64,
+        66,
+        67,
+        69,
+        74,
+        75,
+        76
+      ],
+      "hot": 5,
+      "middle": 0,
+      "cold": 5
+    },
+    {
+      "id": 61,
+      "profile": "exploratoria",
+      "numbers": [
+        10,
+        25,
+        26,
+        27,
+        28,
+        37,
+        39,
+        49,
+        60,
+        64
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 62,
+      "profile": "exploratoria",
+      "numbers": [
+        21,
+        41,
+        45,
+        58,
+        62,
+        63,
+        65,
+        70,
+        74,
+        76
+      ],
+      "hot": 3,
+      "middle": 2,
+      "cold": 5
+    },
+    {
+      "id": 63,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        11,
+        14,
+        15,
+        18,
+        24,
+        26,
+        52,
+        59,
+        67
+      ],
+      "hot": 2,
+      "middle": 4,
+      "cold": 4
+    },
+    {
+      "id": 64,
+      "profile": "exploratoria",
+      "numbers": [
+        9,
+        20,
+        21,
+        31,
+        33,
+        60,
+        68,
+        75,
+        77,
+        83
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 65,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        11,
+        13,
+        26,
+        60,
+        61,
+        65,
+        69,
+        79,
+        83
+      ],
+      "hot": 3,
+      "middle": 2,
+      "cold": 5
+    },
+    {
+      "id": 66,
+      "profile": "exploratoria",
+      "numbers": [
+        9,
+        14,
+        16,
+        18,
+        31,
+        36,
+        41,
+        44,
+        55,
+        57
+      ],
+      "hot": 3,
+      "middle": 5,
+      "cold": 2
+    },
+    {
+      "id": 67,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        6,
+        34,
+        39,
+        40,
+        58,
+        73,
+        74,
+        82,
+        84
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 68,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        3,
+        16,
+        20,
+        33,
+        39,
+        59,
+        69,
+        79,
+        82
+      ],
+      "hot": 6,
+      "middle": 3,
+      "cold": 1
+    },
+    {
+      "id": 69,
+      "profile": "exploratoria",
+      "numbers": [
+        7,
+        8,
+        13,
+        22,
+        37,
+        45,
+        51,
+        57,
+        67,
+        74
+      ],
+      "hot": 2,
+      "middle": 4,
+      "cold": 4
+    },
+    {
+      "id": 70,
+      "profile": "exploratoria",
+      "numbers": [
+        9,
+        11,
+        17,
+        30,
+        36,
+        42,
+        64,
+        66,
+        79,
+        81
+      ],
+      "hot": 5,
+      "middle": 3,
+      "cold": 2
+    },
+    {
+      "id": 71,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        21,
+        22,
+        31,
+        35,
+        47,
+        49,
+        53,
+        56,
+        78
+      ],
+      "hot": 1,
+      "middle": 5,
+      "cold": 4
+    },
+    {
+      "id": 72,
+      "profile": "exploratoria",
+      "numbers": [
+        7,
+        17,
+        19,
+        20,
+        41,
+        51,
+        52,
+        54,
+        59,
+        84
+      ],
+      "hot": 5,
+      "middle": 4,
+      "cold": 1
+    },
+    {
+      "id": 73,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        4,
+        26,
+        35,
+        37,
+        42,
+        55,
+        63,
+        75,
+        79
+      ],
+      "hot": 5,
+      "middle": 3,
+      "cold": 2
+    },
+    {
+      "id": 74,
+      "profile": "exploratoria",
+      "numbers": [
+        9,
+        29,
+        33,
+        39,
+        49,
+        54,
+        66,
+        70,
+        71,
+        74
+      ],
+      "hot": 4,
+      "middle": 4,
+      "cold": 2
+    },
+    {
+      "id": 75,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        9,
+        18,
+        28,
+        56,
+        64,
+        67,
+        68,
+        77,
+        80
+      ],
+      "hot": 2,
+      "middle": 3,
+      "cold": 5
+    },
+    {
+      "id": 76,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        8,
+        13,
+        17,
+        30,
+        41,
+        52,
+        58,
+        70,
+        72
+      ],
+      "hot": 3,
+      "middle": 2,
+      "cold": 5
+    },
+    {
+      "id": 77,
+      "profile": "exploratoria",
+      "numbers": [
+        30,
+        36,
+        44,
+        46,
+        50,
+        52,
+        61,
+        65,
+        69,
+        78
+      ],
+      "hot": 3,
+      "middle": 2,
+      "cold": 5
+    },
+    {
+      "id": 78,
+      "profile": "exploratoria",
+      "numbers": [
+        7,
+        8,
+        23,
+        34,
+        38,
+        42,
+        61,
+        68,
+        71,
+        76
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 79,
+      "profile": "exploratoria",
+      "numbers": [
+        20,
+        23,
+        25,
+        29,
+        43,
+        47,
+        57,
+        67,
+        70,
+        79
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 80,
+      "profile": "exploratoria",
+      "numbers": [
+        11,
+        12,
+        41,
+        46,
+        49,
+        61,
+        72,
+        77,
+        83,
+        84
+      ],
+      "hot": 6,
+      "middle": 0,
+      "cold": 4
+    },
+    {
+      "id": 81,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        6,
+        11,
+        25,
+        35,
+        46,
+        53,
+        54,
+        68,
+        70
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 82,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        4,
+        30,
+        44,
+        51,
+        57,
+        62,
+        67,
+        71,
+        73
+      ],
+      "hot": 3,
+      "middle": 1,
+      "cold": 6
+    },
+    {
+      "id": 83,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        3,
+        12,
+        17,
+        26,
+        43,
+        48,
+        59,
+        71,
+        77
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 84,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        13,
+        16,
+        45,
+        55,
+        65,
+        75,
+        77,
+        80,
+        81
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 85,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        2,
+        8,
+        15,
+        27,
+        40,
+        46,
+        66,
+        78,
+        83
+      ],
+      "hot": 4,
+      "middle": 2,
+      "cold": 4
+    },
+    {
+      "id": 86,
+      "profile": "exploratoria",
+      "numbers": [
+        9,
+        35,
+        47,
+        51,
+        57,
+        61,
+        64,
+        65,
+        72,
+        82
+      ],
+      "hot": 1,
+      "middle": 5,
+      "cold": 4
+    },
+    {
+      "id": 87,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        14,
+        20,
+        34,
+        41,
+        60,
+        61,
+        62,
+        66,
+        68
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 88,
+      "profile": "exploratoria",
+      "numbers": [
+        17,
+        26,
+        27,
+        31,
+        40,
+        49,
+        54,
+        55,
+        61,
+        76
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 89,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        26,
+        29,
+        43,
+        46,
+        48,
+        50,
+        56,
+        58,
+        73
+      ],
+      "hot": 4,
+      "middle": 2,
+      "cold": 4
+    },
+    {
+      "id": 90,
+      "profile": "exploratoria",
+      "numbers": [
+        18,
+        26,
+        33,
+        34,
+        37,
+        38,
+        47,
+        57,
+        59,
+        75
+      ],
+      "hot": 2,
+      "middle": 3,
+      "cold": 5
+    },
+    {
+      "id": 91,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        6,
+        43,
+        50,
+        51,
+        70,
+        71,
+        79,
+        82,
+        83
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 92,
+      "profile": "exploratoria",
+      "numbers": [
+        12,
+        13,
+        14,
+        16,
+        32,
+        35,
+        38,
+        48,
+        50,
+        53
+      ],
+      "hot": 2,
+      "middle": 6,
+      "cold": 2
+    },
+    {
+      "id": 93,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        25,
+        27,
+        42,
+        51,
+        55,
+        58,
+        61,
+        67,
+        69
+      ],
+      "hot": 4,
+      "middle": 4,
+      "cold": 2
+    },
+    {
+      "id": 94,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        14,
+        19,
+        48,
+        63,
+        69,
+        71,
+        73,
+        81,
+        84
+      ],
+      "hot": 6,
+      "middle": 2,
+      "cold": 2
+    },
+    {
+      "id": 95,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        7,
+        27,
+        28,
+        32,
+        51,
+        62,
+        65,
+        66,
+        84
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 96,
+      "profile": "exploratoria",
+      "numbers": [
+        7,
+        14,
+        16,
+        24,
+        29,
+        39,
+        54,
+        58,
+        68,
+        75
+      ],
+      "hot": 5,
+      "middle": 5,
+      "cold": 0
+    },
+    {
+      "id": 97,
+      "profile": "exploratoria",
+      "numbers": [
+        9,
+        10,
+        28,
+        29,
+        44,
+        46,
+        52,
+        58,
+        59,
+        71
+      ],
+      "hot": 4,
+      "middle": 4,
+      "cold": 2
+    },
+    {
+      "id": 98,
+      "profile": "exploratoria",
+      "numbers": [
+        17,
+        22,
+        24,
+        25,
+        40,
+        41,
+        44,
+        45,
+        79,
+        81
+      ],
+      "hot": 6,
+      "middle": 4,
+      "cold": 0
+    },
+    {
+      "id": 99,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        6,
+        14,
+        16,
+        22,
+        27,
+        28,
+        33,
+        71,
+        78
+      ],
+      "hot": 5,
+      "middle": 3,
+      "cold": 2
+    },
+    {
+      "id": 100,
+      "profile": "exploratoria",
+      "numbers": [
+        8,
+        9,
+        28,
+        30,
+        34,
+        48,
+        62,
+        65,
+        69,
+        82
+      ],
+      "hot": 1,
+      "middle": 3,
+      "cold": 6
+    },
+    {
+      "id": 101,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        5,
+        24,
+        36,
+        37,
+        45,
+        56,
+        62,
+        67,
+        82
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 102,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        19,
+        26,
+        29,
+        43,
+        54,
+        75,
+        76,
+        78,
+        84
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 103,
+      "profile": "exploratoria",
+      "numbers": [
+        9,
+        16,
+        29,
+        46,
+        49,
+        51,
+        55,
+        62,
+        73,
+        80
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 104,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        9,
+        23,
+        37,
+        45,
+        46,
+        53,
+        59,
+        67,
+        84
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 105,
+      "profile": "exploratoria",
+      "numbers": [
+        7,
+        16,
+        25,
+        37,
+        40,
+        42,
+        48,
+        58,
+        60,
+        76
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 106,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        3,
+        6,
+        7,
+        9,
+        14,
+        38,
+        53,
+        73,
+        78
+      ],
+      "hot": 1,
+      "middle": 4,
+      "cold": 5
+    },
+    {
+      "id": 107,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        4,
+        12,
+        22,
+        31,
+        49,
+        50,
+        66,
+        80,
+        83
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 108,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        11,
+        17,
+        19,
+        21,
+        33,
+        47,
+        49,
+        74,
+        76
+      ],
+      "hot": 6,
+      "middle": 2,
+      "cold": 2
+    },
+    {
+      "id": 109,
+      "profile": "exploratoria",
+      "numbers": [
+        15,
+        17,
+        24,
+        43,
+        44,
+        60,
+        64,
+        68,
+        72,
+        84
+      ],
+      "hot": 5,
+      "middle": 4,
+      "cold": 1
+    },
+    {
+      "id": 110,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        19,
+        23,
+        31,
+        42,
+        64,
+        69,
+        70,
+        71,
+        78
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 111,
+      "profile": "exploratoria",
+      "numbers": [
+        10,
+        12,
+        13,
+        23,
+        33,
+        46,
+        56,
+        57,
+        58,
+        81
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 112,
+      "profile": "exploratoria",
+      "numbers": [
+        8,
+        13,
+        15,
+        25,
+        35,
+        36,
+        43,
+        73,
+        80,
+        84
+      ],
+      "hot": 2,
+      "middle": 5,
+      "cold": 3
+    },
+    {
+      "id": 113,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        7,
+        10,
+        12,
+        18,
+        27,
+        29,
+        40,
+        45,
+        55
+      ],
+      "hot": 5,
+      "middle": 3,
+      "cold": 2
+    },
+    {
+      "id": 114,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        11,
+        13,
+        30,
+        31,
+        32,
+        39,
+        42,
+        48,
+        51
+      ],
+      "hot": 2,
+      "middle": 5,
+      "cold": 3
+    },
+    {
+      "id": 115,
+      "profile": "exploratoria",
+      "numbers": [
+        11,
+        32,
+        33,
+        36,
+        51,
+        52,
+        56,
+        70,
+        77,
+        78
+      ],
+      "hot": 2,
+      "middle": 3,
+      "cold": 5
+    },
+    {
+      "id": 116,
+      "profile": "exploratoria",
+      "numbers": [
+        8,
+        12,
+        22,
+        31,
+        32,
+        59,
+        60,
+        65,
+        71,
+        81
+      ],
+      "hot": 3,
+      "middle": 5,
+      "cold": 2
+    },
+    {
+      "id": 117,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        17,
+        46,
+        57,
+        61,
+        63,
+        68,
+        70,
+        80,
+        82
+      ],
+      "hot": 1,
+      "middle": 4,
+      "cold": 5
+    },
+    {
+      "id": 118,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        12,
+        19,
+        20,
+        28,
+        34,
+        37,
+        69,
+        71,
+        72
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 119,
+      "profile": "exploratoria",
+      "numbers": [
+        25,
+        32,
+        34,
+        37,
+        41,
+        48,
+        54,
+        58,
+        67,
+        80
+      ],
+      "hot": 2,
+      "middle": 3,
+      "cold": 5
+    },
+    {
+      "id": 120,
+      "profile": "exploratoria",
+      "numbers": [
+        14,
+        18,
+        24,
+        28,
+        42,
+        45,
+        54,
+        59,
+        60,
+        82
+      ],
+      "hot": 2,
+      "middle": 7,
+      "cold": 1
+    },
+    {
+      "id": 121,
+      "profile": "exploratoria",
+      "numbers": [
+        16,
+        22,
+        26,
+        34,
+        40,
+        42,
+        52,
+        67,
+        68,
+        72
+      ],
+      "hot": 3,
+      "middle": 2,
+      "cold": 5
+    },
+    {
+      "id": 122,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        8,
+        14,
+        39,
+        47,
+        50,
+        60,
+        74,
+        77,
+        80
+      ],
+      "hot": 1,
+      "middle": 6,
+      "cold": 3
+    },
+    {
+      "id": 123,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        21,
+        23,
+        30,
+        40,
+        41,
+        54,
+        59,
+        65,
+        74
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 124,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        3,
+        5,
+        7,
+        25,
+        29,
+        44,
+        47,
+        83,
+        84
+      ],
+      "hot": 5,
+      "middle": 3,
+      "cold": 2
+    },
+    {
+      "id": 125,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        4,
+        8,
+        46,
+        48,
+        56,
+        72,
+        75,
+        76,
+        82
+      ],
+      "hot": 3,
+      "middle": 1,
+      "cold": 6
+    },
+    {
+      "id": 126,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        2,
+        8,
+        31,
+        38,
+        44,
+        45,
+        58,
+        62,
+        64
+      ],
+      "hot": 4,
+      "middle": 4,
+      "cold": 2
+    },
+    {
+      "id": 127,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        13,
+        19,
+        21,
+        24,
+        27,
+        38,
+        39,
+        41,
+        46
+      ],
+      "hot": 6,
+      "middle": 3,
+      "cold": 1
+    },
+    {
+      "id": 128,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        23,
+        31,
+        36,
+        40,
+        51,
+        58,
+        63,
+        79,
+        84
+      ],
+      "hot": 4,
+      "middle": 6,
+      "cold": 0
+    },
+    {
+      "id": 129,
+      "profile": "exploratoria",
+      "numbers": [
+        18,
+        23,
+        27,
+        34,
+        39,
+        41,
+        53,
+        60,
+        70,
+        73
+      ],
+      "hot": 2,
+      "middle": 3,
+      "cold": 5
+    },
+    {
+      "id": 130,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        30,
+        32,
+        39,
+        54,
+        55,
+        56,
+        64,
+        69,
+        83
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 131,
+      "profile": "exploratoria",
+      "numbers": [
+        9,
+        11,
+        16,
+        20,
+        25,
+        35,
+        50,
+        57,
+        66,
+        73
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 132,
+      "profile": "exploratoria",
+      "numbers": [
+        18,
+        29,
+        30,
+        31,
+        43,
+        44,
+        53,
+        61,
+        66,
+        80
+      ],
+      "hot": 2,
+      "middle": 2,
+      "cold": 6
+    },
+    {
+      "id": 133,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        5,
+        22,
+        25,
+        34,
+        50,
+        57,
+        68,
+        69,
+        77
+      ],
+      "hot": 2,
+      "middle": 5,
+      "cold": 3
+    },
+    {
+      "id": 134,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        7,
+        20,
+        21,
+        25,
+        27,
+        36,
+        75,
+        80,
+        81
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 135,
+      "profile": "exploratoria",
+      "numbers": [
+        26,
+        39,
+        42,
+        51,
+        54,
+        57,
+        72,
+        77,
+        78,
+        81
+      ],
+      "hot": 2,
+      "middle": 3,
+      "cold": 5
+    },
+    {
+      "id": 136,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        12,
+        22,
+        32,
+        43,
+        47,
+        63,
+        70,
+        72,
+        75
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 137,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        10,
+        15,
+        27,
+        49,
+        56,
+        59,
+        62,
+        64,
+        78
+      ],
+      "hot": 3,
+      "middle": 2,
+      "cold": 5
+    },
+    {
+      "id": 138,
+      "profile": "exploratoria",
+      "numbers": [
+        8,
+        17,
+        18,
+        19,
+        27,
+        43,
+        65,
+        67,
+        81,
+        82
+      ],
+      "hot": 4,
+      "middle": 2,
+      "cold": 4
+    },
+    {
+      "id": 139,
+      "profile": "exploratoria",
+      "numbers": [
+        14,
+        29,
+        32,
+        36,
+        47,
+        52,
+        66,
+        73,
+        78,
+        83
+      ],
+      "hot": 0,
+      "middle": 5,
+      "cold": 5
+    },
+    {
+      "id": 140,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        12,
+        35,
+        37,
+        40,
+        45,
+        57,
+        61,
+        76,
+        77
+      ],
+      "hot": 2,
+      "middle": 2,
+      "cold": 6
+    },
+    {
+      "id": 141,
+      "profile": "exploratoria",
+      "numbers": [
+        7,
+        10,
+        15,
+        19,
+        21,
+        33,
+        35,
+        55,
+        67,
+        76
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 142,
+      "profile": "exploratoria",
+      "numbers": [
+        10,
+        11,
+        16,
+        22,
+        24,
+        34,
+        48,
+        51,
+        62,
+        83
+      ],
+      "hot": 3,
+      "middle": 2,
+      "cold": 5
+    },
+    {
+      "id": 143,
+      "profile": "exploratoria",
+      "numbers": [
+        15,
+        16,
+        20,
+        30,
+        49,
+        50,
+        64,
+        65,
+        72,
+        75
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 144,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        14,
+        21,
+        22,
+        23,
+        28,
+        43,
+        50,
+        63,
+        69
+      ],
+      "hot": 3,
+      "middle": 6,
+      "cold": 1
+    },
+    {
+      "id": 145,
+      "profile": "exploratoria",
+      "numbers": [
+        16,
+        23,
+        38,
+        39,
+        58,
+        66,
+        76,
+        81,
+        82,
+        83
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 146,
+      "profile": "exploratoria",
+      "numbers": [
+        18,
+        19,
+        42,
+        43,
+        47,
+        52,
+        53,
+        64,
+        74,
+        77
+      ],
+      "hot": 5,
+      "middle": 1,
+      "cold": 4
+    },
+    {
+      "id": 147,
+      "profile": "exploratoria",
+      "numbers": [
+        11,
+        27,
+        36,
+        37,
+        38,
+        44,
+        70,
+        76,
+        82,
+        84
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 148,
+      "profile": "exploratoria",
+      "numbers": [
+        8,
+        10,
+        13,
+        20,
+        28,
+        49,
+        62,
+        63,
+        76,
+        83
+      ],
+      "hot": 2,
+      "middle": 3,
+      "cold": 5
+    },
+    {
+      "id": 149,
+      "profile": "exploratoria",
+      "numbers": [
+        17,
+        35,
+        38,
+        45,
+        52,
+        56,
+        60,
+        64,
+        79,
+        83
+      ],
+      "hot": 2,
+      "middle": 5,
+      "cold": 3
+    },
+    {
+      "id": 150,
+      "profile": "exploratoria",
+      "numbers": [
+        9,
+        26,
+        30,
+        36,
+        48,
+        55,
+        63,
+        67,
+        77,
+        84
+      ],
+      "hot": 1,
+      "middle": 4,
+      "cold": 5
+    },
+    {
+      "id": 151,
+      "profile": "exploratoria",
+      "numbers": [
+        15,
+        19,
+        28,
+        32,
+        40,
+        41,
+        57,
+        65,
+        68,
+        73
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 152,
+      "profile": "exploratoria",
+      "numbers": [
+        19,
+        22,
+        24,
+        40,
+        47,
+        48,
+        58,
+        61,
+        64,
+        67
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 153,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        7,
+        8,
+        22,
+        26,
+        37,
+        48,
+        66,
+        70,
+        73
+      ],
+      "hot": 2,
+      "middle": 1,
+      "cold": 7
+    },
+    {
+      "id": 154,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        16,
+        29,
+        30,
+        35,
+        38,
+        45,
+        51,
+        71,
+        72
+      ],
+      "hot": 3,
+      "middle": 5,
+      "cold": 2
+    },
+    {
+      "id": 155,
+      "profile": "exploratoria",
+      "numbers": [
+        10,
+        24,
+        26,
+        38,
+        44,
+        56,
+        61,
+        71,
+        74,
+        83
+      ],
+      "hot": 4,
+      "middle": 1,
+      "cold": 5
+    },
+    {
+      "id": 156,
+      "profile": "exploratoria",
+      "numbers": [
+        11,
+        18,
+        34,
+        45,
+        46,
+        49,
+        50,
+        53,
+        81,
+        82
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 157,
+      "profile": "exploratoria",
+      "numbers": [
+        20,
+        21,
+        27,
+        50,
+        52,
+        55,
+        56,
+        57,
+        79,
+        84
+      ],
+      "hot": 4,
+      "middle": 2,
+      "cold": 4
+    },
+    {
+      "id": 158,
+      "profile": "exploratoria",
+      "numbers": [
+        7,
+        9,
+        32,
+        44,
+        57,
+        59,
+        63,
+        66,
+        76,
+        81
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 159,
+      "profile": "exploratoria",
+      "numbers": [
+        10,
+        35,
+        39,
+        42,
+        50,
+        54,
+        62,
+        69,
+        72,
+        80
+      ],
+      "hot": 2,
+      "middle": 4,
+      "cold": 4
+    },
+    {
+      "id": 160,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        12,
+        20,
+        23,
+        33,
+        44,
+        47,
+        48,
+        51,
+        54
+      ],
+      "hot": 4,
+      "middle": 4,
+      "cold": 2
+    },
+    {
+      "id": 161,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        5,
+        15,
+        17,
+        25,
+        36,
+        42,
+        49,
+        66,
+        75
+      ],
+      "hot": 4,
+      "middle": 4,
+      "cold": 2
+    },
+    {
+      "id": 162,
+      "profile": "exploratoria",
+      "numbers": [
+        10,
+        21,
+        25,
+        33,
+        34,
+        37,
+        44,
+        53,
+        68,
+        80
+      ],
+      "hot": 2,
+      "middle": 2,
+      "cold": 6
+    },
+    {
+      "id": 163,
+      "profile": "exploratoria",
+      "numbers": [
+        8,
+        36,
+        40,
+        41,
+        55,
+        60,
+        62,
+        65,
+        69,
+        73
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 164,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        8,
+        14,
+        15,
+        34,
+        40,
+        45,
+        49,
+        65,
+        75
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 165,
+      "profile": "exploratoria",
+      "numbers": [
+        28,
+        31,
+        35,
+        37,
+        38,
+        53,
+        55,
+        63,
+        67,
+        78
+      ],
+      "hot": 0,
+      "middle": 6,
+      "cold": 4
+    },
+    {
+      "id": 166,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        8,
+        16,
+        33,
+        52,
+        57,
+        60,
+        62,
+        65,
+        69
+      ],
+      "hot": 3,
+      "middle": 1,
+      "cold": 6
+    },
+    {
+      "id": 167,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        16,
+        18,
+        23,
+        24,
+        30,
+        46,
+        53,
+        59,
+        68
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 168,
+      "profile": "exploratoria",
+      "numbers": [
+        28,
+        35,
+        37,
+        38,
+        46,
+        53,
+        64,
+        67,
+        74,
+        76
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 169,
+      "profile": "exploratoria",
+      "numbers": [
+        15,
+        20,
+        27,
+        31,
+        39,
+        40,
+        49,
+        54,
+        74,
+        81
+      ],
+      "hot": 6,
+      "middle": 4,
+      "cold": 0
+    },
+    {
+      "id": 170,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        7,
+        18,
+        19,
+        22,
+        24,
+        30,
+        53,
+        58,
+        59
+      ],
+      "hot": 5,
+      "middle": 2,
+      "cold": 3
+    },
+    {
+      "id": 171,
+      "profile": "exploratoria",
+      "numbers": [
+        12,
+        15,
+        31,
+        39,
+        40,
+        49,
+        61,
+        63,
+        69,
+        81
+      ],
+      "hot": 5,
+      "middle": 4,
+      "cold": 1
+    },
+    {
+      "id": 172,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        8,
+        10,
+        21,
+        30,
+        33,
+        34,
+        44,
+        56,
+        68
+      ],
+      "hot": 2,
+      "middle": 2,
+      "cold": 6
+    },
+    {
+      "id": 173,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        13,
+        32,
+        43,
+        56,
+        57,
+        72,
+        74,
+        82,
+        84
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 174,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        13,
+        20,
+        29,
+        34,
+        39,
+        45,
+        46,
+        65,
+        75
+      ],
+      "hot": 3,
+      "middle": 5,
+      "cold": 2
+    },
+    {
+      "id": 175,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        4,
+        10,
+        19,
+        33,
+        34,
+        68,
+        72,
+        77,
+        79
+      ],
+      "hot": 4,
+      "middle": 2,
+      "cold": 4
+    },
+    {
+      "id": 176,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        7,
+        14,
+        24,
+        26,
+        29,
+        47,
+        48,
+        51,
+        58
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 177,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        11,
+        15,
+        47,
+        64,
+        71,
+        75,
+        80,
+        83,
+        84
+      ],
+      "hot": 6,
+      "middle": 2,
+      "cold": 2
+    },
+    {
+      "id": 178,
+      "profile": "exploratoria",
+      "numbers": [
+        12,
+        23,
+        26,
+        37,
+        38,
+        60,
+        62,
+        63,
+        71,
+        78
+      ],
+      "hot": 2,
+      "middle": 4,
+      "cold": 4
+    },
+    {
+      "id": 179,
+      "profile": "exploratoria",
+      "numbers": [
+        16,
+        22,
+        36,
+        40,
+        41,
+        55,
+        59,
+        60,
+        73,
+        77
+      ],
+      "hot": 3,
+      "middle": 5,
+      "cold": 2
+    },
+    {
+      "id": 180,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        2,
+        4,
+        32,
+        33,
+        68,
+        74,
+        77,
+        79,
+        80
+      ],
+      "hot": 5,
+      "middle": 3,
+      "cold": 2
+    },
+    {
+      "id": 181,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        6,
+        7,
+        12,
+        17,
+        18,
+        22,
+        30,
+        58,
+        68
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 182,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        11,
+        13,
+        14,
+        18,
+        26,
+        42,
+        45,
+        51,
+        79
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 183,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        9,
+        11,
+        15,
+        42,
+        50,
+        64,
+        66,
+        71,
+        83
+      ],
+      "hot": 5,
+      "middle": 3,
+      "cold": 2
+    },
+    {
+      "id": 184,
+      "profile": "exploratoria",
+      "numbers": [
+        5,
+        12,
+        17,
+        28,
+        35,
+        37,
+        53,
+        67,
+        76,
+        78
+      ],
+      "hot": 2,
+      "middle": 3,
+      "cold": 5
+    },
+    {
+      "id": 185,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        14,
+        32,
+        43,
+        46,
+        72,
+        78,
+        80,
+        82,
+        84
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 186,
+      "profile": "exploratoria",
+      "numbers": [
+        2,
+        6,
+        7,
+        12,
+        18,
+        22,
+        23,
+        24,
+        56,
+        59
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 187,
+      "profile": "exploratoria",
+      "numbers": [
+        6,
+        13,
+        18,
+        21,
+        26,
+        29,
+        33,
+        45,
+        48,
+        79
+      ],
+      "hot": 2,
+      "middle": 3,
+      "cold": 5
+    },
+    {
+      "id": 188,
+      "profile": "exploratoria",
+      "numbers": [
+        27,
+        32,
+        36,
+        41,
+        52,
+        55,
+        59,
+        60,
+        69,
+        73
+      ],
+      "hot": 3,
+      "middle": 5,
+      "cold": 2
+    },
+    {
+      "id": 189,
+      "profile": "exploratoria",
+      "numbers": [
+        7,
+        13,
+        21,
+        24,
+        26,
+        29,
+        47,
+        48,
+        62,
+        79
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 190,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        5,
+        9,
+        16,
+        25,
+        42,
+        49,
+        50,
+        66,
+        76
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 191,
+      "profile": "exploratoria",
+      "numbers": [
+        11,
+        13,
+        14,
+        20,
+        32,
+        43,
+        57,
+        72,
+        78,
+        82
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 192,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        13,
+        17,
+        32,
+        52,
+        56,
+        65,
+        70,
+        82,
+        84
+      ],
+      "hot": 2,
+      "middle": 4,
+      "cold": 4
+    },
+    {
+      "id": 193,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        9,
+        25,
+        42,
+        50,
+        61,
+        64,
+        66,
+        75,
+        83
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 194,
+      "profile": "exploratoria",
+      "numbers": [
+        3,
+        8,
+        16,
+        27,
+        33,
+        41,
+        43,
+        60,
+        65,
+        83
+      ],
+      "hot": 5,
+      "middle": 1,
+      "cold": 4
+    },
+    {
+      "id": 195,
+      "profile": "exploratoria",
+      "numbers": [
+        17,
+        20,
+        22,
+        28,
+        30,
+        41,
+        53,
+        58,
+        70,
+        73
+      ],
+      "hot": 3,
+      "middle": 3,
+      "cold": 4
+    },
+    {
+      "id": 196,
+      "profile": "exploratoria",
+      "numbers": [
+        4,
+        11,
+        36,
+        56,
+        57,
+        60,
+        70,
+        77,
+        81,
+        84
+      ],
+      "hot": 4,
+      "middle": 2,
+      "cold": 4
+    },
+    {
+      "id": 197,
+      "profile": "exploratoria",
+      "numbers": [
+        1,
+        2,
+        4,
+        19,
+        34,
+        51,
+        55,
+        77,
+        79,
+        80
+      ],
+      "hot": 4,
+      "middle": 3,
+      "cold": 3
+    },
+    {
+      "id": 198,
+      "profile": "exploratoria",
+      "numbers": [
+        14,
+        21,
+        24,
+        26,
+        29,
+        31,
+        46,
+        47,
+        48,
+        73
+      ],
+      "hot": 2,
+      "middle": 4,
+      "cold": 4
+    },
+    {
+      "id": 199,
+      "profile": "exploratoria",
+      "numbers": [
+        23,
+        35,
+        37,
+        38,
+        44,
+        46,
+        53,
+        63,
+        71,
+        78
+      ],
+      "hot": 3,
+      "middle": 4,
+      "cold": 3
+    },
+    {
+      "id": 200,
+      "profile": "exploratoria",
+      "numbers": [
+        15,
+        27,
+        31,
+        38,
+        54,
+        61,
+        63,
+        69,
+        74,
+        81
+      ],
+      "hot": 4,
+      "middle": 5,
+      "cold": 1
+    }
+  ],
+  "prizes": [
+    {
+      "hits": 10,
+      "amount": 25000000
+    },
+    {
+      "hits": 9,
+      "amount": 200000
+    },
+    {
+      "hits": 8,
+      "amount": 10000
+    },
+    {
+      "hits": 7,
+      "amount": 1000
+    },
+    {
+      "hits": 6,
+      "amount": 300
+    },
+    {
+      "hits": 5,
+      "amount": 60
+    },
+    {
+      "hits": 0,
+      "amount": 80
+    }
+  ]
+}
