@@ -7839,5 +7839,65 @@
       "hits": 0,
       "amount": 80
     }
-  ]
+  ],
+  "prizeDrawNumbers": [
+    2,
+    9,
+    10,
+    11,
+    13,
+    15,
+    29,
+    36,
+    39,
+    41,
+    42,
+    45,
+    46,
+    47,
+    51,
+    58,
+    63,
+    66,
+    70,
+    76
+  ],
+  "prizeSummary": {
+    "groups": [
+      {
+        "hits": 6,
+        "amount": 300,
+        "count": 1,
+        "total": 300
+      },
+      {
+        "hits": 5,
+        "amount": 60,
+        "count": 8,
+        "total": 480
+      },
+      {
+        "hits": 0,
+        "amount": 80,
+        "count": 10,
+        "total": 800
+      }
+    ],
+    "total": 1580,
+    "winningPlays": 19,
+    "maxHits": 6,
+    "histogram": [
+      10,
+      40,
+      61,
+      54,
+      26,
+      8,
+      1,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
 }
