@@ -9,6 +9,14 @@
     "provisionalSource": "https://labanca.do/loterias/la-primera/quinielon-dia/2026-12-04/"
   },
   {
+    "date": "2026-12-04",
+    "session": "noche",
+    "number": 24,
+    "drawId": 922,
+    "source": "https://laprimera.do/resultados/",
+    "verification": "confirmed"
+  },
+  {
     "date": "2026-12-03",
     "session": "dia",
     "number": 54,
