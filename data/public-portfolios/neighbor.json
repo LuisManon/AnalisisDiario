@@ -1,11 +1,47 @@
 {
   "version": 1,
-  "sourceVersion": "51cdd26274e6a0f6d69383751882a6da42f6aa5746446afd6a4b702c5a3ce131",
+  "sourceVersion": "2a9656a4c2d859f97d4fe446f7adf0ec5e692fa3e854a7154ccec241fae0328c",
   "startDate": "2026-11-18",
   "snapshots": [
     {
-      "targetDate": "2026-12-03",
+      "targetDate": "2026-12-04",
       "playCount": 200
+    },
+    {
+      "targetDate": "2026-12-03",
+      "playCount": 200,
+      "prizeSummary": {
+        "groups": [
+          {
+            "hits": 5,
+            "amount": 60,
+            "count": 7,
+            "total": 420
+          },
+          {
+            "hits": 0,
+            "amount": 80,
+            "count": 8,
+            "total": 640
+          }
+        ],
+        "total": 1060,
+        "winningPlays": 15,
+        "maxHits": 5,
+        "histogram": [
+          8,
+          41,
+          62,
+          53,
+          29,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
     },
     {
       "targetDate": "2026-12-02",
