@@ -9,6 +9,14 @@
     "provisionalSource": "https://labanca.do/loterias/la-primera/quinielon-dia/2026-12-05/"
   },
   {
+    "date": "2026-12-05",
+    "session": "noche",
+    "number": 98,
+    "drawId": 923,
+    "source": "https://laprimera.do/resultados/",
+    "verification": "confirmed"
+  },
+  {
     "date": "2026-12-04",
     "session": "dia",
     "number": 75,
