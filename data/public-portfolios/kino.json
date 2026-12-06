@@ -1,8 +1,41 @@
 {
   "version": 1,
-  "sourceVersion": "5dbf4bc15cc986f576fc03fa5ba6e74171543cedf70cb7124758c5c17715d92a",
-  "latestDate": "2026-12-04",
+  "sourceVersion": "6b161a1ae763f139705da59dd9988f6cba56b4d5b17d4e64bc4042c686c6aa24",
+  "latestDate": "2026-12-05",
   "snapshots": [
+    {
+      "targetDate": "2026-12-06",
+      "prizes": [
+        {
+          "hits": 10,
+          "amount": 25000000
+        },
+        {
+          "hits": 9,
+          "amount": 200000
+        },
+        {
+          "hits": 8,
+          "amount": 10000
+        },
+        {
+          "hits": 7,
+          "amount": 1000
+        },
+        {
+          "hits": 6,
+          "amount": 300
+        },
+        {
+          "hits": 5,
+          "amount": 60
+        },
+        {
+          "hits": 0,
+          "amount": 80
+        }
+      ]
+    },
     {
       "targetDate": "2026-12-05",
       "prizes": [
@@ -34,7 +67,28 @@
           "hits": 0,
           "amount": 80
         }
-      ]
+      ],
+      "prizeSummary": {
+        "groups": [
+          {
+            "amount": 300,
+            "count": 2,
+            "total": 600
+          },
+          {
+            "amount": 80,
+            "count": 16,
+            "total": 1280
+          },
+          {
+            "amount": 60,
+            "count": 8,
+            "total": 480
+          }
+        ],
+        "winningPlays": 26,
+        "total": 2360
+      }
     },
     {
       "targetDate": "2026-12-04",
