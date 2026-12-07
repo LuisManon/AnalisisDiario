@@ -10,6 +10,7 @@ export function assertKinoSnapshotTransition(previous: KinoSnapshot | null, next
   const base = (snapshot: KinoSnapshot) => {
     const copy = { ...snapshot }; delete copy.prizeSummary; delete copy.prizeDrawNumbers; return copy;
   };
+  if (previous && (previous.algorithm === "kino-v14" || next.algorithm === "kino-v14") && !isDeepStrictEqual(base(previous),base(next))) throw new Error("Una cartera emitida de V14 no puede regenerarse ni sustituir una emisión anterior.");
   if ((!previous || !isDeepStrictEqual(base(previous), base(next))) && now.getTime() >= deadline) throw new Error("La cartera Kino cerró antes de guardar.");
   if (previous && next.prizeSummary && !isDeepStrictEqual(base(previous), base(next))) throw new Error("Congelar premios no autoriza cambiar la cartera.");
 }

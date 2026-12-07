@@ -38,3 +38,7 @@ La vista ±1 comienza en KINO_NEIGHBOR_START, en [su módulo de constantes](../.
 [readDataFile, compareAndSwapDataFile y updateDataFile](../../lib/data-file-store.ts) seleccionan backend. El merge de resultados vuelve a leer la revisión tras un conflicto; no borra fechas ajenas a la entrada. CAS no determina cuál fuente contradictoria dice la verdad. GitHub requerido y ausente no debe sustituirse silenciosamente por una copia local antigua.
 
 La cartera y sus índices no forman una transacción global. [check:data](../../scripts/check-data-integrity.ts) valida offline sin reparar. Los adaptadores no son una barrera ante un script que los eluda: esa excepción está registrada en [riesgos](risks.md). No modificar datos para hacer pasar una auditoría.
+
+## Kino V14: nueva emisión prospectiva
+
+[Ranking y rangos V14](../experimentos/super-kino/ranking-rangos-v14/PROTOCOLO.md) comienza el 08/12/2026 para nuevas carteras de 200 combinaciones de 10. Conserva ranking, factores, candidatos, rangos y semilla por fecha. No sustituye una emisión ya existente, ni convierte carteras V13.3 a V14. Cada reintento conserva el registro emitido, aunque cambie el historial disponible. Los lectores y premios siguen admitiendo las versiones anteriores y la vista ±1 conserva su propio contrato.

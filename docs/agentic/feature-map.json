@@ -408,7 +408,7 @@
       "title": "Carteras, premios y calendario Kino",
       "status": "active",
       "owner": "ingeniero-software",
-      "summary": "Snapshots por fecha, detalle, calendario derivado, postgame y exportación TXT.",
+      "summary": "Carteras versionadas; V14 prospectiva con ranking, concentración por rangos y rotación dinámica de 200 combinaciones, preservando emisiones y premios históricos.",
       "sources": [
         {
           "path": "lib/super-kino.ts",
@@ -425,13 +425,22 @@
         {
           "path": "components/SuperKinoDashboard.tsx",
           "anchor": "function download"
+        },
+        {
+          "path": "lib/kino-ranked-ranges.ts",
+          "anchor": "buildKinoRankedPortfolio"
+        },
+        {
+          "path": "components/KinoRankingSummary.tsx",
+          "anchor": "KinoRankingSummary"
         }
       ],
       "tests": [
         "tests/super-kino.test.ts",
         "tests/kino-recorded-result.test.ts",
         "tests/portfolio-index.test.ts",
-        "tests/storage-concurrency.test.ts"
+        "tests/storage-concurrency.test.ts",
+        "tests/kino-ranked-ranges.test.ts"
       ],
       "rules": [
         "history",
@@ -452,7 +461,8 @@
         }
       ],
       "docs": [
-        "docs/agentic/architecture.md"
+        "docs/agentic/architecture.md",
+        "docs/experimentos/super-kino/ranking-rangos-v14/PROTOCOLO.md"
       ]
     },
     {

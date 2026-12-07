@@ -38,7 +38,8 @@
     "lib/kino-math.ts",
     "lib/stats.ts",
     "lib/super-kino-v133.ts",
-    "lib/loto-portfolio-view.ts"
+    "lib/loto-portfolio-view.ts",
+    "lib/kino-ranked-ranges.ts"
   ],
   "protectedAlgorithms": {
     "lib/game.ts": {
@@ -84,7 +85,7 @@
       "function:evaluateVirtualTicket": "36ed453a9258af48affccb1b6452fa7f3d99833a13fc3c30eac9bfe816943f04"
     },
     "lib/super-kino.ts": {
-      "module": "d7ac4ff89cf1ecdedccd9a307c967fca95d298bde6ffa7159f216d92820220c6",
+      "module": "d24ee21bc8c9028a0e23521d3912c7ab22ba46f304b53a7c4b2d920c443c52e1",
       "constant:KINO_OFFICIAL": "8a4f122238dd189900b3772ff466f06842474cdb4edf06610107a3695b8d6427",
       "constant:KINO_ANALYSIS_START": "918ad75fe37202c6d8e306f4019d5fea852e72fb75aae73cff50f3d1cd6e2e3a",
       "constant:KINO_CANDIDATE_START": "bf253a0ae8de03aa5d8511050196f1032ff74d2010f83e689b41c1bad94fea67",
@@ -97,7 +98,7 @@
       "constant:KINO_STRATEGIC_EXCLUSION_START": "dca4a87c4d36555251e4dfe2b41ed01549438ad85ca19d82e9afe5cbfe411dea",
       "constant:KINO_STRATEGY_VERSION": "082c8e935f18893217ea763c95d5fcc601d4e9bd099b5490a926356142e42ee3",
       "function:kinoStrategyVersionForDate": "0d0dc83b9c7f6ae60889e8630e7b58e6d7befab5e77ed131763c4dbca007a5d5",
-      "function:kinoAlgorithmForDate": "e61cc588ae9d440f9087a27ed05a07007b59271fbf3ae8247706916d92deb0d9",
+      "function:kinoAlgorithmForDate": "b4a834719151572183ffe6f7faf2b30374cd30560d620efcf4d5940fca6b2818",
       "constant:kinoDrawSchema": "100a180b01c7dfc33fab897278618199602c25241161073a1056350cd6929914",
       "constant:kinoResultsSchema": "d37da652672193ebabb8318e9e75e0130b87ab192af2d55cf194d09a72a13292",
       "constant:kinoPrizes": "d3ed137700c40a7bfc968cbbddc8c37bc753f9d56861a70360367fd6940d466e",
@@ -139,12 +140,12 @@
       "constant:kinoQuickHotSchema": "1394c725b8273c98a1aede31909fef29bdc2f885b62d6d8637f4be7e7019a683",
       "constant:kinoPrizeSummarySchema": "78b93e5c3dc4c8619748bc522670f9d1498b21aa1c0314846f7fd25d17c16c13",
       "constant:overlapKinoPlays": "404b9eb06817fd2c0ff7ebbb983de9517a6fa56188be63355b7e1e7968237e9c",
-      "constant:kinoSnapshotSchema": "138a7c5e0eef7bfb6fe89096768cee9ccd3cc02c1c0557fd5c9c069381893f21",
-      "function:formatKinoPortfolioText": "13240cff49fe03b69da3024d74638a74e83c454235959b7be1ab2991559fddf9",
+      "constant:kinoSnapshotSchema": "65df921d75818a2efab4065442c91b8142c7e38e0551540add5dd057d552defc",
+      "function:formatKinoPortfolioText": "e984c303338bb42e4d9ebad8763a3781cb282701b8bcbd1b41e7577eb2219ba7",
       "function:kinoOneMonthCutoff": "5fe7223010342be1f3530dbd96d1fe9f8658e446b7f375196235082756f7f577",
       "function:kinoNineDayCutoff": "31d0fc6e57f4d32c15fae9e82fe6ebc15618a3af25246bbcc56e227d9cab281f",
       "function:getKinoStaleNumbers": "a899ab9203612f3c723d3159d87ef09edc39359bd98bc5690a35a8919205a5cc",
-      "function:buildKinoSnapshotForAlgorithm": "bdfed0048dbfb648b17df5d9ce539aa4e15ba5dd48f2a119f5c74e5ca27fbc23",
+      "function:buildKinoSnapshotForAlgorithm": "94969a7218702411ffe31104e8bf6b71113f8b0487e4bd56d648408768d98339",
       "function:buildKinoSnapshot": "23f02b9e9a84df00e2dd7fcb477e406eb0fcd50bc039b91a480b4c02728c4c25",
       "function:buildKinoV94RetrospectiveSnapshot": "7df9e761f1525bbbccfee3a7eecb7db04d5763f6308a54dface2ad7407f4fd48",
       "function:buildKinoV10RetrospectiveSnapshot": "9f876b6c76f6a48f53c384a5c9071b2cf28fe1c77ea766e79d0f65b9241bb33a",
@@ -153,7 +154,8 @@
       "function:buildKinoPostgame": "fdc26b98e62c934d5d1ae92cc16816c7b514353e272bd735c3a3cbd5f882e655",
       "function:summarizeKinoPrizes": "1e44719b16673a739085cabee34619eed80f0fd4ae334a5ee50dd384259860cd",
       "function:freezeKinoPrizeSummaries": "d33b461eeb99cc9db8295f2553e077fd481ec8b3f7d2d9d6afe70b3a4f93a7bc",
-      "function:parseKinoArchive": "33f78baef36b94b187522a8a6187c5b9093e72a7dc0467c0c3d3bd3790c7c052"
+      "function:parseKinoArchive": "33f78baef36b94b187522a8a6187c5b9093e72a7dc0467c0c3d3bd3790c7c052",
+      "function:buildKinoRankedSnapshot": "35f29fc74b60dd72235dd4ec69061bbff59abc547c6c83ac032527031221ad1b"
     },
     "lib/quinielon-distributor.ts": {
       "module": "afb0053ccc079f066bb19ca0249401cc2f7331d82f2ade603995e966a6a598f4",
@@ -233,6 +235,31 @@
       "function:publicationWindow": "1828fe08d054528589580e41cd037912cf9f7c783163938f0ae8d9462280cf44",
       "function:latestPublishedSlot": "c304190898129b601cd25136ef349ea073e2b099ebd87d77de4319650d8a3e5d",
       "function:canGenerateLotoPortfolio": "0a829db78877516516bbb5bf23eeda41443ab3a9e3921e666852743906a71cef"
+    },
+    "lib/kino-ranked-ranges.ts": {
+      "module": "4d56a503babbde517fc879751090fe385ebabecc0534e346f2c3e97598d4273f",
+      "constant:KINO_V14_START": "a06142d961b7bc94ef5ba039980719fc9250cc47045d54947234fca7349cf36c",
+      "constant:KINO_RANKED_VERSION": "b301729a82019e13bc5ab30b9a8599d6f6a93155691b7b71c593d8912eec6e9c",
+      "constant:KINO_RANKED_WEIGHTS": "803c9c961cc699080ae0240be3df89244442da882fd7ada0bf739377e33bf49b",
+      "constant:KINO_RANKED_BANDS": "75ef3b1ad106e0fba5e4b9a5c2023cc232d5d56a866f77a5e2dc2c17ca6ea6aa",
+      "constant:bandFor": "41ead3281a046b630a582384b65cbe628fb58a09b61e517bfba57ed0716aa7e0",
+      "constant:percentile": "8573c6bf54b7adfb0d6959755d453dad2ffd13a8f8d6517b93c34e70356e34d8",
+      "constant:seedFor": "9ee56a1a8addea2ae0691ea35f53633cf62cd858c85f5c18f2edeb73fef5926b",
+      "constant:factorsSchema": "9a5bd3dc8345f6075acba26eb214fcbe5e8f0a6a0ddcc4dab764f700f299021b",
+      "constant:rowSchema": "777a40a93d975bf62d88831b938f8c5ac4f5cb68b092fb4ea89e67850c7411e4",
+      "constant:bandSchema": "579ee94b85420d516c5a1eeaffe3971e5a8792554bebd86dbca750223f988070",
+      "constant:modelBase": "0170c70cd32f20e414896bafc59568ba3af82e5c2df8bbb4e674717161cd94f5",
+      "constant:scoreFor": "60dedd0f14656e8f8f36b999366e412fb3e648e86730f4eeb8907b89c5ee1152",
+      "constant:rowOrder": "03f3e3b48c9ad9a5e1ca64e12027b11fb88f6d5d19ab56235e1d51b82f3325f7",
+      "constant:close": "349fe1da59caffebc8e127f8c28274817e4166218fa7fb5094e220767724e0d6",
+      "function:rangeScores": "6f33d7b9704d38ff8965038841f97189b92270d0cbbc029033c18fdab71d5e10",
+      "function:candidateNumbers": "6a4f0c2a82b4242e2aafd01b5c449db8e1051c696119ddb5a1335e10f6ede663",
+      "constant:kinoRankedModelSchema": "a72b6e4da9f20a91e4f6738d64de8c7f3119f698a9c43f27fef56d68350291a5",
+      "function:buildKinoRankedModel": "64d441baf987c703898472c8634a0b2747dda73a23c67d6534f22e728e5b8858",
+      "function:randomFor": "ff9e3a19d7f19a57601d18126024a13fd88a6cc6d73f046cad40c1e7618be76e",
+      "constant:pattern": "9b91c3e31b8209e6ed470775d16322bc4b9d1e6c1a43797c46e0785743be2e13",
+      "function:buildKinoRankedPortfolio": "6b6fd7fe0a0dca7c974d21b5ecbbb336d4cd40ad03826228daac48d4ab68070c",
+      "function:kinoRankedPortfolioIssues": "49805f78a67047f46f4b295ae0d59e46f13d2def207e3e6cd598aecf52561561"
     }
   }
 }

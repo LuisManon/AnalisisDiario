@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { buildPublicPortfolioIndexes } from "../lib/portfolio-index.ts";
 import { kinoSnapshotSchema, kinoResultsSchema } from "../lib/super-kino.ts";
 import { kinoNeighborSchema } from "../lib/super-kino-neighbor.ts";
+import { kinoV14Fixture } from "../tests/helpers/kino-v14-fixture.ts";
 import { lotoFixture } from "../tests/helpers/loto-fixture.ts";
 import { artifactsDirectory, fixtureEnvironment } from "../tests/e2e/support/safety.ts";
 
@@ -18,7 +19,10 @@ const scenario = JSON.parse(await fs.readFile(path.join(project, "tests/e2e/fixt
 const files: Record<string, unknown> = scenario.files;
 const olderLoto = { ...lotoFixture(), targetDate: "2026-11-21", targetDay: "sabado", generatedAt: "2026-11-20T12:37:00.000Z" };
 files["data/portfolio-history.json"] = [lotoFixture(), olderLoto];
-const kino = ["2026-11-25", "2026-11-24"].map(date => kinoSnapshotSchema.parse(files[`data/super-kino-portfolios/${date}.json`]));
+const ranked = kinoV14Fixture();
+files[`data/super-kino-portfolios/${ranked.targetDate}.json`] = ranked;
+files["data/super-kino-portfolios/index.json"] = [ranked.targetDate, ...(files["data/super-kino-portfolios/index.json"] as string[])];
+const kino = [ranked, ...["2026-11-25", "2026-11-24"].map(date => kinoSnapshotSchema.parse(files[`data/super-kino-portfolios/${date}.json`]))];
 const neighbor = ["2026-11-25", "2026-11-24"].map(date => kinoNeighborSchema.parse(files[`data/super-kino-neighbor-portfolios/${date}.json`]));
 const indexes = buildPublicPortfolioIndexes(kino, neighbor, kinoResultsSchema.parse(files["data/super-kino-results.json"]), "2026-11-18");
 files["data/public-portfolios/kino.json"] = indexes.kino; files["data/public-portfolios/neighbor.json"] = indexes.neighbor;

@@ -173,3 +173,19 @@
 .quinielonProspects details { margin: 16px 0 24px; color: #64748b; font-size: .8rem; }
 .quinielonProspects summary { cursor: pointer; color: #334e82; font-weight: 700; }
 @media (max-width: 700px) { .quinielonProspectSessions { grid-template-columns: minmax(0, 1fr); } }
+
+.kinoRankingSummary { padding: 18px; margin: 18px 0; border: 1px solid #dce3ed; border-radius: 12px; background: #f8fafc; }
+.kinoRankingSummary > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.kinoRankingSummary h3, .kinoRankingSummary h4 { margin: 6px 0 10px; color: #334e82; }
+.kinoRankingSummary small { color: #64748b; line-height: 1.5; }
+.kinoRankingRanges { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+.kinoRankingRanges > span { display: grid; gap: 4px; padding: 12px; border: 1px solid #c8d5e8; border-radius: 9px; color: #334e82; background: #eef3fb; }
+.kinoRankingList { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0; margin: 12px 0; }
+.kinoRankingList li { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; }
+.kinoRankingList li > strong { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 50%; background: #e8eef7; color: #334e82; }
+.kinoRankingList li > div { min-width: 0; display: grid; gap: 3px; }
+.kinoRankingList b { color: #334e82; font-size: .85rem; }
+.kinoRankingList span, .kinoRankingList small { font-size: .75rem; }
+.kinoRankingSummary summary { cursor: pointer; font-weight: 700; color: #334e82; }
+.kinoRankingSummary details > small { overflow-wrap: anywhere; }
+@media (max-width: 700px) { .kinoRankingList { grid-template-columns: minmax(0, 1fr); } .kinoRankingSummary { padding: 14px; } }

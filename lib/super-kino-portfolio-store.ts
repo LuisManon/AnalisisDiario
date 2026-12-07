@@ -1,3 +1,4 @@
+import { KINO_V14_START } from "./kino-ranked-ranges.ts";
 import { isReadOnlyDeployment } from "./deployment-mode.ts";
 import { assertKinoSnapshotTransition } from "./kino-snapshot-transition.ts";
 import { z } from "zod";
@@ -118,6 +119,7 @@ export async function getKinoPortfolio(results: KinoDraw[], now = new Date(), re
     }
 
     const existing = snapshots.find(s => s.targetDate === targetDate);
+    if (existing && targetDate >= KINO_V14_START) return { current: existing, snapshots };
     const expectedAlgorithm = kinoAlgorithmForDate(targetDate);
     const expectedStrategyVersion = kinoStrategyVersionForDate(targetDate);
     const expectedBlend=expectedAlgorithm==="kino-v12"?KINO_V12_BLEND:undefined;

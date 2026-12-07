@@ -38,3 +38,5 @@ Los informes originales conservan parámetros, presupuestos, cortes, referencias
 - [Control de cercanía y sustituciones±1](super-kino/control-vecinos-v1/README.md). Dos controles de1000 réplicas y280,000 sorteos nuevos para variantes al mismo presupuesto. La cercanía observada no es excepcional; ninguna variante demostró mejora exacta. Cerrado sin adopción.
 
 - [Selección sin patrones V1](super-kino/seleccion-sin-patrones-v1/README.md). 60,000 sorteos sintéticos, tres pares de carteras de 200 jugadas; no alcanza el criterio de mejora frente a V13.3. Cerrado sin adopción; conserva fuentes, carteras y resultados.
+
+- [V14: ranking histórico, rangos y rotación](super-kino/ranking-rangos-v14/PROTOCOLO.md). Regla de reemplazo solicitada por el usuario, 200 combinaciones dinámicas de 10; inicio prospectivo 08/12/2026, sin superioridad predictiva demostrada ni reconstrucción histórica.

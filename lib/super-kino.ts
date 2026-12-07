@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { uniqueHistory } from "./validation.ts";
 import { buildKinoV133Numbers } from "./super-kino-v133.ts";
+import { KINO_V14_START, buildKinoRankedPortfolio, kinoRankedModelSchema, kinoRankedPortfolioIssues } from "./kino-ranked-ranges.ts";
+export { KINO_V14_START } from "./kino-ranked-ranges.ts";
 
 export const KINO_OFFICIAL = "https://www.leidsa.com/play/draw/leidsa-kinotv";
 // First observed draw containing 81–84 in the imported archive; not an official rule-change date.
@@ -18,6 +20,7 @@ export function kinoStrategyVersionForDate(targetDate:string) {
   return targetDate>=KINO_STRATEGIC_EXCLUSION_START&&targetDate<KINO_V12_START?KINO_STRATEGY_VERSION:undefined;
 }
 export function kinoAlgorithmForDate(targetDate: string) {
+  if (targetDate >= KINO_V14_START) return "kino-v14" as const;
   if (targetDate >= KINO_V133_START) return "kino-v13.3" as const;
   if (targetDate >= KINO_V12_START) return "kino-v12" as const;
   if (targetDate >= KINO_V10_START) return "kino-v10" as const;
@@ -920,7 +923,8 @@ type KinoAwardPortfolio = { targetDate: string; plays: KinoPlay[]; prizes: { hit
 export const kinoSnapshotSchema = z.object({
   targetDate: z.iso.date(), generatedAt: z.iso.datetime(),
   analysisFrom: z.iso.date(), analysisTo: z.iso.date(), sampleSize: z.number().int().positive(),
-  algorithm: z.enum(["kino-v2", "kino-v3", "kino-v4", "kino-v5", "kino-v7", "kino-v8", "kino-v9", "kino-v9.1", "kino-v9.3", "kino-v9.4", "kino-v10", "kino-v12", "kino-v13.3"]),
+  algorithm: z.enum(["kino-v2", "kino-v3", "kino-v4", "kino-v5", "kino-v7", "kino-v8", "kino-v9", "kino-v9.1", "kino-v9.3", "kino-v9.4", "kino-v10", "kino-v12", "kino-v13.3", "kino-v14"]),
+  rankingModel: kinoRankedModelSchema.optional(),
   strategyVersion:z.literal(KINO_STRATEGY_VERSION).optional(),
   delayCutoff: z.iso.date().optional(),
   maximumDaysWithoutAppearance: z.number().int().positive().optional(),
@@ -955,7 +959,20 @@ export const kinoSnapshotSchema = z.object({
   if (snapshot.prizeSummary && snapshot.prizeDrawNumbers && JSON.stringify(summarizeKinoPrizes(snapshot, { date: snapshot.targetDate, numbers: snapshot.prizeDrawNumbers, source: KINO_OFFICIAL })) !== JSON.stringify(snapshot.prizeSummary)) ctx.addIssue({code: "custom", message: "El premio congelado no coincide con la tabla, jugadas y resultado guardados."});
   const deadline = new Date(`${snapshot.targetDate}T${new Date(`${snapshot.targetDate}T12:00:00Z`).getUTCDay() === 0 ? "15" : "20"}:55:00-04:00`);
   if (new Date(snapshot.generatedAt) >= deadline) ctx.addIssue({code: "custom", message: "No se admiten jugadas creadas después del cierre."});
-  if(snapshot.algorithm==="kino-v12"||snapshot.algorithm==="kino-v13.3") {
+  if (snapshot.algorithm !== "kino-v14" && snapshot.rankingModel) ctx.addIssue({ code: "custom", message: "El ranking V14 no puede atribuirse a una cartera histórica." });
+  if (snapshot.algorithm === "kino-v14") {
+    const invalid = (message: string) => ctx.addIssue({ code: "custom", message });
+    const model = snapshot.rankingModel;
+    if (!model) invalid("Falta el ranking guardado de V14.");
+    else {
+      if (model.targetDate !== snapshot.targetDate || model.analysisFrom !== snapshot.analysisFrom || model.analysisTo !== snapshot.analysisTo || model.sampleSize !== snapshot.sampleSize || model.historyStart !== KINO_ANALYSIS_START) invalid("La procedencia del ranking V14 no coincide con su cartera.");
+      kinoRankedPortfolioIssues(model,snapshot.plays.map(play => play.numbers)).forEach(invalid);
+      const rank = new Map(model.ranking.map((row,index) => [row.number,index]));
+      if (snapshot.plays.some(play => play.hot !== play.numbers.filter(number => rank.get(number)! < 28).length || play.middle !== play.numbers.filter(number => rank.get(number)! >= 28 && rank.get(number)! < 56).length || play.cold !== play.numbers.filter(number => rank.get(number)! >= 56).length)) invalid("Los grupos V14 no corresponden al ranking guardado.");
+    }
+    if (snapshot.plays.length !== 200 || snapshot.plays.some((play,index) => play.id !== index + 1 || play.profile !== "exploratoria")) invalid("V14 requiere identificadores consecutivos para 200 jugadas exploratorias.");
+    if (snapshot.coverageBlend || snapshot.hybridPlan || snapshot.strategyVersion || snapshot.delayCutoff || snapshot.quickHotNumbers || snapshot.persistentTopNumbers || snapshot.coverageExposure || snapshot.excludedByDelay?.length) invalid("V14 no puede reutilizar parámetros de estrategias anteriores.");
+  } else if(snapshot.algorithm==="kino-v12"||snapshot.algorithm==="kino-v13.3") {
     if(snapshot.plays.length!==200||new Set(snapshot.plays.map(play=>play.id)).size!==200||snapshot.plays.some(play=>play.profile!=="exploratoria")) ctx.addIssue({code:"custom",message:"Kino v12 requiere 200 jugadas exploratorias únicas."});
     if(snapshot.algorithm==="kino-v12"&&!snapshot.coverageBlend) ctx.addIssue({code:"custom",message:"Kino v12 requiere una ponderación válida."});
     if(snapshot.algorithm==="kino-v13.3"&&(snapshot.coverageBlend||!snapshot.hybridPlan)) ctx.addIssue({code:"custom",message:"Kino v13.3 requiere el plan híbrido 160/40."});
@@ -1043,7 +1060,9 @@ export type KinoSnapshot = z.infer<typeof kinoSnapshotSchema>;
 export function formatKinoPortfolioText(snapshot: KinoSnapshot) {
   const quickNumbers = snapshot.quickHotNumbers?.map(item => `${String(item.number).padStart(2,"0")} (${item.averageInterval.toFixed(2)})`).join(", ") ?? "No aplica";
   const persistentAlgorithm = snapshot.algorithm === "kino-v9" || snapshot.algorithm === "kino-v9.1" || snapshot.algorithm === "kino-v9.3" || snapshot.algorithm === "kino-v9.4" || snapshot.algorithm === "kino-v10";
-  const composition = snapshot.algorithm === "kino-v13.3"
+  const composition = snapshot.algorithm === "kino-v14"
+    ? "V14 ranking dinámico: 200 jugadas de 10 números; 6 de dos rangos dominantes y 4 de otros rangos"
+    : snapshot.algorithm === "kino-v13.3"
     ? "V13.3 160/40: 160 jugadas diversificadas y 40 dirigidas en ocho familias de cinco"
     : snapshot.algorithm === "kino-v12"
     ? `V12 ${Math.round((snapshot.coverageBlend?.uniform??1)*100)}/${Math.round((snapshot.coverageBlend?.v10??0)*100)}: cobertura de los 84 números; parejas y similitud entre jugadas reducidas`
@@ -1052,12 +1071,14 @@ export function formatKinoPortfolioText(snapshot: KinoSnapshot) {
     : snapshot.algorithm === "kino-v8"
     ? "Composición candidata: 3/4/3 · 4/3/3 · 3/3/4, con cobertura inversa protegida"
     : "Composición: 3 calientes · 3 intermedios · 4 fríos";
-  const reinforcement = snapshot.algorithm === "kino-v12" || snapshot.algorithm === "kino-v13.3"
+  const reinforcement = snapshot.algorithm === "kino-v14"
+    ? `Ranking: ${snapshot.rankingModel?.ranking.slice(0,10).map(row => `${String(row.number).padStart(2,"0")} (${row.score.toFixed(1)} puntos)`).join(", ")}; semilla: ${snapshot.rankingModel?.seed}`
+    : snapshot.algorithm === "kino-v12" || snapshot.algorithm === "kino-v13.3"
     ? `Exposición por número: ${snapshot.coverageExposure?.map((count,index)=>`${String(index+1).padStart(2,"0")}:${count}`).join(", ") ?? "No disponible"}`
     : persistentAlgorithm
     ? `Top 20 persistente: ${snapshot.persistentTopNumbers ? [...snapshot.persistentTopNumbers].sort((a,b)=>a-b).map(number => String(number).padStart(2,"0")).join(", ") : "No aplica"}`
     : `Calientes rápidos · promedio de los 3 intervalos recientes: ${quickNumbers}`;
-  const label = snapshot.algorithm === "kino-v13.3" ? "[V13.3 160/40]" : snapshot.algorithm === "kino-v12" ? "[V12 GLOBAL]" : persistentAlgorithm ? "[TOP 20]" : "[RÁPIDA 1–2]";
+  const label = snapshot.algorithm === "kino-v14" ? "[V14 RANKING/RANGOS]" : snapshot.algorithm === "kino-v13.3" ? "[V13.3 160/40]" : snapshot.algorithm === "kino-v12" ? "[V12 GLOBAL]" : persistentAlgorithm ? "[TOP 20]" : "[RÁPIDA 1–2]";
   return [
     `SUPER KINO TV · ${snapshot.plays.length} JUGADAS EXPLORATORIAS`,
     `Sorteo: ${snapshot.targetDate}`,
@@ -1065,9 +1086,9 @@ export function formatKinoPortfolioText(snapshot: KinoSnapshot) {
     composition,
     reinforcement,
     ...(snapshot.algorithm==="kino-v9.4"||snapshot.algorithm==="kino-v10"?[`Números de recuperación (>9 días): ${snapshot.recoveryNumbers?.map(number=>String(number).padStart(2,"0")).join(", ")||"Ninguno"}`]:[]),
-    snapshot.algorithm === "kino-v13.3" ? "Construcción independiente del historial: el histórico se conserva únicamente como referencia y retrospectiva." : snapshot.algorithm === "kino-v12" ? "Todos los números permanecen elegibles; la ponderación modifica su exposición sin excluirlos." : persistentAlgorithm ? snapshot.algorithm==="kino-v9.3"||snapshot.algorithm==="kino-v9.4"||snapshot.algorithm==="kino-v10" ? "La cobertura del top 20 es escalonada según la composición caliente de cada jugada." : "Cada jugada contiene entre 3 y 5 números del top 20." : `[RÁPIDA 1–2] identifica las ${snapshot.plays.filter(play => play.quickHot).length} jugadas reforzadas.`,
+    snapshot.algorithm === "kino-v14" ? "Ranking histórico y rotación por fecha; puntuación descriptiva, no probabilidad futura calibrada." : snapshot.algorithm === "kino-v13.3" ? "Construcción independiente del historial: el histórico se conserva únicamente como referencia y retrospectiva." : snapshot.algorithm === "kino-v12" ? "Todos los números permanecen elegibles; la ponderación modifica su exposición sin excluirlos." : persistentAlgorithm ? snapshot.algorithm==="kino-v9.3"||snapshot.algorithm==="kino-v9.4"||snapshot.algorithm==="kino-v10" ? "La cobertura del top 20 es escalonada según la composición caliente de cada jugada." : "Cada jugada contiene entre 3 y 5 números del top 20." : `[RÁPIDA 1–2] identifica las ${snapshot.plays.filter(play => play.quickHot).length} jugadas reforzadas.`,
     "",
-    ...snapshot.plays.map(play => `${String(play.id).padStart(3,"0")} ${(snapshot.algorithm==="kino-v10"&&play.id>175)||(snapshot.algorithm==="kino-v9.4"&&play.id>105)?"[RECUPERACIÓN]":snapshot.algorithm==="kino-v12"||snapshot.algorithm==="kino-v13.3"||persistentAlgorithm ? label : play.quickHot ? label : "[EXPLORATORIA]"} ${play.numbers.map(number => String(number).padStart(2,"0")).join(" ")}`)
+    ...snapshot.plays.map(play => `${String(play.id).padStart(3,"0")} ${(snapshot.algorithm==="kino-v10"&&play.id>175)||(snapshot.algorithm==="kino-v9.4"&&play.id>105)?"[RECUPERACIÓN]":snapshot.algorithm==="kino-v14"||snapshot.algorithm==="kino-v12"||snapshot.algorithm==="kino-v13.3"||persistentAlgorithm ? label : play.quickHot ? label : "[EXPLORATORIA]"} ${play.numbers.map(number => String(number).padStart(2,"0")).join(" ")}`)
   ].join("\n");
 }
 
@@ -1098,6 +1119,7 @@ export function getKinoStaleNumbers(draws: KinoDraw[], targetDate: string) {
 
 function buildKinoSnapshotForAlgorithm(draws: KinoDraw[], targetDate: string, now:Date, forcedAlgorithm?:"kino-v9.4"|"kino-v10"): KinoSnapshot {
   const algorithm = forcedAlgorithm??kinoAlgorithmForDate(targetDate);
+  if (algorithm === "kino-v14") return buildKinoRankedSnapshot(draws,targetDate,now);
   const availableSample=draws.filter(d => d.date >= KINO_ANALYSIS_START && d.date < targetDate).sort((a,b) => b.date.localeCompare(a.date));
   const sample = algorithm==="kino-v13.3"?availableSample:availableSample.slice(0,30);
   if (!sample.length) throw new Error("No hay historial anterior suficiente para generar las jugadas.");
@@ -1137,6 +1159,15 @@ function buildKinoSnapshotForAlgorithm(draws: KinoDraw[], targetDate: string, no
     sampleSize: sample.length, algorithm, ...(algorithm==="kino-v13.3"?{coverageExposure:v133?.coverageExposure,hybridPlan:v133?.hybridPlan}:algorithm==="kino-v12"?{coverageBlend:KINO_V12_BLEND,coverageExposure:v12?.coverageExposure}:kinoStrategyVersionForDate(targetDate)?{strategyVersion:KINO_STRATEGY_VERSION}:{}), delayCutoff:algorithm==="kino-v12"||algorithm==="kino-v13.3"?undefined:delayCutoff, excludedByDelay:algorithm==="kino-v12"||algorithm==="kino-v13.3"?[]:excludedByDelay, ...(v94?{maximumDaysWithoutAppearance:9,minimumGlobalAppearances:4,recoveryPlayCount:persistent&&"recoveryPlayCount" in persistent?persistent.recoveryPlayCount:0,recoveryNumbers:persistent&&"recoveryNumbers" in persistent?persistent.recoveryNumbers:[],concentrationPlayCount:persistent&&"concentrationPlayCount" in persistent?persistent.concentrationPlayCount:undefined,rangeModel:persistent&&"rangeModel" in persistent?persistent.rangeModel:undefined,...(persistent&&"portfolioPlan" in persistent?{portfolioPlan:persistent.portfolioPlan}:{})}:{}), ...(persistentAlgorithm||algorithm==="kino-v12"||algorithm==="kino-v13.3" ? {} : {quickHotNumbers}), ...(persistent&&"persistentTopNumbers" in persistent ? {persistentTopNumbers:persistent.persistentTopNumbers} : {}), prizes: kinoPrizes,
     plays: persistent?.plays ?? buildKinoPlays(sample, "exploratoria", allowedNumbers, 120, quickNumbers, 30)
   });
+}
+
+function buildKinoRankedSnapshot(draws: KinoDraw[], targetDate: string, now: Date): KinoSnapshot {
+  const { model, tickets } = buildKinoRankedPortfolio(draws,targetDate,KINO_ANALYSIS_START);
+  const rank = new Map(model.ranking.map((row,index) => [row.number,index]));
+  return kinoSnapshotSchema.parse({ targetDate, generatedAt: now.toISOString(), analysisFrom: model.analysisFrom, analysisTo: model.analysisTo, sampleSize: model.sampleSize,
+    algorithm: "kino-v14", rankingModel: model, prizes: kinoPrizes, excludedByDelay: [],
+    plays: tickets.map((numbers,index) => ({ id: index+1, profile: "exploratoria", numbers,
+      hot: numbers.filter(number => rank.get(number)! < 28).length, middle: numbers.filter(number => rank.get(number)! >= 28 && rank.get(number)! < 56).length, cold: numbers.filter(number => rank.get(number)! >= 56).length })) });
 }
 
 export function buildKinoSnapshot(draws: KinoDraw[], targetDate: string, now = new Date()): KinoSnapshot {

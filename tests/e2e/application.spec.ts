@@ -164,3 +164,23 @@ test("Quinielon weekly navigation matches Kino colors and retains previous/next 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await info.attach("quinielon-calendar-neutral", { body: await page.screenshot(), contentType: "image/png" });
 });
+
+test("future V14 saved fixture exposes ranked ranges and 200 original plays without creating a portfolio", async ({ page, request }, info) => {
+  const response = await request.get("/api/super-kino/portfolio?date=2026-12-08"); expect(response.status()).toBe(200);
+  const snapshot = (await response.json()).current;
+  expect(snapshot.algorithm).toBe("kino-v14"); expect(snapshot.plays).toHaveLength(200); expect(snapshot.rankingModel.ranking).toHaveLength(84);
+  // Component integration: the server clock remains November for the legacy suite.
+  // Supply the real saved future fixture as the current view, without a product test mode.
+  await page.route("**/api/super-kino/portfolio?view=compact", route => route.fulfill({ contentType: "application/json", body: JSON.stringify({ current: snapshot, latest: null, snapshots: [], waitingForResult: false }) }));
+  await page.goto("/"); await page.getByRole("tab", { name: "Jugadas", exact: true }).click();
+  const summary = page.getByRole("region", { name: "Ranking guardado de Kino V14", exact: true });
+  await expect(summary).toBeVisible(); await expect(summary.getByRole("listitem")).toHaveCount(10); await expect(summary).toContainText("200 combinaciones diferentes");
+  await summary.getByRole("heading", { name: "Los 10 números con mayor puntuación" }).scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  const downloadEvent = page.waitForEvent("download"); await page.getByRole("button", { name: /Descargar cartera/ }).click();
+  const downloaded = await downloadEvent, text = await fs.readFile((await downloaded.path())!, "utf8");
+  expect(text).toContain("V14 ranking dinámico"); expect(text).toContain(snapshot.rankingModel.seed);
+  expect(text).toContain(snapshot.plays[0].numbers.map((number: number) => String(number).padStart(2,"0")).join(" "));
+  await summary.scrollIntoViewIfNeeded();
+  await info.attach("kino-v14-ranking", { body: await page.screenshot(), contentType: "image/png" });
+});
