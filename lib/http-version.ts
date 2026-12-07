@@ -1,3 +1,4 @@
+import { isReadOnlyDeployment } from "./deployment-mode.ts";
 import { createHash } from "node:crypto";
 
 export function contentVersion(raw: string) { return createHash("sha256").update(raw).digest("hex"); }
@@ -12,7 +13,7 @@ export function conditionalJson(request: Request, payload: unknown) {
   const response = matchesVersion(request.headers.get("if-none-match"), version)
     ? new Response(null, { status: 304, headers })
     : new Response(raw, { headers: { ...headers, "Content-Type": "application/json" } });
-  if (process.env.VERCEL) {
+  if (isReadOnlyDeployment()) {
     const url = new URL(request.url);
     console.info(JSON.stringify({ event: "snapshot-read", route: url.pathname, date: url.searchParams.get("date"), status: response.status, version }));
   }

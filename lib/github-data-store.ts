@@ -1,3 +1,4 @@
+import { isReadOnlyDeployment } from "./deployment-mode.ts";
 import { assertWritesEnabled } from "./write-access.ts";
 import { StorageConflictError } from "./storage-conflict.ts";
 import { createReadCache } from "./read-cache.ts";
@@ -17,7 +18,7 @@ function getConfig() {
   const repository = process.env.GITHUB_REPOSITORY;
   const branch = process.env.GITHUB_BRANCH ?? "main";
 
-  if (!token || !repository) return null;
+  if (!repository || (!token && !isReadOnlyDeployment())) return null;
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) throw new Error("Repositorio de datos inválido.");
 
   return {
@@ -25,7 +26,7 @@ function getConfig() {
     committerEmail: process.env.GITHUB_COMMITTER_EMAIL ?? "actions@github.com",
     committerName: process.env.GITHUB_COMMITTER_NAME ?? "Analisis Diario",
     repository,
-    token
+    token: token ?? ""
   };
 }
 
@@ -54,7 +55,7 @@ function fromBase64(value: string) {
 export async function readGitHubJsonFile(filePath: string, fresh = false) {
   const config = getConfig();
   if (!config) return null;
-  if (fresh || !process.env.VERCEL) return readGitHubJsonFileUncached(filePath);
+  if (fresh || !isReadOnlyDeployment()) return readGitHubJsonFileUncached(filePath);
   return hostedReads.read(`${config.repository}:${config.branch}:${filePath}`, () => readGitHubJsonFileUncached(filePath));
 }
 
@@ -62,6 +63,15 @@ async function readGitHubJsonFileUncached(filePath: string) {
   const config = getConfig();
   if (!config) return null;
 
+  if (!config.token) {
+    if (!filePath.startsWith("data/")) throw new Error("El lector público solo admite datos operativos publicados.");
+    const url = new URL(`https://raw.githubusercontent.com/${config.repository}/${encodeURIComponent(config.branch)}/${encodedPath(filePath)}`);
+    url.searchParams.set("reader", String(Math.floor(Date.now() / 60_000)));
+    const response = await fetch(url, { cache: "no-store", redirect: "error", headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20_000) });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`GitHub público no pudo leer ${filePath}: HTTP ${response.status}.`);
+    return response.text();
+  }
   const url = `${githubApiBase}/repos/${config.repository}/contents/${encodedPath(filePath)}?ref=${encodeURIComponent(config.branch)}`;
   const response = await fetch(url, {
     cache: "no-store",
@@ -114,7 +124,7 @@ export async function writeGitHubSnapshot(filePath: string, content: string, exp
 
 async function gitRequest(endpoint: string, method = "GET", body?: unknown) {
   const config = getConfig();
-  if (!config) throw new Error("Almacenamiento compartido no configurado.");
+  if (!config?.token) throw new Error("La operación Git requiere un trabajador con credenciales.");
   const response = await fetch(`${githubApiBase}/repos/${config.repository}/git/${endpoint}`, {
     method, headers: getHeaders(config.token), redirect: "error", cache: "no-store",
     ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(20_000)
@@ -125,7 +135,7 @@ async function gitRequest(endpoint: string, method = "GET", body?: unknown) {
 }
 export async function readGitHubBranchRevision(): Promise<string> {
   const config = getConfig();
-  if (!config) throw new Error("Almacenamiento compartido no configurado.");
+  if (!config?.token) throw new Error("La operación Git requiere un trabajador con credenciales.");
   const payload = await gitRequest(`ref/heads/${encodeURIComponent(config.branch)}`);
   if (typeof payload.object?.sha !== "string") throw new Error("Referencia GitHub inválida.");
   return payload.object.sha;
@@ -134,7 +144,7 @@ export async function readGitHubBranchRevision(): Promise<string> {
 export async function writeGitHubAssignment(file: string, content: string, revision: string, message: string) {
   assertWritesEnabled(); encodedPath(file);
   const config = getConfig();
-  if (!config) throw new Error("Almacenamiento compartido no configurado.");
+  if (!config?.token) throw new Error("La operación Git requiere un trabajador con credenciales.");
   const base = await gitRequest(`commits/${encodeURIComponent(revision)}`);
   if (typeof base.tree?.sha !== "string") throw new Error("Árbol GitHub inválido.");
   const tree = await gitRequest("trees", "POST", { base_tree: base.tree.sha, tree: [{ path: file, mode: "100644", type: "blob", content }] });

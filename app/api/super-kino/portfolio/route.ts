@@ -1,3 +1,4 @@
+import { isReadOnlyDeployment } from "../../../../lib/deployment-mode.ts";
 import { workerWriteDenial } from "../../../../lib/write-access";
 import { conditionalJson } from "../../../../lib/http-version";
 import { z } from "zod";
@@ -16,12 +17,12 @@ async function respond(request: Request, writable = false) {
   if (date && !z.iso.date().safeParse(date).success) return NextResponse.json({ message: "Fecha inválida." }, { status: 400 });
   try {
     if (date) return conditionalJson(request, { current: await readSavedKinoSnapshot(date) });
-    if (process.env.VERCEL || params.get("view") === "compact") {
+    if (isReadOnlyDeployment() || params.get("view") === "compact") {
       const load = async () => {
         const results = await readKinoResults();
         return readPublicKinoPortfolio(results);
       };
-      const portfolio = process.env.VERCEL ? await views.read("view", load) : await load();
+      const portfolio = isReadOnlyDeployment() ? await views.read("view", load) : await load();
       return NextResponse.json({ ...portfolio, expectedDate: kinoExpectedDate() }, { headers: { "Vercel-CDN-Cache-Control": "no-store", "Cache-Control": "no-store" } });
     }
     const results = await readKinoResults();

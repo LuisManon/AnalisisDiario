@@ -1,3 +1,4 @@
+import { isReadOnlyDeployment } from "./deployment-mode.ts";
 import { createPublicIndexStore, buildPublicPortfolioIndexes } from "./portfolio-index.ts";
 import { readDataFile, compareAndSwapDataFile } from "./data-file-store.ts";
 import { readKinoSnapshots, readSavedKinoSnapshot } from "./super-kino-portfolio-store.ts";
@@ -13,7 +14,7 @@ const store = createPublicIndexStore({
 });
 
 export async function publishPortfolioIndexes() {
-  if (process.env.VERCEL) throw new Error("La publicación solo está disponible en el trabajador automático.");
+  if (isReadOnlyDeployment()) throw new Error("La publicación solo está disponible en el trabajador automático.");
   const [kino, neighbor, results] = await Promise.all([readKinoSnapshots(), readKinoNeighborPortfolio(KINO_NEIGHBOR_START), readKinoResults()]);
   const indexes = buildPublicPortfolioIndexes(kino, neighbor.snapshots, results, KINO_NEIGHBOR_START);
   await store.publish(indexes);

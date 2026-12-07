@@ -100,6 +100,10 @@
     {
       "name": "experiment:isolated",
       "effect": "temporary-fixtures"
+    },
+    {
+      "name": "start:hosted",
+      "effect": "server"
     }
   ],
   "rules": [
@@ -1130,6 +1134,39 @@
       "docs": [
         "docs/agentic/phases-6-10.md"
       ]
+    },
+    {
+      "id": "hosting-fallback",
+      "title": "Alojamiento lector independiente de Vercel",
+      "summary": "Servidor Next.js en Render Free con datos públicos de GitHub, escrituras bloqueadas y publicación manual.",
+      "status": "support",
+      "owner": "ingeniero-software",
+      "sources": [
+        {
+          "path": "render.yaml",
+          "anchor": "plan: free"
+        },
+        {
+          "path": "lib/deployment-mode.ts",
+          "anchor": "isReadOnlyDeployment"
+        },
+        {
+          "path": "lib/github-data-store.ts",
+          "anchor": "raw.githubusercontent.com"
+        }
+      ],
+      "tests": [
+        "tests/hosted-reader.test.ts"
+      ],
+      "rules": [
+        "worker",
+        "history",
+        "release"
+      ],
+      "docs": [
+        "docs/agentic/hosting-fallback.md"
+      ],
+      "entrypoints": []
     }
   ]
 }

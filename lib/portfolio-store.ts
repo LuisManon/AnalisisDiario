@@ -1,3 +1,4 @@
+import { isReadOnlyDeployment } from "./deployment-mode.ts";
 import { readDataFile, compareAndSwapDataFile } from "./data-file-store.ts";
 import { retryStorageConflict, StorageConflictError } from "./storage-conflict.ts";
 import { buildThirtyPlayPortfolio, thirtyPlayAlgorithmVersion, virtualPrizeTable } from "./game.ts";
@@ -75,5 +76,5 @@ async function writePortfolios(portfolios: ThirtyPlayPortfolio[], previous: Thir
 }
 
 const store = createLotoPortfolioStore({ read: readPortfolios, write: writePortfolios });
-export const getOrCreatePortfolio = (targetDate: string, results: DrawResult[], saved?: ThirtyPlayPortfolio[]) => store.getOrCreate(targetDate, results, saved, Boolean(process.env.VERCEL));
-export const recordLotoPrizes = (results: DrawResult[]) => process.env.VERCEL ? Promise.resolve([]) : store.recordPrizes(results);
+export const getOrCreatePortfolio = (targetDate: string, results: DrawResult[], saved?: ThirtyPlayPortfolio[]) => store.getOrCreate(targetDate, results, saved, isReadOnlyDeployment());
+export const recordLotoPrizes = (results: DrawResult[]) => isReadOnlyDeployment() ? Promise.resolve([]) : store.recordPrizes(results);

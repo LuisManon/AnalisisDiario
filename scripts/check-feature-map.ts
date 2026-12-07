@@ -84,8 +84,8 @@ export async function checkFeatureMap(root = process.cwd()) {
   const managedDocs = (await list("docs/agentic")).filter(f => f.endsWith(".md") && !f.startsWith("docs/agentic/archive/"));
   const manifest = JSON.parse(await fs.readFile(path.join(root, "docs/agentic/feature-map.json"), "utf8"));
   // Inventory file names without reading data payloads or environment/credential files.
-  const paths = ["playwright.config.ts", ".nvmrc", "package-lock.json", "README.md", "AGENTS.md", "package.json", ...await list("docs"), ...await list("config"), ...routes, ...skillFiles, ...await list("lib"), ...await list("components"), ...await list("tests"), ...await list("scripts"), ...await list("public"), ...await list(".github/workflows"), "app/page.tsx", "eslint.config.mjs"];
-  for (const name of paths) if (/\.(?:md|json|ts|tsx|js|mjs|cjs|cts|yml|webmanifest)$/.test(name)) files.set(name, await fs.readFile(path.join(root, name), "utf8")); else files.set(name, "");
+  const paths = ["render.yaml", "playwright.config.ts", ".nvmrc", "package-lock.json", "README.md", "AGENTS.md", "package.json", ...await list("docs"), ...await list("config"), ...routes, ...skillFiles, ...await list("lib"), ...await list("components"), ...await list("tests"), ...await list("scripts"), ...await list("public"), ...await list(".github/workflows"), "app/page.tsx", "eslint.config.mjs"];
+  for (const name of paths) if (/\.(?:md|json|ts|tsx|js|mjs|cjs|cts|yml|yaml|webmanifest)$/.test(name)) files.set(name, await fs.readFile(path.join(root, name), "utf8")); else files.set(name, "");
   return auditFeatureMap(manifest, { files, routes, skills, documents: ["README.md", "AGENTS.md", ...managedDocs] });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

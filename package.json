@@ -31,7 +31,8 @@
     "test:agents": "node --test --experimental-strip-types tests/agent-evals.test.ts tests/agent-autonomy.test.ts tests/architecture.test.ts",
     "agent:verify": "node --experimental-strip-types scripts/agent-verify.ts",
     "assess:autonomy": "node --experimental-strip-types scripts/assess-autonomy.ts",
-    "experiment:isolated": "node --experimental-strip-types scripts/run-isolated-experiment.ts"
+    "experiment:isolated": "node --experimental-strip-types scripts/run-isolated-experiment.ts",
+    "start:hosted": "next start -H 0.0.0.0"
   },
   "dependencies": {
     "jspdf": "^4.2.1",

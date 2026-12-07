@@ -1,3 +1,4 @@
+import { isReadOnlyDeployment } from "../../../lib/deployment-mode.ts";
 import { workerWriteDenial } from "../../../lib/write-access";
 import { NextResponse } from "next/server";
 import { readResults } from "../../../lib/data";
@@ -27,7 +28,7 @@ async function respond(request: Request, writable = false) {
       }
       return buildLotoPortfolioView(saved, results, targetDate, calendarDate);
     };
-    const view = process.env.VERCEL ? await views.read(`${calendarDate}:${requested ?? "auto"}`, load) : await load();
+    const view = isReadOnlyDeployment() ? await views.read(`${calendarDate}:${requested ?? "auto"}`, load) : await load();
     return NextResponse.json(view, { headers });
   } catch (error) { return NextResponse.json({ message: error instanceof Error ? error.message : "No se pudieron leer las carteras." }, { status: 503, headers }); }
 }

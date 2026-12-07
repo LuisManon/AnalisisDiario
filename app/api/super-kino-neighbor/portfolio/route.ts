@@ -1,3 +1,4 @@
+import { isReadOnlyDeployment } from "../../../../lib/deployment-mode.ts";
 import { workerWriteDenial } from "../../../../lib/write-access";
 import { conditionalJson } from "../../../../lib/http-version";
 import { readPublicNeighborPortfolio } from "../../../../lib/public-portfolio-store";
@@ -21,17 +22,17 @@ export async function GET(request: Request) {
   try {
     if (date) return conditionalJson(request, { current: await readSavedNeighborSnapshot(date) });
     const target = [KINO_NEIGHBOR_START, kinoTargetDate()].sort().at(-1)!;
-    const compact = Boolean(process.env.VERCEL) || params.get("view") === "compact";
+    const compact = isReadOnlyDeployment() || params.get("view") === "compact";
     const load = () => readPublicNeighborPortfolio();
     const [portfolio, results] = await Promise.all([
-      compact ? (process.env.VERCEL ? views.read(target, load) : load()) : readKinoNeighborPortfolio(target), compact ? Promise.resolve(undefined) : readKinoResults()
+      compact ? (isReadOnlyDeployment() ? views.read(target, load) : load()) : readKinoNeighborPortfolio(target), compact ? Promise.resolve(undefined) : readKinoResults()
     ]);
     return NextResponse.json({ ...portfolio, ...(compact ? {} : { results }), expectedDate: kinoExpectedDate() }, { headers: readHeaders });
   } catch { return NextResponse.json({ message: "No se pudieron leer las carteras Super Kino TV ±1." }, { status: 503, headers }); }
 }
 export async function POST(request: Request) {
   const denial = workerWriteDenial(request); if (denial) return denial;
-  if (process.env.VERCEL) return NextResponse.json({ message: "La preparación de carteras solo está disponible en el trabajador automático." }, { status: 405, headers: { ...headers, Allow: "GET" } });
+  if (isReadOnlyDeployment()) return NextResponse.json({ message: "La preparación de carteras solo está disponible en el trabajador automático." }, { status: 405, headers: { ...headers, Allow: "GET" } });
   let date: string;
   try { date = z.object({ date: z.iso.date() }).parse(await request.json()).date; }
   catch { return NextResponse.json({ message: "Fecha de cartera inválida." }, { status: 400, headers }); }

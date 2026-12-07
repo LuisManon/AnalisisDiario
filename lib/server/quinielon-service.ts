@@ -1,3 +1,4 @@
+import { isReadOnlyDeployment } from "../deployment-mode.ts";
 import { readDataFile } from "../data-file-store";
 import { withLocalDataLock, compareAndSwapLocalDataFile } from "../local-data-store";
 import { workerWriteDenial } from "../write-access";
@@ -35,7 +36,7 @@ async function prepare(request: Request) {
     const slot = selectedAssignmentSlot(body?.session ?? "auto");
     const existingRaw = await readDataFile(file(slot), true);
     const existing: Assignment | null = existingRaw === null ? null : JSON.parse(existingRaw);
-    if (process.env.VERCEL) {
+    if (isReadOnlyDeployment()) {
       if (!existing) return NextResponse.json({ error: "El reparto todavía no está guardado. Se preparará en la próxima ventana automática." }, { status: 409 });
       if (body?.smart !== undefined && body.smart !== existing.smart) return NextResponse.json({ error: "El reparto guardado conserva su modo de generación." }, { status: 409 });
       const error = validateAssignment(existing);

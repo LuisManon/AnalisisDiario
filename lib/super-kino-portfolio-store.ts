@@ -1,3 +1,4 @@
+import { isReadOnlyDeployment } from "./deployment-mode.ts";
 import { assertKinoSnapshotTransition } from "./kino-snapshot-transition.ts";
 import { z } from "zod";
 import { buildKinoSnapshot, freezeKinoPrizeSummaries, kinoAlgorithmForDate, kinoSnapshotSchema, kinoStrategyVersionForDate, KINO_V12_BLEND, type KinoDraw, type KinoSnapshot } from "./super-kino.ts";
@@ -82,12 +83,12 @@ export async function getKinoPortfolio(results: KinoDraw[], now = new Date(), re
     let snapshots = await readKinoSnapshots();
     const targetStored = await readSnapshot(targetDate);
     if (targetStored.snapshot && !snapshots.some(snapshot => snapshot.targetDate === targetDate)) {
-      if (!process.env.VERCEL && !readOnly) await ensureIndexed(targetDate);
+      if (!isReadOnlyDeployment() && !readOnly) await ensureIndexed(targetDate);
       snapshots = [targetStored.snapshot, ...snapshots].sort((a, b) => b.targetDate.localeCompare(a.targetDate));
     }
 
     // Hosted requests only display records produced by the scheduled worker.
-    if (process.env.VERCEL || readOnly) {
+    if (isReadOnlyDeployment() || readOnly) {
       const clock = kinoClock(now);
       const pendingDate = !isKinoNoDraw(clock.date) && clock.minutes >= kinoDrawMinutes(clock.date) - 5 ? clock.date : kinoExpectedDate(now);
       const waitingForResult = !results.some(d => d.date === pendingDate);

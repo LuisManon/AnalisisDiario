@@ -1,0 +1,30 @@
+# Backup reader; deployments require an explicit authorized release.
+services:
+  - type: web
+    name: analisisdiario-respaldo
+    runtime: node
+    plan: free
+    region: virginia
+    repo: https://github.com/LuisManon/AnalisisDiario
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev --ignore-scripts --no-audit --no-fund && npm run build
+    startCommand: npm run start:hosted
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.5
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: TZ
+        value: America/Santo_Domingo
+      - key: ANALISIS_DEPLOYMENT_ROLE
+        value: reader
+      - key: ANALISIS_ENABLE_WRITES
+        value: "0"
+      - key: GITHUB_REPOSITORY
+        value: LuisManon/AnalisisDiario
+      - key: GITHUB_BRANCH
+        value: main
