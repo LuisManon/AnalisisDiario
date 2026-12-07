@@ -49,7 +49,7 @@
 .appShell .analysisDashboard .ball { box-shadow: none; }
 .appShell .analysisDashboard :is(.lotoPortfolioCalendarGrid > article, .kinoCalendar > article) { box-shadow: none; border-radius: 10px; }
 .appShell .analysisDashboard :is(.pagination, .kinoHistoryPagination, .kinoPortfolioNavigation) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 0 0; margin-top: 16px; border-top: 1px solid #e6ebf2; background: none; font-size: .78rem; color: #64748b; }
-.appShell .analysisDashboard :is(.pagination, .kinoHistoryPagination, .kinoPortfolioNavigation) button { min-height: 40px; padding: 9px 13px; border: 1px solid #dce3ed; border-radius: 8px; background: #fff; color: #334e82; box-shadow: none; font-size: .78rem; }
+.appShell .analysisDashboard :is(.pagination, .kinoHistoryPagination, .kinoPortfolioNavigation, .kinoWeekNavigation, .weeklyHistoryNavigation) button { min-height: 40px; padding: 9px 13px; border: 1px solid #dce3ed; border-radius: 8px; background: #fff; color: #334e82; box-shadow: none; font-size: .78rem; }
 .appShell .analysisDashboard .kinoPortfolioNavigation button.active { background: #334e82; color: #fff; }
 .appShell .analysisDashboard .kinoPortfolioGrid { grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 700px; margin: auto; }
 .appShell .analysisDashboard .kinoPortfolioNavigation > div { display: flex; flex-wrap: wrap; gap: 5px; }

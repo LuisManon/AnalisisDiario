@@ -1184,7 +1184,7 @@
       "title": "Evidencia descriptiva para jugar selectivamente",
       "status": "active",
       "owner": "analista-datos",
-      "summary": "Tasas y neto teórico por tanda y resultado previo; esperar mientras no exista ventaja validada, sin activar apuestas.",
+      "summary": "Asesor en Reparto con top 10 por tanda según salidas, frecuencia reciente y ausencia, y evidencia descriptiva para continuar o esperar; sin probabilidad futura calibrada.",
       "sources": [
         {
           "path": "lib/quinielon-decision.ts",
@@ -1197,10 +1197,19 @@
         {
           "path": "components/QuinielonDecisionPanel.tsx",
           "anchor": "QuinielonDecisionPanel"
+        },
+        {
+          "path": "lib/quinielon-prospects.ts",
+          "anchor": "buildQuinielonProspects"
+        },
+        {
+          "path": "components/QuinielonProspects.tsx",
+          "anchor": "QuinielonProspects"
         }
       ],
       "tests": [
-        "tests/quinielon-decision.test.ts"
+        "tests/quinielon-decision.test.ts",
+        "tests/quinielon-prospects.test.ts"
       ],
       "rules": [
         "temporal",

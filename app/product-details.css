@@ -157,3 +157,19 @@
 @media(max-width: 360px) {
   .lotoTopFiveStats { display: grid; gap: 1px; }
 }
+
+/* Adviser rankings are separate from saved investor allocations. */
+.quinielonProspectSessions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 18px 0; }
+.quinielonProspectSessions > section { min-width: 0; padding: 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+.quinielonProspectSessions header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.quinielonProspectSessions h4 { margin: 0; font-size: 1rem; color: #334e82; }
+.quinielonProspectSessions header > span { color: #64748b; font-size: .75rem; }
+.quinielonProspectList { display: grid; gap: 8px; list-style: none; padding: 0; margin: 12px 0 0; }
+.quinielonProspectList li { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid #e2e8f0; border-radius: 9px; background: #fff; }
+.quinielonProspectNumber { flex: 0 0 38px; display: grid; place-items: center; height: 38px; border-radius: 50%; background: #e8eef7; color: #334e82; font-size: 1rem; }
+.quinielonProspectList li > div { min-width: 0; display: grid; gap: 3px; }
+.quinielonProspectList b { color: #334e82; font-size: .8rem; }
+.quinielonProspectList span, .quinielonProspectList small { color: #64748b; font-size: .75rem; line-height: 1.4; }
+.quinielonProspects details { margin: 16px 0 24px; color: #64748b; font-size: .8rem; }
+.quinielonProspects summary { cursor: pointer; color: #334e82; font-weight: 700; }
+@media (max-width: 700px) { .quinielonProspectSessions { grid-template-columns: minmax(0, 1fr); } }

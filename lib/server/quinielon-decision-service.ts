@@ -3,6 +3,15 @@ import { readLaPrimeraResults } from "../data.ts";
 import { createReadCache } from "../read-cache.ts";
 import { selectedAssignmentSlot, shiftDate, type Assignment, type AssignmentSessionChoice } from "../quinielon-distributor.ts";
 import { assessQuinielonDecision, type QuinielonDecision } from "../quinielon-decision.ts";
+import { buildQuinielonProspects } from "../quinielon-prospects.ts";
+const prospectsCache = createReadCache<ReturnType<typeof buildQuinielonProspects>[]>(60_000, 4);
+export function readQuinielonProspects(now = new Date()) {
+  const targets = (["dia", "noche"] as const).map(session => selectedAssignmentSlot(session, now));
+  return prospectsCache.read(targets.map(target => `${target.date}:${target.session}`).join("/"), async () => {
+    const results = await readLaPrimeraResults();
+    return targets.map(target => buildQuinielonProspects(results, target));
+  });
+}
 const cache = createReadCache<QuinielonDecision>(300_000, 4);
 /** At most 56 files, six concurrent reads, only when explicitly requested. */
 export function readQuinielonDecision(choice: AssignmentSessionChoice = "auto", now = new Date()) {

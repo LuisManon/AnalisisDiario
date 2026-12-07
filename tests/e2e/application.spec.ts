@@ -132,3 +132,35 @@ test("Quinielon decision exposes exploratory evidence without claiming a winning
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await info.attach("quinielon-selective-evidence", { body: await page.screenshot(), contentType: "image/png" });
 });
+
+test("Reparto adviser presents exactly ten prospects for each session with transparent factors", async ({ page, request }, info) => {
+  expect((await request.get("/api/quinielon/decision?view=unknown")).status()).toBe(400);
+  const response = await request.get("/api/quinielon/decision?view=prospects"); expect(response.status()).toBe(200);
+  const payload = await response.json(); expect(payload.prospects.map((item: { target: { session: string } }) => item.target.session)).toEqual(["dia","noche"]);
+  await page.goto("/"); await page.getByRole("button", { name: "El Quinielón 2.0", exact: true }).click();
+  await page.getByRole("tab", { name: "Reparto", exact: true }).click();
+  const adviser = page.getByRole("region", { name: "Evaluación para jugar Quinielón" });
+  await expect(adviser.getByRole("heading", { name: "Asesor de juego", exact: true })).toBeVisible();
+  for (const session of ["Día","Noche"]) {
+    const prospects = adviser.getByRole("region", { name: `Prospectos ${session}`, exact: true });
+    await expect(prospects.getByRole("listitem")).toHaveCount(10);
+    await expect(prospects).toContainText("Frecuencia"); await expect(prospects).toContainText("Ausencia");
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await info.attach("quinielon-top10", { body: await page.screenshot(), contentType: "image/png" });
+});
+test("Quinielon weekly navigation matches Kino colors and retains previous/next week behavior", async ({ page }, info) => {
+  await page.goto("/");
+  const kinoButton = page.locator(".kinoWeekNavigation button").first();
+  const kinoStyle = await kinoButton.evaluate(button => { const s = getComputedStyle(button); return { color: s.color, background: s.backgroundColor, border: s.borderColor, radius: s.borderRadius }; });
+  await page.getByRole("button", { name: "El Quinielón 2.0", exact: true }).click();
+  await page.getByRole("tab", { name: "Resultados", exact: true }).click();
+  const nav = page.getByRole("navigation", { name: "Historial del calendario de sorteos", exact: true });
+  const previous = nav.getByRole("button", { name: "Semana anterior", exact: true });
+  expect(await previous.evaluate(button => { const s = getComputedStyle(button); return { color: s.color, background: s.backgroundColor, border: s.borderColor, radius: s.borderRadius }; })).toEqual(kinoStyle);
+  await expect(nav.getByRole("button", { name: "Semana siguiente", exact: true })).toBeDisabled();
+  await previous.click(); await expect(nav).toContainText("Semana histórica");
+  await nav.getByRole("button", { name: "Semana siguiente", exact: true }).click(); await expect(nav).toContainText("Semana actual");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await info.attach("quinielon-calendar-neutral", { body: await page.screenshot(), contentType: "image/png" });
+});

@@ -1,4 +1,5 @@
 "use client";
+import { QuinielonProspects } from "./QuinielonProspects";
 import { useState } from "react";
 import type { QuinielonDecision } from "../lib/quinielon-decision";
 import { formatMoney } from "../lib/game";
@@ -16,9 +17,11 @@ export function QuinielonDecisionPanel() {
     finally { setLoading(false); }
   }
   return <section className="card" aria-label="Evaluación para jugar Quinielón">
-    <span className="panelLabel">Juego selectivo · grupo completo</span><h2>¿Continuar o esperar?</h2>
+    <span className="panelLabel">Quinielón · Día y Noche</span><h2>Asesor de juego</h2>
+    <QuinielonProspects />
+    <h3>¿Continuar o esperar?</h3>
     <p><strong>Esperar: ventaja no demostrada.</strong> Una ganancia o una pérdida anterior no demuestra que Día o Noche sean más favorables. No se aumenta la apuesta para recuperar pérdidas.</p>
-    <p>El análisis compara 28 días de repartos previos, separando tanda, versión e importes. No cambia los repartos guardados ni acredita apuestas realizadas.</p>
+    <p>El análisis siguiente corresponde a 28 días de repartos guardados, no al rendimiento de los nuevos 10 prospectos. Separa tanda, versión e importes; no acredita apuestas realizadas.</p>
     <button className="secondaryButton" disabled={loading} onClick={load}>{loading ? "Consultando repartos guardados…" : "Analizar Día y Noche"}</button>
     {error ? <p role="alert">{error}</p> : null}
     {evidence ? <><p role="status">{evidence.evaluated} repartos evaluables. Probabilidad futura calibrada: no disponible.</p>
