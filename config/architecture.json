@@ -39,7 +39,8 @@
     "lib/stats.ts",
     "lib/super-kino-v133.ts",
     "lib/loto-portfolio-view.ts",
-    "lib/kino-ranked-ranges.ts"
+    "lib/kino-ranked-ranges.ts",
+    "lib/quinielon-history-advisor.ts"
   ],
   "protectedAlgorithms": {
     "lib/game.ts": {
@@ -260,6 +261,23 @@
       "constant:pattern": "9b91c3e31b8209e6ed470775d16322bc4b9d1e6c1a43797c46e0785743be2e13",
       "function:buildKinoRankedPortfolio": "6b6fd7fe0a0dca7c974d21b5ecbbb336d4cd40ad03826228daac48d4ab68070c",
       "function:kinoRankedPortfolioIssues": "49805f78a67047f46f4b295ae0d59e46f13d2def207e3e6cd598aecf52561561"
+    },
+    "lib/quinielon-history-advisor.ts": {
+      "module": "93aa9f943dbd90394eae18303e5c5b4a2232e85ae86e7ec23b117064bbee68de",
+      "constant:QUINIELON_HISTORY_VERSION": "1484eb8cd7914ba16a8d5991300a293154546bf2c328ead3a45933437de33f09",
+      "constant:QUINIELON_HISTORY_POLICY": "f3397abacb395627f3451a6f6f0d7ae1cade8d7c35735aad8a3cad92f2b7a2ae",
+      "constant:gapLabels": "35102c186fa2a3986f21457decb4cbbe842de57c6264b2754e6f862c184ccb80",
+      "constant:dayNumber": "eed7e4dca674df452d146e487e8844a758ffbda525a9a18b6a77707a543f1a39",
+      "constant:identity": "5e97d8b3330f39d3a4d976e29df36f814b5c20848fa119cc5f2e9dc00450aad5",
+      "function:historicalRate": "500dec3d60c70c7e5d33300f47a11c44b1b4a00454611ed8dcc2908d4071af67",
+      "function:calendarCoverage": "811b967f158fc224678053a48a5a0c00ba8296076088d863cee89a1133c1e087",
+      "function:thresholds": "5fc4e542ae7e8ae744434880656ed92daea19e3408be8da43749ecf450fccf98",
+      "function:bandBefore": "b7d2fab00dc690cfdf27b37cef011caef86d1c7bb961f818f1a337b157d075d6",
+      "constant:coldState": "0aaf1a463a09b7019362270f2e4c6ee3ad17c1eb6254c79beb912435d129a4e0",
+      "function:tally": "17624d1025184fe99c96b880af6bc8c6c1f0536fe41f2a9461464fb4ba478b9e",
+      "function:recurrentWindows": "eab64bcae0624e11bf907bb6adba31bdf445d7e1c54b8d94ab544637fbaacb1c",
+      "function:crossRepeats": "e5d550ce2af75c94bb16447d0565b29f2dc8349ed3656c430464abb5319ecaab",
+      "function:buildQuinielonHistoryAdvisor": "c731deb7cbfcbc010140039f9e882ffa8dab53dee4671e1bb916aba00471791e"
     }
   }
 }

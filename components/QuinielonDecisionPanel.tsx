@@ -19,13 +19,13 @@ export function QuinielonDecisionPanel() {
   return <section className="card" aria-label="Evaluación para jugar Quinielón">
     <span className="panelLabel">Quinielón · Día y Noche</span><h2>Asesor de juego</h2>
     <QuinielonProspects />
-    <h3>¿Continuar o esperar?</h3>
-    <p><strong>Esperar: ventaja no demostrada.</strong> Una ganancia o una pérdida anterior no demuestra que Día o Noche sean más favorables. No se aumenta la apuesta para recuperar pérdidas.</p>
-    <p>El análisis siguiente corresponde a 28 días de repartos guardados, no al rendimiento de los nuevos 10 prospectos. Separa tanda, versión e importes; no acredita apuestas realizadas.</p>
+    <details className="quinielonLegacyEvidence"><summary>Auditoría económica de todos los repartos guardados</summary>
+    <p>Esta sección audita las carteras anteriores, no el rendimiento de los nuevos diez prospectos. No acredita compras ni cobros reales.</p>
     <button className="secondaryButton" disabled={loading} onClick={load}>{loading ? "Consultando repartos guardados…" : "Analizar Día y Noche"}</button>
     {error ? <p role="alert">{error}</p> : null}
     {evidence ? <><p role="status">{evidence.evaluated} repartos evaluables. Probabilidad futura calibrada: no disponible.</p>
       <p>{evidence.reason}</p>
+      {evidence.coverage ? <p>Archivo {evidence.coverage.from}–{evidence.coverage.through} · {evidence.coverage.filesFound} archivos · {evidence.coverage.filesMissing} ausentes.</p> : null}
       {evidence.latest ? <p>Último neto teórico evaluable en {evidence.target.session === "dia" ? "Día" : "Noche"}: {formatMoney(evidence.latest.net)} · {evidence.latest.date}.</p> : null}
       {evidence.cohorts.map(group => <article key={`${group.session}-${group.version}-${group.numbers}-${group.costPerDraw}-${group.breakEvenHitRate}`}>
         <h3>{group.session === "dia" ? "Día" : "Noche"} · {group.version} · {group.numbers} números</h3>
@@ -35,5 +35,6 @@ export function QuinielonDecisionPanel() {
       </article>)}
       <p className="muted">Son frecuencias históricas exploratorias, sin reserva independiente; no son porcentajes futuros a favor. Se excluyen simulaciones, registros inválidos, importes incompletos y resultados sin confirmación. La secuencia se corta si falta una fecha o cambian las condiciones. Sin ventaja validada, la decisión permanece en esperar.</p>
     </> : null}
+    </details>
   </section>;
 }

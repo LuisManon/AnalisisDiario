@@ -1194,7 +1194,7 @@
       "title": "Evidencia descriptiva para jugar selectivamente",
       "status": "active",
       "owner": "analista-datos",
-      "summary": "Asesor en Reparto con top 10 por tanda según salidas, frecuencia reciente y ausencia, y evidencia descriptiva para continuar o esperar; sin probabilidad futura calibrada.",
+      "summary": "Asesor compacto con historial completo, repeticiones por horizontes, frío previo al sorteo y reglas de descarte/espera/observación; sin ventaja futura validada.",
       "sources": [
         {
           "path": "lib/quinielon-decision.ts",
@@ -1215,11 +1215,16 @@
         {
           "path": "components/QuinielonProspects.tsx",
           "anchor": "QuinielonProspects"
+        },
+        {
+          "path": "lib/quinielon-history-advisor.ts",
+          "anchor": "buildQuinielonHistoryAdvisor"
         }
       ],
       "tests": [
         "tests/quinielon-decision.test.ts",
-        "tests/quinielon-prospects.test.ts"
+        "tests/quinielon-prospects.test.ts",
+        "tests/quinielon-history-advisor.test.ts"
       ],
       "rules": [
         "temporal",
@@ -1235,7 +1240,8 @@
         }
       ],
       "docs": [
-        "docs/agentic/selective-play-and-loto-history.md"
+        "docs/agentic/selective-play-and-loto-history.md",
+        "docs/agentic/quinielon-full-history-conditions.md"
       ]
     }
   ]

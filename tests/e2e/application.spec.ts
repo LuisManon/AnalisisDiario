@@ -126,7 +126,8 @@ test("Quinielon decision exposes exploratory evidence without claiming a winning
   await page.goto("/"); await page.getByRole("button", { name: "El Quinielón 2.0", exact: true }).click();
   await page.getByRole("tab", { name: "Reparto", exact: true }).click();
   const panel = page.getByRole("region", { name: "Evaluación para jugar Quinielón" });
-  await expect(panel).toContainText("Esperar: ventaja no demostrada");
+  await expect(panel).toContainText("Si ocurre esto, hacemos esto");
+  await panel.getByText("Auditoría económica de todos los repartos guardados", { exact: true }).click();
   await panel.getByRole("button", { name: "Analizar Día y Noche" }).click();
   await expect(panel).toContainText("Probabilidad futura calibrada: no disponible");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
@@ -145,6 +146,8 @@ test("Reparto adviser presents exactly ten prospects for each session with trans
     const prospects = adviser.getByRole("region", { name: `Prospectos ${session}`, exact: true });
     await expect(prospects.getByRole("listitem")).toHaveCount(10);
     await expect(prospects).toContainText("Frecuencia"); await expect(prospects).toContainText("Ausencia");
+    const boxes = await prospects.getByRole("listitem").evaluateAll(rows => rows.map(row => row.getBoundingClientRect().top));
+    expect(Math.max(...boxes)-Math.min(...boxes)).toBeLessThan(2);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await info.attach("quinielon-top10", { body: await page.screenshot(), contentType: "image/png" });
@@ -183,4 +186,24 @@ test("future V14 saved fixture exposes ranked ranges and 200 original plays with
   expect(text).toContain(snapshot.plays[0].numbers.map((number: number) => String(number).padStart(2,"0")).join(" "));
   await summary.scrollIntoViewIfNeeded();
   await info.attach("kino-v14-ranking", { body: await page.screenshot(), contentType: "image/png" });
+});
+
+test("history adviser shows conditional counts, repeat windows and cold rules in compact selectable rows", async ({ page, request }, info) => {
+  const payload = await (await request.get("/api/quinielon/decision?view=prospects")).json();
+  for (const item of payload.prospects) {
+    expect(item.version).toBe("full-history-conditions-v2"); expect(item.policy.frequencyWindow).toBe("full-history");
+    expect(item.historyDraws).toBe(item.confirmedDraws+item.legacyDraws); expect(item.calibratedProbability).toBeNull();
+    expect(["wait","observe"]).toContain(item.decision.action);
+  }
+  await page.goto("/"); await page.getByRole("button", { name: "El Quinielón 2.0", exact: true }).click(); await page.getByRole("tab", { name: "Reparto", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Evaluación para jugar Quinielón" });
+  await expect(panel).toContainText("historial completo");
+  const night = panel.getByRole("region", { name: "Prospectos Noche", exact: true });
+  await night.getByRole("button").first().click();
+  const detail = panel.getByRole("region", { name: "Detalle histórico del número seleccionado", exact: true });
+  await expect(detail).toContainText("Día → Noche"); await expect(detail).toContainText("7 días"); await expect(detail).toContainText("1 mes");
+  await expect(detail).toContainText("Veces/casos"); await expect(detail).toContainText("Intervalo 95%");
+  await expect(panel.getByRole("region", { name: "Reglas para la próxima tanda" })).toContainText("falta validación prospectiva");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth+1)).toBe(true);
+  await night.scrollIntoViewIfNeeded(); await info.attach("quinielon-compact-history", { body: await page.screenshot(), contentType: "image/png" });
 });

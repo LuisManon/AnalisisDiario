@@ -53,4 +53,4 @@ export function assessQuinielonDecision(assignments: Assignment[], results: LaPr
     calibratedProbability: null, evidenceStatus: "descriptive-only" as const, cohorts, excluded, evaluated: outcomes.length,
     latest: outcomes.filter(row => row.session === target.session).at(-1) ?? null };
 }
-export type QuinielonDecision = ReturnType<typeof assessQuinielonDecision>;
+export type QuinielonDecision = ReturnType<typeof assessQuinielonDecision> & { coverage?: { from:string|null; through:string|null; filesFound:number; filesMissing:number } };

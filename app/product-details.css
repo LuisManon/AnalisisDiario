@@ -159,20 +159,35 @@
 }
 
 /* Adviser rankings are separate from saved investor allocations. */
-.quinielonProspectSessions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 18px 0; }
-.quinielonProspectSessions > section { min-width: 0; padding: 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
-.quinielonProspectSessions header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.quinielonProspectSessions h4 { margin: 0; font-size: 1rem; color: #334e82; }
-.quinielonProspectSessions header > span { color: #64748b; font-size: .75rem; }
-.quinielonProspectList { display: grid; gap: 8px; list-style: none; padding: 0; margin: 12px 0 0; }
-.quinielonProspectList li { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid #e2e8f0; border-radius: 9px; background: #fff; }
-.quinielonProspectNumber { flex: 0 0 38px; display: grid; place-items: center; height: 38px; border-radius: 50%; background: #e8eef7; color: #334e82; font-size: 1rem; }
-.quinielonProspectList li > div { min-width: 0; display: grid; gap: 3px; }
-.quinielonProspectList b { color: #334e82; font-size: .8rem; }
-.quinielonProspectList span, .quinielonProspectList small { color: #64748b; font-size: .75rem; line-height: 1.4; }
-.quinielonProspects details { margin: 16px 0 24px; color: #64748b; font-size: .8rem; }
-.quinielonProspects summary { cursor: pointer; color: #334e82; font-weight: 700; }
-@media (max-width: 700px) { .quinielonProspectSessions { grid-template-columns: minmax(0, 1fr); } }
+.quinielonProspectSessions { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; margin: 12px 0; }
+.quinielonProspectSessions > section { min-width: 0; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
+.quinielonProspectSessions header, .quinielonConditionalDetail > header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.quinielonProspectSessions h4, .quinielonConditionalDetail h4, .quinielonConditionRules h4 { margin: 0; color: #334e82; font-size: .9rem; }
+.appShell .analysisDashboard .quinielonAdvisorMeta, .appShell .analysisDashboard .quinielonAdvisorIntro { margin: 6px 0; color: #64748b; font-size: .75rem; line-height: 1.5; }
+.quinielonProspectScroller { max-width: 100%; overflow-x: auto; padding: 6px 0; }
+.quinielonProspectList { display: flex; justify-content: space-between; gap: 6px; list-style: none; width: max-content; min-width: 100%; padding: 0; margin: 0; }
+.quinielonProspectList li { flex: 0 0 auto; }
+.appShell .analysisDashboard .quinielonProspectPick { display: grid; gap: 2px; place-items: center; width: 58px; min-height: 68px; padding: 5px; border: 1px solid #dce3ed; border-radius: 8px; background: #fff; color: #334e82; box-shadow: none; }
+.appShell .analysisDashboard .quinielonProspectPick[aria-pressed=true] { background: #334e82; color: #fff; border-color: #334e82; }
+.quinielonProspectPick b { font-size: 1rem; }
+.quinielonProspectPick small, .quinielonProspectPick span { font-size: .65rem; line-height: 1; }
+.advisorState { padding: 4px 8px; border-radius: 6px; background: #fff4d9; color: #775b19; font-size: .72rem; }
+.advisorState.observe { background: #e8eef7; color: #334e82; }
+.quinielonConditionalDetail { margin: 12px 0; padding: 12px; border: 1px solid #dce3ed; border-radius: 10px; }
+.quinielonConditionalDetail > header > span { color: #64748b; font-size: .75rem; }
+.appShell .analysisDashboard .quinielonConditionalDetail > p, .appShell .analysisDashboard .quinielonConditionRules p { margin: 8px 0; font-size: .78rem; line-height: 1.5; }
+.advisorTableScroll { max-width: 100%; overflow-x: auto; }
+.advisorTableScroll table { width: 100%; border-collapse: collapse; font-size: .72rem; }
+.advisorTableScroll th, .advisorTableScroll td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+.advisorTableScroll td { white-space: nowrap; }
+.advisorTableScroll th { color: #334e82; font-weight: 600; }
+.quinielonConditionRules ul { padding-left: 18px; margin: 8px 0; font-size: .78rem; line-height: 1.6; }
+.quinielonProspects details, .quinielonLegacyEvidence { margin: 10px 0; color: #64748b; font-size: .78rem; }
+.quinielonProspects summary, .quinielonLegacyEvidence > summary { cursor: pointer; font-weight: 700; color: #334e82; }
+.quinielonExcluded { display: flex; flex-wrap: wrap; gap: 6px; }
+.quinielonExcluded > span { padding: 4px 6px; border-radius: 5px; background: #f1f5f9; font-size: .7rem; }
+@media (max-width: 700px) { .appShell .analysisDashboard .quinielonProspectPick { width: 50px; } .advisorTableScroll table { min-width: 430px; } }
+
 
 .kinoRankingSummary { padding: 18px; margin: 18px 0; border: 1px solid #dce3ed; border-radius: 12px; background: #f8fafc; }
 .kinoRankingSummary > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
