@@ -19,7 +19,8 @@
     "run-kino-scratch-learner.ts",
     "run-kino-tail-formulas.ts",
     "run-kino-triples.ts",
-    "test-loto-days.ts"
+    "test-loto-days.ts",
+    "run-kino-natural-control.ts"
   ],
   "rawWriteModules": {
     "lib/local-data-store.ts": "operational CAS adapter",

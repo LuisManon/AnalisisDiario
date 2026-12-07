@@ -53,3 +53,17 @@ test("published results without a saved portfolio are missing, not pending or re
   assert.ok(view.calendar.every(c => c.summary === null && c.status === "missing"));
   assert.equal(JSON.stringify(published), before);
 });
+
+test("historical calendar walks weeks while retaining today's missing/pending distinction and frozen awards", () => {
+  const before = JSON.stringify({ saved, results });
+  const older = buildLotoPortfolioView(saved, results, "2026-11-25", "2026-11-16", "2026-12-07");
+  assert.deepEqual(older.calendar.map(row => row.date), ["2026-11-18", "2026-11-21"]);
+  assert.ok(older.calendar.every(row => row.summary !== null));
+  const absent = buildLotoPortfolioView([], [], "2026-11-25", "2026-11-16", "2026-12-07");
+  assert.ok(absent.calendar.every(row => row.status === "missing" && row.summary === null));
+  const frozen = structuredClone(saved[0]);
+  frozen.prizeRecord = { recordedAt: "2026-11-22T02:00:00.000Z", draw: results[0], summary: { total: 1234, groups: [], winningPlays: 1 } };
+  const view = buildLotoPortfolioView([frozen], [], "2026-11-25", "2026-11-16", "2026-12-07");
+  assert.equal(view.calendar[1].summary?.total, 1234); assert.equal(view.calendar[1].recorded, true);
+  assert.equal(JSON.stringify({ saved, results }), before);
+});

@@ -104,3 +104,31 @@ test("real APIs retain frozen awards and refuse writes even with a supplied toke
     const rejected = await request.post(endpoint, { headers: { Authorization: "Bearer fixture-worker-token-with-32-characters" }, data: { action: "refresh" } }); expect(rejected.status()).toBe(405);
   }
 });
+
+test("Loto results calendar navigates past weeks and returns to today without rebuilding portfolios", async ({ page, request }, info) => {
+  const bad = await request.get("/api/portfolio?week=2026-11-25"); expect(bad.status()).toBe(400);
+  const invalid = await request.get("/api/portfolio?week=2026-02-30"); expect(invalid.status()).toBe(400);
+  await page.goto("/"); await page.getByRole("button", { name: "Loto Más", exact: true }).click();
+  await page.getByRole("tab", { name: "Resultados", exact: true }).click();
+  const calendar = page.getByRole("region", { name: "Calendario de resultados de Loto Más" });
+  await expect(calendar).toContainText("25-11-2026");
+  await calendar.getByRole("button", { name: "Semana anterior", exact: true }).click();
+  await expect(calendar).toContainText("21-11-2026");
+  await expect(calendar).toContainText("Evaluación sin premio congelado");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await info.attach("loto-week-history", { body: await page.screenshot(), contentType: "image/png" });
+  await calendar.getByRole("button", { name: "Semana anterior", exact: true }).click();
+  await expect(calendar).toContainText("14-11-2026"); await expect(calendar).toContainText("Sin cartera guardada");
+  await calendar.getByRole("button", { name: "Semana actual", exact: true }).click();
+  await expect(calendar).toContainText("25-11-2026"); await expect(calendar.getByRole("button", { name: "Semana siguiente", exact: true })).toBeDisabled();
+});
+test("Quinielon decision exposes exploratory evidence without claiming a winning signal", async ({ page }, info) => {
+  await page.goto("/"); await page.getByRole("button", { name: "El Quinielón 2.0", exact: true }).click();
+  await page.getByRole("tab", { name: "Reparto", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Evaluación para jugar Quinielón" });
+  await expect(panel).toContainText("Esperar: ventaja no demostrada");
+  await panel.getByRole("button", { name: "Analizar Día y Noche" }).click();
+  await expect(panel).toContainText("Probabilidad futura calibrada: no disponible");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await info.attach("quinielon-selective-evidence", { body: await page.screenshot(), contentType: "image/png" });
+});

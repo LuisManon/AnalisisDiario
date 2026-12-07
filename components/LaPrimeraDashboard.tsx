@@ -5,6 +5,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type T
 import { buildQuinielonV2Rankings } from "../lib/quinielon-rankings";
 import { updateWeeklyGesture, finishWeeklyGesture, type WeeklyGesture } from "../lib/weekly-swipe";
 import { calendarDelayBadgeStartDate, numberDelayBadge, tierLabels, formatInvestment, investorPrizeStartDate, investorWinnerStartDate, type InvestorWinner } from "../lib/quinielon-distributor";
+import { QuinielonDecisionPanel } from "./QuinielonDecisionPanel";
 import { NumberDistributor } from "./NumberDistributor";
 import { AnalysisWorkspace } from "./AnalysisWorkspace";
 import { DrawPublicationStatus } from "./DrawPublicationStatus";
@@ -486,6 +487,7 @@ function LaPrimeraQuinielonV2View({ results, status, variant, statusTone = "read
     </section>)}
 </> },
 { id: "reparto", label: "Reparto", description: "Consulta la asignación por inversionista y tanda antes de compartirla.", content: <>
+{!investors ? <QuinielonDecisionPanel /> : null}
 {!investors ? <NumberDistributor renderNumber={(number, source, badge, winner, session) => <NumberDetails results={results} number={number} session={session}><QuinielonBall number={number} tone={source === "casa" ? "red" : "gold"} winner={winner} />{badge ? <span className="frozenBallBadge" role="img" aria-label={badge === "🥶" ? "Más de 3 y menos de 4 meses sin salir" : badge === "❄️" ? "De 4 a menos de 6 meses sin salir" : "6 meses o más sin salir"}>{badge}</span> : null}</NumberDetails>} /> : null}
 </> },
 { id: "resultados", label: "Resultados", description: "Recorre el calendario semanal y compara ganadores con los repartos guardados.", content: <>

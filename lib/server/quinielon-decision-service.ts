@@ -1,0 +1,27 @@
+import { readDataFile } from "../data-file-store.ts";
+import { readLaPrimeraResults } from "../data.ts";
+import { createReadCache } from "../read-cache.ts";
+import { selectedAssignmentSlot, shiftDate, type Assignment, type AssignmentSessionChoice } from "../quinielon-distributor.ts";
+import { assessQuinielonDecision, type QuinielonDecision } from "../quinielon-decision.ts";
+const cache = createReadCache<QuinielonDecision>(300_000, 4);
+/** At most 56 files, six concurrent reads, only when explicitly requested. */
+export function readQuinielonDecision(choice: AssignmentSessionChoice = "auto", now = new Date()) {
+  const target = selectedAssignmentSlot(choice, now);
+  return cache.read(`${target.date}:${target.session}`, async () => {
+    const results = await readLaPrimeraResults();
+    const slots = Array.from({ length: 28 }, (_, i) => shiftDate(target.date, -i - 1)).flatMap(date => (["dia", "noche"] as const).map(session => ({ date, session })));
+    const assignments: Assignment[] = [];
+    let cursor = 0;
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (cursor < slots.length) {
+        const slot = slots[cursor++];
+        const raw = await readDataFile(`data/quinielon-assignments/${slot.date}-${slot.session}.json`);
+        if (raw === null) continue;
+        const saved = JSON.parse(raw) as Assignment;
+        if (saved.date !== slot.date || saved.session !== slot.session) throw new Error("El reparto no corresponde a su archivo.");
+        assignments.push(saved);
+      }
+    }));
+    return assessQuinielonDecision(assignments, results, target);
+  });
+}

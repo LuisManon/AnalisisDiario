@@ -2,7 +2,7 @@ import { lotoRecordedDraw, summarizeThirtyPlayPrizes } from "./game.ts";
 import type { DrawResult, ThirtyPlayPortfolio } from "./types.ts";
 
 /** One shared set of saved records feeds current, previous and calendar. */
-export function buildLotoPortfolioView(saved: ThirtyPlayPortfolio[], results: DrawResult[], targetDate: string, calendarDate: string) {
+export function buildLotoPortfolioView(saved: ThirtyPlayPortfolio[], results: DrawResult[], targetDate: string, calendarDate: string, today = calendarDate) {
   const current = saved.find(p => p.targetDate === targetDate) ?? null;
   let latestDraw: DrawResult | undefined;
   const consider = (draw: DrawResult) => { if (draw.date < targetDate && (!latestDraw || draw.date > latestDraw.date)) latestDraw = draw; };
@@ -19,7 +19,7 @@ export function buildLotoPortfolioView(saved: ThirtyPlayPortfolio[], results: Dr
     return { date, day: offset === 2 ? "miercoles" : "sabado",
       summary: portfolio?.prizeRecord?.summary ?? (portfolio && draw ? summarizeThirtyPlayPrizes(portfolio, draw) : null),
       recorded: Boolean(portfolio?.prizeRecord),
-      status: !portfolio && (draw || date < calendarDate) ? "missing" : "pending" };
+      status: !portfolio && (draw || date < today) ? "missing" : "pending" };
   });
   return { current, previous: previous && previousDraw ? { ...previous, draw: lotoRecordedDraw(previous, previousDraw)! } : null, calendar };
 }

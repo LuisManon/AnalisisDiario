@@ -7,6 +7,7 @@ import { Ball } from "./Ball";
 import { AnalysisWorkspace } from "./AnalysisWorkspace";
 import { DrawPublicationStatus } from "./DrawPublicationStatus";
 import { LotoTopFive } from "./LotoTopFive";
+import { LotoResultsCalendar } from "./LotoResultsCalendar";
 import { LotoPrizeInfo } from "./LotoPrizeInfo";
 import { lotoPortfolioDisplayDate } from "../lib/loto-portfolio-date";
 import { publicationWindow } from "../lib/draw-schedule";
@@ -14,7 +15,7 @@ import { DrawBalls } from "./DrawBalls";
 import { NumberSearch } from "./NumberSearch";
 import { buildStats } from "../lib/stats";
 import { formatMoney, getDrawDay, getVirtualPrize, lotoRecordedDraw } from "../lib/game";
-import type { DayFilter, DrawResult, PortfolioPlay, ThirtyPlayPortfolio, ThirtyPlayPrizeSummary } from "../lib/types";
+import type { DayFilter, DrawResult, PortfolioPlay, ThirtyPlayPortfolio } from "../lib/types";
 
 type ApiState = {
   results: DrawResult[];
@@ -25,13 +26,6 @@ type DashboardClientProps = {
 };
 
 const defaultHistoryPageSize = 5;
-type PortfolioCalendarEntry = {
-  date: string;
-  day: "miercoles" | "sabado";
-  summary: ThirtyPlayPrizeSummary | null;
-  recorded?: boolean;
-  status: "missing" | "pending";
-};
 
 const positionColors = ["#0e7c66", "#1e88a8", "#7357a6", "#d79b25", "#7f8c3a", "#242720"];
 
@@ -141,7 +135,6 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   const portfolioTargetDay = getDrawDay(portfolioTargetDate);
   const [thirtyPlayPortfolio, setThirtyPlayPortfolio] = useState<ThirtyPlayPortfolio | null>(null);
   const [previousPortfolio, setPreviousPortfolio] = useState<(ThirtyPlayPortfolio & { draw: DrawResult }) | null>(null);
-  const [portfolioCalendar, setPortfolioCalendar] = useState<PortfolioCalendarEntry[]>([]);
   const [portfolioMessage, setPortfolioMessage] = useState("Cargando las jugadas guardadas.");
 
   const loadPortfolioData = useCallback(async (signal?: AbortSignal) => {
@@ -153,7 +146,6 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
       if (signal?.aborted) return;
       setThirtyPlayPortfolio(payload.current ?? null);
       setPreviousPortfolio(payload.previous ?? null);
-      setPortfolioCalendar(payload.calendar ?? []);
       setPortfolioMessage("");
       return true;
     } catch {
@@ -368,40 +360,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
       </details>
 </> },
 { id: "resultados", label: "Resultados", description: "Revisa los premios de las carteras guardadas de 30 jugadas.", content: <>
-<section className="card lotoPortfolioCalendar">
-        <div className="lotoPortfolioCalendarHeader">
-          <div>
-            <span className="panelLabel">Miércoles y sábados</span>
-            <h2>Ganancias de las 30 jugadas</h2>
-          </div>
-          <small>Solo evalúa carteras guardadas antes del sorteo.</small>
-        </div>
-        {portfolioCalendar.length ? (
-          <div className="lotoPortfolioCalendarGrid">
-            {portfolioCalendar.map((entry) => (
-              <article key={entry.date}>
-                <header><strong>{formatDay(entry.day)}</strong><span>{formatShortDate(entry.date)}</span></header>
-                {entry.summary ? <small>{entry.recorded ? "Premio registrado" : "Evaluación sin premio congelado"}</small> : null}
-                {entry.summary ? entry.summary.groups.length ? (
-                  <>
-                    <div className="lotoPortfolioPrizeGroups">
-                      {entry.summary.groups.map((group) => (
-                        <p key={`${group.matches}-${group.plusMatched}-${group.amount}`}>
-                          <strong>{group.count} {group.count === 1 ? "jugada" : "jugadas"} · {group.label}</strong>
-                          <span>{formatMoney(group.amount)} c/u</span>
-                        </p>
-                      ))}
-                    </div>
-                    <footer>Total ganado <strong>{formatMoney(entry.summary.total)}</strong></footer>
-                  </>
-                ) : <p className="lotoPortfolioCalendarStatus">Sin premios</p> : (
-                  <p className="lotoPortfolioCalendarStatus">{entry.status === "missing" ? "Sin cartera guardada" : "Pendiente"}</p>
-                )}
-              </article>
-            ))}
-          </div>
-        ) : <p className="muted">{portfolioMessage}</p>}
-      </section>
+<LotoResultsCalendar earliestDate={data.results.at(-1)?.date} version={version} />
 
 </> },
 { id: "historial", label: "Historial", description: "Consulta los sorteos cargados. El filtro de día elegido en Analizar también se aplica aquí.", content: <>

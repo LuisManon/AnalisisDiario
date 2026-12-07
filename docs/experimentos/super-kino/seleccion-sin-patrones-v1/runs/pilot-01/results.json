@@ -1,0 +1,92 @@
+{
+  "metadata": {
+    "version": "natural-control-v1",
+    "node": "v22.23.5",
+    "drawsPerReplicate": 20000,
+    "operational": false,
+    "historicalDraws": 0,
+    "codeSha256": "0e9e9b03475b344d75f3ad8fc604024162ce5179bedd6fdf8b46b0bffe6c2bfb",
+    "protocolSha256": "f405e5a782045a52b113be79a615dac2af84ae706868db18ff58331552cd6920",
+    "portfoliosSha256": "a2e44e247e5b62718b25a06c0960520f4e027fd1b4ba6b532cd5c4e51f0587bc"
+  },
+  "results": [
+    {
+      "seed": "natural-control-v1/replicate-0",
+      "n": 20000,
+      "methods": [
+        {
+          "name": "uniform",
+          "seven": 4439,
+          "eight": 354,
+          "meanMax": 6.1106,
+          "meanHits": 2.3804610000000173
+        },
+        {
+          "name": "v133-production",
+          "seven": 4441,
+          "eight": 385,
+          "meanMax": 6.13435,
+          "meanHits": 2.3809869999998368
+        }
+      ],
+      "difference": -0.0001,
+      "conditionalInterval": [
+        -0.01006486958096644,
+        0.009864869580966442
+      ]
+    },
+    {
+      "seed": "natural-control-v1/replicate-1",
+      "n": 20000,
+      "methods": [
+        {
+          "name": "uniform",
+          "seven": 4449,
+          "eight": 412,
+          "meanMax": 6.1114,
+          "meanHits": 2.3806707500000037
+        },
+        {
+          "name": "v133-production",
+          "seven": 4458,
+          "eight": 385,
+          "meanMax": 6.1346,
+          "meanHits": 2.3809479999998473
+        }
+      ],
+      "difference": -0.00045,
+      "conditionalInterval": [
+        -0.010437129897994493,
+        0.009537129897994491
+      ]
+    },
+    {
+      "seed": "natural-control-v1/replicate-2",
+      "n": 20000,
+      "methods": [
+        {
+          "name": "uniform",
+          "seven": 4537,
+          "eight": 382,
+          "meanMax": 6.1146,
+          "meanHits": 2.38097675
+        },
+        {
+          "name": "v133-production",
+          "seven": 4484,
+          "eight": 378,
+          "meanMax": 6.1336,
+          "meanHits": 2.3809264999998425
+        }
+      ],
+      "difference": 0.00265,
+      "conditionalInterval": [
+        -0.0073756952226763026,
+        0.012675695222676302
+      ]
+    }
+  ],
+  "followUpOnly": false,
+  "activation": "none",
+  "conclusion": "No evidence meeting the prespecified improvement criterion; no adoption or equivalence claim."
+}

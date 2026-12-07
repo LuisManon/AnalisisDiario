@@ -630,7 +630,7 @@
       "title": "Carteras, premios y PDF Loto Más",
       "status": "active",
       "owner": "ingeniero-software",
-      "summary": "Carteras guardadas, vista por fecha, premios prospectivos congelados y distinción de legado sin congelar.",
+      "summary": "Carteras guardadas, calendario navegable por semanas, premios prospectivos congelados y legado sin congelar.",
       "sources": [
         {
           "path": "lib/portfolio-store.ts",
@@ -647,12 +647,17 @@
         {
           "path": "components/DashboardClient.tsx",
           "anchor": "downloadThirtyPlayPortfolioPdf"
+        },
+        {
+          "path": "components/LotoResultsCalendar.tsx",
+          "anchor": "LotoResultsCalendar"
         }
       ],
       "tests": [
         "tests/loto-snapshot.test.ts",
         "tests/loto-portfolio-view.test.ts",
-        "tests/loto-portfolio-date.test.ts"
+        "tests/loto-portfolio-date.test.ts",
+        "tests/loto-view-equivalence.test.ts"
       ],
       "rules": [
         "history",
@@ -674,7 +679,8 @@
         }
       ],
       "docs": [
-        "docs/agentic/data-contracts.md"
+        "docs/agentic/data-contracts.md",
+        "docs/agentic/selective-play-and-loto-history.md"
       ]
     },
     {
@@ -1015,6 +1021,10 @@
         {
           "path": "scripts/run-kino-experiment.ts",
           "anchor": "import"
+        },
+        {
+          "path": "scripts/run-kino-natural-control.ts",
+          "anchor": "enterExperimentWorkspace();"
         }
       ],
       "tests": [
@@ -1031,7 +1041,8 @@
       "entrypoints": [],
       "docs": [
         "docs/experimentos/README.md",
-        "docs/agentic/skills-review.md"
+        "docs/agentic/skills-review.md",
+        "docs/experimentos/super-kino/seleccion-sin-patrones-v1/README.md"
       ]
     },
     {
@@ -1167,6 +1178,46 @@
         "docs/agentic/hosting-fallback.md"
       ],
       "entrypoints": []
+    },
+    {
+      "id": "quinielon-selective-evidence",
+      "title": "Evidencia descriptiva para jugar selectivamente",
+      "status": "active",
+      "owner": "analista-datos",
+      "summary": "Tasas y neto teórico por tanda y resultado previo; esperar mientras no exista ventaja validada, sin activar apuestas.",
+      "sources": [
+        {
+          "path": "lib/quinielon-decision.ts",
+          "anchor": "assessQuinielonDecision"
+        },
+        {
+          "path": "lib/server/quinielon-decision-service.ts",
+          "anchor": "readQuinielonDecision"
+        },
+        {
+          "path": "components/QuinielonDecisionPanel.tsx",
+          "anchor": "QuinielonDecisionPanel"
+        }
+      ],
+      "tests": [
+        "tests/quinielon-decision.test.ts"
+      ],
+      "rules": [
+        "temporal",
+        "history",
+        "worker",
+        "validation"
+      ],
+      "entrypoints": [
+        {
+          "path": "app/api/quinielon/decision/route.ts",
+          "method": "GET",
+          "access": "read-only"
+        }
+      ],
+      "docs": [
+        "docs/agentic/selective-play-and-loto-history.md"
+      ]
     }
   ]
 }
