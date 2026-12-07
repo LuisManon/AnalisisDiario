@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -8,6 +9,7 @@ import { randomStream, sampleBalls, wilson } from "../lib/kino-bowl-lab.ts";
 
 const runId = process.argv[2] ?? "snapshot-2026-11-14";
 if (process.argv.length > 3 || !/^[a-zA-Z0-9_-]+$/.test(runId)) throw new Error("Use a simple run-id");
+enterExperimentWorkspace();
 const raw = await readFile("data/super-kino-portfolios/2026-11-14.json", "utf8"), snapshot = kinoSnapshotSchema.parse(JSON.parse(raw));
 const protocol = await readFile("docs/experimentos/super-kino/presupuesto-v1/PROTOCOLO.md", "utf8");
 const tickets = snapshot.plays.map(p => p.numbers), budgets = [20, 50, 100, 200], modes = ["random", "coverage"] as const;

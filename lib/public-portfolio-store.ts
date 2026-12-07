@@ -1,8 +1,5 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-import { randomUUID } from "node:crypto";
 import { createPublicIndexStore, buildPublicPortfolioIndexes } from "./portfolio-index.ts";
-import { isGitHubDataStoreEnabled, readGitHubJsonFile, writeGitHubSnapshot } from "./github-data-store.ts";
+import { readDataFile, compareAndSwapDataFile } from "./data-file-store.ts";
 import { readKinoSnapshots, readSavedKinoSnapshot } from "./super-kino-portfolio-store.ts";
 import { readKinoNeighborPortfolio, readSavedNeighborSnapshot } from "./super-kino-neighbor-store.ts";
 import { readKinoResults } from "./super-kino-store";
@@ -11,18 +8,8 @@ import { isKinoNoDraw, kinoClock, kinoDrawMinutes, kinoExpectedDate, kinoTargetD
 import type { KinoDraw } from "./super-kino.ts";
 
 const store = createPublicIndexStore({
-  read: async file => {
-    if (isGitHubDataStoreEnabled()) return readGitHubJsonFile(file);
-    try { return await fs.readFile(path.join(process.cwd(), "data", "public-portfolios", path.basename(file)), "utf8"); }
-    catch (e) { if ((e as NodeJS.ErrnoException).code === "ENOENT") return null; throw e; }
-  },
-  write: async (file, content, previous) => {
-    if (process.env.VERCEL) throw new Error("Los índices solo se publican desde la automatización.");
-    if (isGitHubDataStoreEnabled()) return writeGitHubSnapshot(file, content, previous, "Publish portfolio calendar indexes");
-    const destination = path.join(process.cwd(), "data", "public-portfolios", path.basename(file)), temporary = `${destination}.${randomUUID()}.tmp`;
-    await fs.mkdir(path.dirname(destination), { recursive: true });
-    await fs.writeFile(temporary, content, "utf8"); await fs.rename(temporary, destination);
-  }
+  read: file => readDataFile(file, true),
+  write: (file, content, previous) => compareAndSwapDataFile(file, content, previous, "Publish portfolio calendar indexes")
 });
 
 export async function publishPortfolioIndexes() {

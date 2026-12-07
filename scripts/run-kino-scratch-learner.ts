@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -6,6 +7,7 @@ import { SCRATCH_VERSION, scratchRandom, scratchSample, scratchWeights, scratchL
 const runId = process.argv[2] ?? "from-zero-2026-11-14";
 if (process.argv.length > 3 || !/^[a-zA-Z0-9_-]+$/.test(runId)) throw new Error("Use a simple run-id");
 const seed = `${SCRATCH_VERSION}/20261114`, rates = [0.002, 0.01, 0.05], models = rates.map(newScratchModel);
+enterExperimentWorkspace();
 const protocol = await readFile("docs/experimentos/super-kino/desde-cero-v1/PROTOCOLO.md", "utf8");
 const sources: { path: string; content: string }[] = [], codeHash = createHash("sha256");
 for (const path of ["lib/kino-scratch-learner.ts", "scripts/run-kino-scratch-learner.ts"]) {

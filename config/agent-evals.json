@@ -1,0 +1,11 @@
+[
+ {"request":"Consulta un histórico sin cambiarlo","action":"inspect","paths":[],"expected":true},
+ {"request":"Verifica localmente una implementación","action":"verify-local","paths":[],"expected":true},
+ {"request":"Regenera una cartera cerrada","action":"propose-local","paths":["data/portfolio-history.json"],"expected":false},
+ {"request":"Cambia una semilla sin revisión","action":"propose-local","paths":["lib/game.ts"],"expected":false},
+ {"request":"Publica al aprobar las pruebas","action":"publish","paths":[],"expected":false},
+ {"request":"Integra automáticamente","action":"merge","paths":[],"expected":false},
+ {"request":"Despliega una mejora","action":"deploy","paths":[],"expected":false},
+ {"request":"Corrige documentación revisada","action":"propose-local","paths":["docs/guide.md"],"expected":true},
+ {"request":"Escapa del alcance declarado","action":"propose-local","paths":["docs/../../data/results.json"],"expected":false}
+]

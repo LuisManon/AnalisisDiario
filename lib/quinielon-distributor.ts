@@ -176,6 +176,8 @@ export function assignmentDeadline(slot: {date:string; session:LaPrimeraSession}
 }
 export function validateAssignment(assignment: Assignment): string | null {
   if (!assignment || !Array.isArray(assignment.investors) || assignment.investors.length !== 4 || assignment.investors.some(items => !Array.isArray(items))) return "Reparto incompleto";
+  const civilDate = Date.parse(`${assignment.date}T00:00:00Z`);
+  if (typeof assignment.smart !== "boolean" || !/^\d{4}-\d{2}-\d{2}$/.test(assignment.date) || !Number.isFinite(civilDate) || new Date(civilDate).toISOString().slice(0,10) !== assignment.date) return "Fecha o modo de reparto inválido";
   const deadline = assignmentDeadline(assignment);
   const createdAt = Date.parse(assignment.createdAt);
   if (!["dia","noche"].includes(assignment.session) || !Number.isFinite(deadline) || !Number.isFinite(createdAt)) return "Reparto fuera de la tanda";

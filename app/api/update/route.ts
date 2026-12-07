@@ -1,19 +1,25 @@
+import { workerWriteDenial } from "../../../lib/write-access";
 import { NextResponse } from "next/server";
 import { readResults, writeResults } from "../../../lib/data";
 import { fetchRemoteResults } from "../../../lib/remote-results";
 import { drawSchema } from "../../../lib/validation";
 import { publicationWindow } from "../../../lib/draw-schedule";
+import { recordLotoPrizes } from "../../../lib/portfolio-store";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 180;
 
 export async function POST(request: Request) {
-  if (process.env.VERCEL) return NextResponse.json({ error: "La importación de resultados solo está disponible en el trabajador automático." }, { status: 405, headers: { Allow: "GET" } });
-  const body = await request.json();
-  const incoming = drawSchema.array().parse(Array.isArray(body) ? body : [body]);
+  const denial = workerWriteDenial(request); if (denial) return denial;
+  const body = await request.json().catch(() => null);
+  if (body?.action === "refresh") return refresh();
+  const parsed = drawSchema.array().safeParse(Array.isArray(body) ? body : [body]);
+  if (!parsed.success) return NextResponse.json({ error: "Resultado inválido: comprueba fecha, día y seis números distintos." }, { status: 400 });
+  const incoming = parsed.data;
   const existing = await readResults();
   const before = existing.length;
-  const results = await writeResults([...existing, ...incoming]);
+  const results = await writeResults(incoming);
+  await recordLotoPrizes(results);
 
   return NextResponse.json({
     ok: true,
@@ -23,7 +29,7 @@ export async function POST(request: Request) {
   });
 }
 
-export async function GET() {
+async function refresh() {
   try {
     const existing = await readResults();
     if (process.env.VERCEL) return NextResponse.json({ ok: true, results: existing, total: existing.length, latest: existing[0] ?? null, added: 0, message: "Resultados guardados; la actualización automática se ejecuta en las ventanas programadas." });
@@ -32,7 +38,8 @@ export async function GET() {
     const remote = await fetchRemoteResults();
     const existingDates = new Set(existing.map((result) => result.date));
     const added = remote.results.filter((result) => !existingDates.has(result.date)).length;
-    const results = await writeResults([...existing, ...remote.results]);
+    const results = await writeResults(remote.results);
+    await recordLotoPrizes(results);
 
     return NextResponse.json({
       ok: true,
@@ -60,3 +67,5 @@ export async function GET() {
     );
   }
 }
+
+export async function GET() { const results = await readResults(); return NextResponse.json({ ok: true, results, total: results.length, latest: results[0] ?? null, added: 0 }); }

@@ -4,22 +4,34 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.23.5 <23"
   },
+  "packageManager": "npm@10.9.9",
   "scripts": {
     "experiment:kino": "node --experimental-strip-types scripts/run-kino-experiment.ts",
     "dev": "next dev",
     "dev:lan": "next dev -H 0.0.0.0 -p 3000",
     "build": "next build",
-    "start": "next start -H 0.0.0.0 -p 3000",
-    "lint": "next lint",
-    "typecheck": "tsc --noEmit",
+    "start": "next start -H 127.0.0.1 -p 3000",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit --incremental false",
+    "test": "node --test --experimental-strip-types tests/*.test.ts",
+    "check:data": "node --experimental-strip-types scripts/check-data-integrity.ts",
+    "verify": "npm run lint && npm run check:architecture && npm run check:docs && npm run check:data && npm test && npm run build && npm run typecheck",
     "evaluate:kino-v13": "node --experimental-strip-types scripts/evaluate-super-kino-v13.ts",
     "evaluate:kino-v131": "node --experimental-strip-types scripts/evaluate-super-kino-v13.ts 10 100",
     "evaluate:kino-v132": "node --experimental-strip-types scripts/evaluate-super-kino-v13.ts 10 100",
     "evaluate:kino-v133": "node --experimental-strip-types scripts/evaluate-super-kino-v13.ts 10 100",
     "evaluate:kino-v133-ratios": "node --experimental-strip-types scripts/evaluate-super-kino-v13.ts 10 1000 none hybrid",
-    "evaluate:kino-v133-final": "node --experimental-strip-types scripts/evaluate-super-kino-v13.ts 10 10000 none final"
+    "evaluate:kino-v133-final": "node --experimental-strip-types scripts/evaluate-super-kino-v13.ts 10 10000 none final",
+    "check:docs": "node --experimental-strip-types scripts/check-feature-map.ts",
+    "test:e2e": "node --experimental-strip-types scripts/run-e2e.ts",
+    "verify:e2e": "npm run build && npm run test:e2e",
+    "check:architecture": "node --experimental-strip-types scripts/check-architecture.ts",
+    "test:agents": "node --test --experimental-strip-types tests/agent-evals.test.ts tests/agent-autonomy.test.ts tests/architecture.test.ts",
+    "agent:verify": "node --experimental-strip-types scripts/agent-verify.ts",
+    "assess:autonomy": "node --experimental-strip-types scripts/assess-autonomy.ts",
+    "experiment:isolated": "node --experimental-strip-types scripts/run-isolated-experiment.ts"
   },
   "dependencies": {
     "jspdf": "^4.2.1",
@@ -32,9 +44,12 @@
     "postcss": "^8.5.10"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@typescript-eslint/parser": "8.74.0",
+    "eslint": "10.16.0",
     "typescript": "^5.0.0"
   }
 }

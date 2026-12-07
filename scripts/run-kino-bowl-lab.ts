@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 import { createHash } from "node:crypto";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -5,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { BOWL_VERSION, exactOverlap, priorModel, simulateBowl, walkForward, policies } from "../lib/kino-bowl-lab.ts";
 import { prepareKinoExperimentData } from "../lib/kino-experiment-data.ts";
 
+enterExperimentWorkspace();
 export async function runLab(args = process.argv.slice(2)) {
   const options = new Map(args.map(arg => { const at = arg.indexOf("="); if (!arg.startsWith("--") || at < 0) throw new Error("Use --key=value"); return [arg.slice(2, at), arg.slice(at + 1)]; }));
   for (const key of options.keys()) if (!["iterations", "seed", "cutoff", "run-id"].includes(key)) throw new Error(`Unknown option ${key}`);

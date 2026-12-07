@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 /** Offline construction validation, no holdout or operational writes. */
 import fs from "node:fs";
 import path from "node:path";
@@ -17,6 +18,7 @@ if(!Number.isInteger(drawsPerReplicate)||drawsPerReplicate<100||drawsPerReplicat
 if(!Number.isInteger(replicates)||replicates<2||replicates>50)throw new Error("replicates must be integer2..50");
 const output=path.resolve("experiments/super-kino",`${runId}.json`);
 if(fs.existsSync(output))throw new Error("Run exists; do not overwrite");
+enterExperimentWorkspace();
 const data=prepareKinoExperimentData(JSON.parse(fs.readFileSync("data/super-kino-results.json","utf8")),{cutoff,warmup:30,validationCount:10});
 const sources=["scripts/run-kino-extended.ts","lib/kino-experiment-extended.ts","lib/kino-experiment-v2.ts","lib/kino-experiment-strategies.ts","lib/kino-experiment-data.ts","lib/kino-experiment-metrics.ts","lib/super-kino-v133.ts","lib/super-kino.ts"];
 const sha=(text:string)=>createHash("sha256").update(text).digest("hex");

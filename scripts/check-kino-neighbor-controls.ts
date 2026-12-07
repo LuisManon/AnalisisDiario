@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -8,6 +9,7 @@ import { randomStream, sampleBalls } from "../lib/kino-bowl-lab.ts";
 
 const runId = process.argv[2] ?? "two-weeks-2026-11-17";
 if (process.argv.length > 3 || !/^[a-zA-Z0-9_-]+$/.test(runId)) throw new Error("Use a simple run-id");
+enterExperimentWorkspace();
 const sourceDir = "experiments/super-kino/cercania-v1/2026-11-04--2026-11-17", priorRaw = await readFile(`${sourceDir}/report.json`, "utf8");
 const prior = JSON.parse(priorRaw) as { metadata: { commit: string }; days: { date: string; status: string; winning: number[]; audit: { maxNear: number } }[] };
 if (prior.days.length !== 14 || prior.days.some(d => d.status !== "evaluated")) throw new Error("Require14 evaluated source snapshots");

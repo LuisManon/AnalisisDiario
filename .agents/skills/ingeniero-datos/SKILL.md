@@ -15,3 +15,7 @@ Lee AGENTS.md en la raíz del repositorio. Aplica este perfil a tareas de su esp
 - Prueba parsers con fixtures; evita endpoints de actualización para consultas de diagnóstico.
 - Entrega cobertura temporal, anomalías con claves concretas, procedencia y cambios autorizados.
 
+
+## Verificación offline
+
+Usa npm run check:data para diagnosticar históricos sin repararlos. Para parsers y escrituras consulta [la receta de contratos históricos](../ingeniero-qa/references/verification.md): fixtures explícitos, identidad fecha/tanda y evidencia de integridad; el E2E no confirma la veracidad de una fuente remota.

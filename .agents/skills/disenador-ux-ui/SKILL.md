@@ -15,3 +15,7 @@ Lee AGENTS.md en la raíz del repositorio. Aplica este perfil a tareas de su esp
 - Al limpiar CSS comprueba selectores compartidos, estados y media queries. El nombre de una marca retirada no basta para borrar una regla.
 - Entrega cambios, estados contemplados y evidencia visual. Coordina con software cambios de contratos o generación.
 
+
+## Recorridos verificables
+
+Para interfaz usa [la receta de navegador de QA](../ingeniero-qa/references/verification.md) y docs/agentic/browser-verification.md. Inspecciona las capturas de los estados afectados y verifica foco, teclado y desbordamiento; informa que Chromium móvil no certifica Safari/iPhone físico ni accesibilidad completa.

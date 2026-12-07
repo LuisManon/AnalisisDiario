@@ -1,8 +1,10 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 import fs from "node:fs";
 import { kinoPrize, type KinoDraw } from "../lib/super-kino.ts";
 
 type Ticket=number[];
 type Mode="random"|"global"|"v13"|"v131"|"v132"|"v133"|"v133_180"|"v133_170"|"v133_160";
+enterExperimentWorkspace();
 const draws=JSON.parse(fs.readFileSync("data/super-kino-results.json","utf8")) as KinoDraw[];
 const historical=draws.filter(draw=>draw.date>="2026-09-15").sort((a,b)=>a.date.localeCompare(b.date));
 const simulationSeeds=Number(process.argv[2]??10);

@@ -1,0 +1,106 @@
+import { test as base, expect } from "@playwright/test";
+import fs from "node:fs/promises";
+import scenario from "./fixtures/scenario.json" with { type: "json" };
+import { fixtureClock, fixtureUrl } from "./support/safety.ts";
+
+const test = base.extend<{ audit: void }>({
+  audit: [async ({ page, context }, use) => {
+    const violations: string[] = [], errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.clock.setFixedTime(new Date(fixtureClock));
+    await context.route("**/*", async route => {
+      const request = route.request(), url = new URL(request.url());
+      if (url.protocol === "blob:") { await route.continue(); return; }
+      if (url.origin !== fixtureUrl || !["GET", "HEAD"].includes(request.method())) {
+        violations.push(`${request.method()} ${url.origin}${url.pathname}`); await route.abort(); return;
+      }
+      await route.continue();
+    });
+    await use();
+    expect(violations, "browser attempted external traffic or a write").toEqual([]);
+    expect(errors, "unhandled browser errors").toEqual([]);
+  }, { auto: true }]
+});
+test("fixture API contracts are available before interaction", async ({ request }) => {
+  for (const endpoint of ["/api/portfolio", "/api/super-kino-neighbor/portfolio?view=compact", "/api/quinielon/distributor?session=auto"]) {
+    const response = await request.get(endpoint); expect(response.status(), endpoint + " " + await response.text()).toBe(200);
+  }
+});
+const products = ["Super Kino TV", "Super Kino TV ±1", "El Quinielón 2.0", "Loto Más"];
+
+test("four products retain accessible workspace navigation at desktop and mobile sizes", async ({ page }, info) => {
+  await page.goto("/");
+  for (const product of products) {
+    await page.getByRole("button", { name: product, exact: true }).click();
+    const tabs = page.getByRole("tablist", { name: "Áreas de análisis" });
+    await expect(tabs).toBeVisible();
+    for (const name of product === "Super Kino TV ±1" ? ["Resultados", "Jugadas"] : ["Resultados", "Analizar", product === "El Quinielón 2.0" ? "Reparto" : "Jugadas", "Historial"]) {
+      const tab = tabs.getByRole("tab", { name, exact: true }); await tab.click();
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      await expect(page.getByRole("tabpanel")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${product}/${name} horizontal document overflow`).toBe(true);
+    }
+    await info.attach(product, { body: await page.screenshot(), contentType: "image/png" });
+  }
+});
+
+test("workspace keyboard navigation changes selection and focus", async ({ page }) => {
+  await page.goto("/");
+  const tabs = page.getByRole("tablist", { name: "Áreas de análisis" });
+  const first = tabs.getByRole("tab", { name: "Resultados", exact: true }); await first.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.getByRole("tab", { name: "Analizar", exact: true })).toBeFocused();
+  await expect(tabs.getByRole("tab", { name: "Analizar", exact: true })).toHaveAttribute("aria-selected", "true");
+});
+
+test("saved Kino and neighbor portfolios download their original TXT plays", async ({ page }) => {
+  await page.goto("/");
+  for (const [product, folder] of [["Super Kino TV", "super-kino-portfolios"], ["Super Kino TV ±1", "super-kino-neighbor-portfolios"]] as const) {
+    await page.getByRole("button", { name: product, exact: true }).click();
+    await page.getByRole("tab", { name: "Jugadas", exact: true }).click();
+    const button = page.getByRole("button", { name: /Descargar cartera/ }); await expect(button).toBeEnabled();
+    const downloadEvent = page.waitForEvent("download"); await button.click(); const download = await downloadEvent;
+    expect(download.suggestedFilename()).toContain("2026-11-25"); expect(download.suggestedFilename()).toMatch(/\.txt$/);
+    const text = await fs.readFile((await download.path())!, "utf8");
+    const snapshot = scenario.files[`data/${folder}/2026-11-25.json`];
+    expect(text).toContain("2026-11-25");
+    for (const number of snapshot.plays[0].numbers) expect(text).toContain(String(number).padStart(2, "0"));
+    expect(text.split("\n").length).toBeGreaterThanOrEqual(snapshot.plays.length);
+  }
+});
+
+test("Loto saved portfolio exports PDF and history exports JSON", async ({ page }) => {
+  await page.goto("/"); await page.getByRole("button", { name: "Loto Más", exact: true }).click();
+  await page.getByRole("tab", { name: "Jugadas", exact: true }).click();
+  const pdf = page.getByRole("button", { name: /Descargar PDF/ }); await expect(pdf).toBeEnabled();
+  const event = page.waitForEvent("download"); await pdf.click(); const download = await event;
+  const raw = await fs.readFile((await download.path())!); expect(raw.subarray(0, 4).toString()).toBe("%PDF"); expect(download.suggestedFilename()).toContain("2026-11-25");
+  await page.getByRole("tab", { name: "Analizar", exact: true }).click();
+  const historyEvent = page.waitForEvent("download"); await page.getByRole("button", { name: /Descargar JSON/ }).click();
+  const history = await historyEvent; const data = JSON.parse(await fs.readFile((await history.path())!, "utf8"));
+  expect(data).toEqual(scenario.files["data/results.json"]);
+});
+
+test("saved Quinielon allocation is read without creating another assignment", async ({ page }) => {
+  await page.goto("/"); await page.getByRole("button", { name: "El Quinielón 2.0", exact: true }).click();
+  await page.getByRole("tab", { name: "Reparto", exact: true }).click();
+  const section = page.getByRole("region", { name: "Asignador de números por tanda" });
+  await expect(section.getByRole("heading", { name: "Cuatro inversionistas" })).toBeVisible();
+  await expect(section.getByRole("button", { name: "Compartir · Copiar WhatsApp" })).toBeEnabled();
+  await expect(section).toContainText("25-11-2026");
+});
+
+test("a source-read error is visible and the retry restores the dashboard", async ({ page }) => {
+  await page.route("**/api/results?product=kino", route => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "fixture read unavailable" }) }));
+  await page.goto("/"); await expect(page.getByRole("button", { name: "Reintentar", exact: true })).toBeVisible();
+  await page.unroute("**/api/results?product=kino"); await page.getByRole("button", { name: "Reintentar", exact: true }).click();
+  await expect(page.getByRole("tablist", { name: "Áreas de análisis" })).toBeVisible();
+});
+
+test("real APIs retain frozen awards and refuse writes even with a supplied token", async ({ request }) => {
+  const response = await request.get("/api/super-kino/portfolio?date=2026-11-24"); expect(response.ok()).toBe(true);
+  expect((await response.json()).current.prizeSummary).toEqual(scenario.files["data/super-kino-portfolios/2026-11-24.json"].prizeSummary);
+  for (const endpoint of ["/api/update", "/api/la-primera/update", "/api/super-kino/update", "/api/portfolio", "/api/super-kino/portfolio", "/api/super-kino-neighbor/portfolio", "/api/quinielon/distributor", "/api/automation/publish"]) {
+    const rejected = await request.post(endpoint, { headers: { Authorization: "Bearer fixture-worker-token-with-32-characters" }, data: { action: "refresh" } }); expect(rejected.status()).toBe(405);
+  }
+});

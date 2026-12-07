@@ -1,0 +1,1135 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-07",
+  "scope": "Estado de la copia local después de Fase 3; no prueba de publicación remota.",
+  "skills": [
+    {
+      "id": "ingeniero-software",
+      "path": ".agents/skills/ingeniero-software/SKILL.md"
+    },
+    {
+      "id": "ingeniero-datos",
+      "path": ".agents/skills/ingeniero-datos/SKILL.md"
+    },
+    {
+      "id": "ingeniero-qa",
+      "path": ".agents/skills/ingeniero-qa/SKILL.md"
+    },
+    {
+      "id": "analista-datos",
+      "path": ".agents/skills/analista-datos/SKILL.md"
+    },
+    {
+      "id": "cientifico-datos",
+      "path": ".agents/skills/cientifico-datos/SKILL.md"
+    },
+    {
+      "id": "gestion-experimentos",
+      "path": ".agents/skills/gestion-experimentos/SKILL.md"
+    },
+    {
+      "id": "matematico-aplicado",
+      "path": ".agents/skills/matematico-aplicado/SKILL.md"
+    },
+    {
+      "id": "disenador-ux-ui",
+      "path": ".agents/skills/disenador-ux-ui/SKILL.md"
+    }
+  ],
+  "commands": [
+    {
+      "name": "check:docs",
+      "effect": "read-only"
+    },
+    {
+      "name": "check:data",
+      "effect": "read-only"
+    },
+    {
+      "name": "lint",
+      "effect": "read-only"
+    },
+    {
+      "name": "typecheck",
+      "effect": "read-only"
+    },
+    {
+      "name": "test",
+      "effect": "temporary-fixtures"
+    },
+    {
+      "name": "build",
+      "effect": "build-output"
+    },
+    {
+      "name": "verify",
+      "effect": "build-output"
+    },
+    {
+      "name": "dev",
+      "effect": "server"
+    },
+    {
+      "name": "start",
+      "effect": "server"
+    },
+    {
+      "name": "test:e2e",
+      "effect": "temporary-fixtures"
+    },
+    {
+      "name": "verify:e2e",
+      "effect": "build-output"
+    },
+    {
+      "name": "check:architecture",
+      "effect": "read-only"
+    },
+    {
+      "name": "test:agents",
+      "effect": "temporary-fixtures"
+    },
+    {
+      "name": "agent:verify",
+      "effect": "build-output"
+    },
+    {
+      "name": "assess:autonomy",
+      "effect": "read-only"
+    },
+    {
+      "name": "experiment:isolated",
+      "effect": "temporary-fixtures"
+    }
+  ],
+  "rules": [
+    {
+      "id": "history",
+      "statement": "Conservar carteras, propietarios, versiones y premios congelados de sorteos cerrados.",
+      "enforcement": "partial",
+      "sources": [
+        {
+          "path": "lib/loto-snapshot.ts",
+          "anchor": "assertLotoHistoryTransition"
+        },
+        {
+          "path": "lib/kino-snapshot-transition.ts",
+          "anchor": "assertKinoSnapshotTransition"
+        },
+        {
+          "path": "lib/quinielon-distributor.ts",
+          "anchor": "assignmentDeadline"
+        }
+      ],
+      "tests": [
+        "tests/loto-snapshot.test.ts",
+        "tests/storage-concurrency.test.ts",
+        "tests/quinielon-distributor.test.ts"
+      ]
+    },
+    {
+      "id": "temporal",
+      "statement": "Decisiones previas solo con información disponible antes del sorteo; distinguir retrospectivas.",
+      "enforcement": "partial",
+      "sources": [
+        {
+          "path": "lib/draw-schedule.ts",
+          "anchor": "America/Santo_Domingo"
+        },
+        {
+          "path": "lib/super-kino.ts",
+          "anchor": "analysisTo >= snapshot.targetDate"
+        }
+      ],
+      "tests": [
+        "tests/automation.test.ts",
+        "tests/super-kino.test.ts"
+      ]
+    },
+    {
+      "id": "worker",
+      "statement": "GET de solo lectura; POST del trabajador autenticados y escrituras bloqueadas en Vercel.",
+      "enforcement": "automatic",
+      "sources": [
+        {
+          "path": "lib/write-access.ts",
+          "anchor": "workerWriteDenial"
+        },
+        {
+          "path": "lib/write-access.ts",
+          "anchor": "assertWritesEnabled"
+        }
+      ],
+      "tests": [
+        "tests/write-access.test.ts"
+      ]
+    },
+    {
+      "id": "cas",
+      "statement": "Guardar contra la revisión observada y volver a leer ante conflicto; nunca forzar.",
+      "enforcement": "partial",
+      "sources": [
+        {
+          "path": "lib/local-data-store.ts",
+          "anchor": "compareAndSwapLocalDataFile"
+        },
+        {
+          "path": "lib/github-data-store.ts",
+          "anchor": "force: false"
+        }
+      ],
+      "tests": [
+        "tests/storage-concurrency.test.ts",
+        "tests/github-read-cache.test.ts"
+      ]
+    },
+    {
+      "id": "validation",
+      "statement": "Validar fechas, cardinalidades, unicidad, índices y premios contra snapshots.",
+      "enforcement": "partial",
+      "sources": [
+        {
+          "path": "lib/validation.ts",
+          "anchor": "uniqueHistory"
+        },
+        {
+          "path": "lib/data-audit.ts",
+          "anchor": "export "
+        }
+      ],
+      "tests": [
+        "tests/data-validation.test.ts",
+        "tests/data-audit.test.ts"
+      ]
+    },
+    {
+      "id": "reproducibility",
+      "statement": "Preservar fecha, semilla, versión y reglas; ningún cambio de algoritmo sin autorización.",
+      "enforcement": "partial",
+      "sources": [
+        {
+          "path": "lib/game.ts",
+          "anchor": "thirtyPlayAlgorithmVersion"
+        },
+        {
+          "path": "lib/super-kino.ts",
+          "anchor": "kinoAlgorithmForDate"
+        },
+        {
+          "path": "lib/quinielon-distributor.ts",
+          "anchor": "smartDistributionVersion"
+        }
+      ],
+      "tests": [
+        "tests/loto-mas.test.ts",
+        "tests/super-kino.test.ts",
+        "tests/quinielon-distributor.test.ts"
+      ]
+    },
+    {
+      "id": "experiments",
+      "statement": "Experimentos fuera de datos operativos; evaluación no autoriza adopción.",
+      "enforcement": "manual",
+      "sources": [
+        {
+          "path": ".agents/skills/cientifico-datos/SKILL.md",
+          "anchor": "fuera de históricos operativos"
+        },
+        {
+          "path": "docs/experimentos/README.md",
+          "anchor": "#"
+        }
+      ],
+      "tests": []
+    },
+    {
+      "id": "release",
+      "statement": "Publicaciones, despliegues, merges y cambios de producción requieren autorización.",
+      "enforcement": "manual",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "anchor": "Publicar, desplegar o cambiar datos de producción"
+        }
+      ],
+      "tests": []
+    }
+  ],
+  "features": [
+    {
+      "id": "navigation",
+      "title": "Navegación de productos y áreas",
+      "status": "active",
+      "owner": "disenador-ux-ui",
+      "summary": "Shell, cuatro vistas vigentes, navegación de análisis, historial y gestos.",
+      "sources": [
+        {
+          "path": "app/page.tsx",
+          "anchor": "AppShell"
+        },
+        {
+          "path": "components/AppShell.tsx",
+          "anchor": "SuperKinoNeighborDashboard"
+        },
+        {
+          "path": "lib/analysis-navigation.ts",
+          "anchor": "export "
+        },
+        {
+          "path": "lib/history-pagination.ts",
+          "anchor": "export "
+        },
+        {
+          "path": "lib/weekly-swipe.ts",
+          "anchor": "export "
+        }
+      ],
+      "tests": [
+        "tests/analysis-navigation.test.ts",
+        "tests/history-pagination.test.ts",
+        "tests/weekly-swipe.test.ts"
+      ],
+      "rules": [
+        "worker"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/architecture.md"
+      ]
+    },
+    {
+      "id": "results-read",
+      "title": "Resultados compartidos y consulta condicional",
+      "status": "active",
+      "owner": "ingeniero-software",
+      "summary": "Históricos por producto, ETag, versión y cachés; consultas sin importación.",
+      "sources": [
+        {
+          "path": "app/api/results/route.ts",
+          "anchor": "createResultsDocument"
+        },
+        {
+          "path": "lib/results-document.ts",
+          "anchor": "export "
+        },
+        {
+          "path": "lib/client-resource-cache.ts",
+          "anchor": "export "
+        }
+      ],
+      "tests": [
+        "tests/results-document.test.ts",
+        "tests/client-resource-cache.test.ts",
+        "tests/read-cache.test.ts"
+      ],
+      "rules": [
+        "worker",
+        "validation"
+      ],
+      "entrypoints": [
+        {
+          "path": "app/api/results/route.ts",
+          "method": "GET",
+          "access": "read-only"
+        }
+      ],
+      "docs": [
+        "docs/agentic/architecture.md"
+      ]
+    },
+    {
+      "id": "polling",
+      "title": "Actualización visible y caché del navegador",
+      "status": "support",
+      "owner": "ingeniero-software",
+      "summary": "Coordinación de peticiones, pestañas ocultas, invalidación y memoria acotada.",
+      "sources": [
+        {
+          "path": "lib/polling.ts",
+          "anchor": "export "
+        },
+        {
+          "path": "components/usePolling.ts",
+          "anchor": "export "
+        },
+        {
+          "path": "components/useSavedSnapshot.ts",
+          "anchor": "export "
+        }
+      ],
+      "tests": [
+        "tests/polling.test.ts",
+        "tests/client-resource-cache.test.ts",
+        "tests/portfolio-view.test.ts"
+      ],
+      "rules": [
+        "worker"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/architecture.md"
+      ]
+    },
+    {
+      "id": "kino-analysis",
+      "title": "Análisis estadístico de Super Kino TV",
+      "status": "active",
+      "owner": "analista-datos",
+      "summary": "Frecuencias, grupos, rangos y evaluación de resultados; sin cambiar el generador.",
+      "sources": [
+        {
+          "path": "components/SuperKinoDashboard.tsx",
+          "anchor": "export function"
+        },
+        {
+          "path": "lib/super-kino.ts",
+          "anchor": "export function kinoStats"
+        }
+      ],
+      "tests": [
+        "tests/super-kino.test.ts",
+        "tests/kino-math.test.ts"
+      ],
+      "rules": [
+        "temporal",
+        "reproducibility"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/architecture.md"
+      ]
+    },
+    {
+      "id": "kino-portfolios",
+      "title": "Carteras, premios y calendario Kino",
+      "status": "active",
+      "owner": "ingeniero-software",
+      "summary": "Snapshots por fecha, detalle, calendario derivado, postgame y exportación TXT.",
+      "sources": [
+        {
+          "path": "lib/super-kino.ts",
+          "anchor": "buildKinoSnapshot"
+        },
+        {
+          "path": "lib/super-kino-portfolio-store.ts",
+          "anchor": "getKinoPortfolio"
+        },
+        {
+          "path": "lib/kino-snapshot-transition.ts",
+          "anchor": "assertKinoSnapshotTransition"
+        },
+        {
+          "path": "components/SuperKinoDashboard.tsx",
+          "anchor": "function download"
+        }
+      ],
+      "tests": [
+        "tests/super-kino.test.ts",
+        "tests/kino-recorded-result.test.ts",
+        "tests/portfolio-index.test.ts",
+        "tests/storage-concurrency.test.ts"
+      ],
+      "rules": [
+        "history",
+        "temporal",
+        "cas",
+        "reproducibility"
+      ],
+      "entrypoints": [
+        {
+          "path": "app/api/super-kino/portfolio/route.ts",
+          "method": "GET",
+          "access": "read-only"
+        },
+        {
+          "path": "app/api/super-kino/portfolio/route.ts",
+          "method": "POST",
+          "access": "worker-only"
+        }
+      ],
+      "docs": [
+        "docs/agentic/architecture.md"
+      ]
+    },
+    {
+      "id": "kino-neighbor",
+      "title": "Vista paralela Super Kino TV ±1",
+      "status": "active",
+      "owner": "ingeniero-software",
+      "summary": "Variantes guardadas desde su inicio, aciertos exactos, premios y TXT; sin reconstrucción previa.",
+      "sources": [
+        {
+          "path": "lib/super-kino-neighbor.ts",
+          "anchor": "buildNeighborSnapshot"
+        },
+        {
+          "path": "lib/super-kino-neighbor-schedule.ts",
+          "anchor": "KINO_NEIGHBOR_START"
+        },
+        {
+          "path": "lib/super-kino-neighbor-store.ts",
+          "anchor": "createKinoNeighborStore"
+        },
+        {
+          "path": "components/SuperKinoNeighborDashboard.tsx",
+          "anchor": "const download"
+        }
+      ],
+      "tests": [
+        "tests/super-kino-neighbor.test.ts",
+        "tests/portfolio-index.test.ts"
+      ],
+      "rules": [
+        "history",
+        "temporal",
+        "worker",
+        "cas"
+      ],
+      "entrypoints": [
+        {
+          "path": "app/api/super-kino-neighbor/portfolio/route.ts",
+          "method": "GET",
+          "access": "read-only"
+        },
+        {
+          "path": "app/api/super-kino-neighbor/portfolio/route.ts",
+          "method": "POST",
+          "access": "worker-only"
+        }
+      ],
+      "docs": [
+        "docs/super-kino-neighbor.md",
+        "docs/agentic/data-contracts.md"
+      ]
+    },
+    {
+      "id": "quinielon-analysis",
+      "title": "Rankings e historial de Quinielón",
+      "status": "active",
+      "owner": "analista-datos",
+      "summary": "Frecuencias, atrasos, rankings y estados oficial/provisional por fecha y tanda.",
+      "sources": [
+        {
+          "path": "components/LaPrimeraDashboard.tsx",
+          "anchor": "export function"
+        },
+        {
+          "path": "components/QuinielonHistory.tsx",
+          "anchor": "export function"
+        },
+        {
+          "path": "lib/quinielon-rankings.ts",
+          "anchor": "buildQuinielonV2Rankings"
+        },
+        {
+          "path": "lib/la-primera.ts",
+          "anchor": "buildLaPrimeraFrequencyRanking"
+        }
+      ],
+      "tests": [
+        "tests/quinielon-distributor.test.ts",
+        "tests/quinielon-outcome-tone.test.ts",
+        "tests/remote-la-primera.test.ts"
+      ],
+      "rules": [
+        "temporal",
+        "validation"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/architecture.md"
+      ]
+    },
+    {
+      "id": "quinielon-assignments",
+      "title": "Repartos, propiedad y rotación Quinielón",
+      "status": "active",
+      "owner": "ingeniero-software",
+      "summary": "Consulta guardada, preparación del trabajador, cuotas, propietarios y consulta semanal de ganadores.",
+      "sources": [
+        {
+          "path": "lib/server/quinielon-service.ts",
+          "anchor": "async function prepare"
+        },
+        {
+          "path": "lib/quinielon-distributor.ts",
+          "anchor": "smartDistributionVersion"
+        },
+        {
+          "path": "components/NumberDistributor.tsx",
+          "anchor": "export function NumberDistributor"
+        }
+      ],
+      "tests": [
+        "tests/quinielon-distributor.test.ts",
+        "tests/storage-concurrency.test.ts",
+        "tests/automation.test.ts"
+      ],
+      "rules": [
+        "history",
+        "temporal",
+        "cas",
+        "worker",
+        "reproducibility"
+      ],
+      "entrypoints": [
+        {
+          "path": "app/api/quinielon/distributor/route.ts",
+          "method": "GET",
+          "access": "read-only"
+        },
+        {
+          "path": "app/api/quinielon/distributor/route.ts",
+          "method": "POST",
+          "access": "worker-only"
+        }
+      ],
+      "docs": [
+        "docs/agentic/architecture.md"
+      ]
+    },
+    {
+      "id": "loto-analysis",
+      "title": "Análisis y recomendaciones Loto Más",
+      "status": "active",
+      "owner": "analista-datos",
+      "summary": "Filtros por día, frecuencias, posiciones, Más, historial y exportación JSON.",
+      "sources": [
+        {
+          "path": "components/DashboardClient.tsx",
+          "anchor": "function downloadHistory"
+        },
+        {
+          "path": "lib/stats.ts",
+          "anchor": "export "
+        },
+        {
+          "path": "lib/game.ts",
+          "anchor": "buildRecommendedPlays"
+        }
+      ],
+      "tests": [
+        "tests/loto-mas.test.ts",
+        "tests/loto-days-report.test.ts"
+      ],
+      "rules": [
+        "temporal",
+        "reproducibility"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/architecture.md"
+      ]
+    },
+    {
+      "id": "loto-portfolios",
+      "title": "Carteras, premios y PDF Loto Más",
+      "status": "active",
+      "owner": "ingeniero-software",
+      "summary": "Carteras guardadas, vista por fecha, premios prospectivos congelados y distinción de legado sin congelar.",
+      "sources": [
+        {
+          "path": "lib/portfolio-store.ts",
+          "anchor": "createLotoPortfolioStore"
+        },
+        {
+          "path": "lib/loto-snapshot.ts",
+          "anchor": "assertLotoHistoryTransition"
+        },
+        {
+          "path": "lib/loto-portfolio-view.ts",
+          "anchor": "buildLotoPortfolioView"
+        },
+        {
+          "path": "components/DashboardClient.tsx",
+          "anchor": "downloadThirtyPlayPortfolioPdf"
+        }
+      ],
+      "tests": [
+        "tests/loto-snapshot.test.ts",
+        "tests/loto-portfolio-view.test.ts",
+        "tests/loto-portfolio-date.test.ts"
+      ],
+      "rules": [
+        "history",
+        "temporal",
+        "cas",
+        "worker",
+        "reproducibility"
+      ],
+      "entrypoints": [
+        {
+          "path": "app/api/portfolio/route.ts",
+          "method": "GET",
+          "access": "read-only"
+        },
+        {
+          "path": "app/api/portfolio/route.ts",
+          "method": "POST",
+          "access": "worker-only"
+        }
+      ],
+      "docs": [
+        "docs/agentic/data-contracts.md"
+      ]
+    },
+    {
+      "id": "source-imports",
+      "title": "Fuentes e importación de resultados",
+      "status": "support",
+      "owner": "ingeniero-datos",
+      "summary": "Parsers, fallos de fuente, publicación pendiente y precedencia oficial/provisional. Los GET leen; los POST importan.",
+      "sources": [
+        {
+          "path": "lib/remote-results.ts",
+          "anchor": "fetchRemoteResults"
+        },
+        {
+          "path": "lib/remote-super-kino.ts",
+          "anchor": "fetchLatestKinoResults"
+        },
+        {
+          "path": "lib/remote-la-primera.ts",
+          "anchor": "fetchLaPrimeraResultsSince"
+        },
+        {
+          "path": "lib/la-primera-result-sources.ts",
+          "anchor": "mergeLaPrimeraResults"
+        }
+      ],
+      "tests": [
+        "tests/remote-la-primera.test.ts",
+        "tests/data-validation.test.ts",
+        "tests/super-kino.test.ts"
+      ],
+      "rules": [
+        "worker",
+        "validation",
+        "temporal"
+      ],
+      "entrypoints": [
+        {
+          "path": "app/api/update/route.ts",
+          "method": "GET",
+          "access": "read-only"
+        },
+        {
+          "path": "app/api/update/route.ts",
+          "method": "POST",
+          "access": "worker-only"
+        },
+        {
+          "path": "app/api/la-primera/update/route.ts",
+          "method": "GET",
+          "access": "read-only"
+        },
+        {
+          "path": "app/api/la-primera/update/route.ts",
+          "method": "POST",
+          "access": "worker-only"
+        },
+        {
+          "path": "app/api/super-kino/update/route.ts",
+          "method": "GET",
+          "access": "read-only"
+        },
+        {
+          "path": "app/api/super-kino/update/route.ts",
+          "method": "POST",
+          "access": "worker-only"
+        }
+      ],
+      "docs": [
+        "docs/agentic/architecture.md"
+      ]
+    },
+    {
+      "id": "storage",
+      "title": "Persistencia local y GitHub",
+      "status": "support",
+      "owner": "ingeniero-software",
+      "summary": "CAS local/remoto, errores explícitos, bloqueos e índices; sin transacción global entre todos los archivos.",
+      "sources": [
+        {
+          "path": "lib/data-file-store.ts",
+          "anchor": "updateDataFile"
+        },
+        {
+          "path": "lib/local-data-store.ts",
+          "anchor": "withLocalDataLock"
+        },
+        {
+          "path": "lib/github-data-store.ts",
+          "anchor": "writeGitHubAssignment"
+        },
+        {
+          "path": "lib/storage-conflict.ts",
+          "anchor": "retryStorageConflict"
+        }
+      ],
+      "tests": [
+        "tests/storage-concurrency.test.ts",
+        "tests/github-read-cache.test.ts",
+        "tests/loto-snapshot.test.ts"
+      ],
+      "rules": [
+        "history",
+        "cas",
+        "worker",
+        "validation"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/architecture.md"
+      ]
+    },
+    {
+      "id": "automation",
+      "title": "Ventanas automáticas y estado guardado",
+      "status": "support",
+      "owner": "ingeniero-software",
+      "summary": "Plan por cron original, preflight, vencimientos y rechazo de generación fuera de plazo.",
+      "sources": [
+        {
+          "path": "lib/automation-schedule.ts",
+          "anchor": "automationWindows"
+        },
+        {
+          "path": "lib/draw-schedule.ts",
+          "anchor": "PUBLICATION_DELAY_MINUTES"
+        },
+        {
+          "path": "scripts/automate-portfolios.ts",
+          "anchor": "runAutomation"
+        },
+        {
+          "path": ".github/workflows/prepare-portfolios.yml",
+          "anchor": "cancel-in-progress: false"
+        }
+      ],
+      "tests": [
+        "tests/automation.test.ts",
+        "tests/free-scheduler.test.ts",
+        "tests/write-access.test.ts"
+      ],
+      "rules": [
+        "history",
+        "temporal",
+        "worker",
+        "release"
+      ],
+      "entrypoints": [
+        {
+          "path": "app/api/automation/status/route.ts",
+          "method": "GET",
+          "access": "read-only"
+        }
+      ],
+      "docs": [
+        "docs/agentic/verification.md",
+        "docs/free-scheduler.md"
+      ]
+    },
+    {
+      "id": "public-indexes",
+      "title": "Índices públicos derivados",
+      "status": "support",
+      "owner": "ingeniero-software",
+      "summary": "Proyección de carteras guardadas para calendario compacto, con versiones y recuperación idempotente.",
+      "sources": [
+        {
+          "path": "lib/portfolio-index.ts",
+          "anchor": "buildPublicPortfolioIndexes"
+        },
+        {
+          "path": "lib/public-portfolio-store.ts",
+          "anchor": "publishPortfolioIndexes"
+        },
+        {
+          "path": "scripts/build-public-portfolio-indexes.ts",
+          "anchor": "buildLocalPublicIndexes"
+        }
+      ],
+      "tests": [
+        "tests/portfolio-index.test.ts",
+        "tests/data-audit.test.ts"
+      ],
+      "rules": [
+        "history",
+        "cas",
+        "worker"
+      ],
+      "entrypoints": [
+        {
+          "path": "app/api/automation/publish/route.ts",
+          "method": "POST",
+          "access": "worker-only"
+        }
+      ],
+      "docs": [
+        "docs/agentic/architecture.md"
+      ]
+    },
+    {
+      "id": "pwa",
+      "title": "Instalación y reconexión PWA",
+      "status": "active",
+      "owner": "disenador-ux-ui",
+      "summary": "Interfaz móvil y service worker con allowlist estática; resultados y APIs requieren conexión.",
+      "sources": [
+        {
+          "path": "components/PwaRuntime.tsx",
+          "anchor": "export "
+        },
+        {
+          "path": "public/sw.js",
+          "anchor": "const ASSETS"
+        },
+        {
+          "path": "public/manifest.webmanifest",
+          "anchor": "standalone"
+        }
+      ],
+      "tests": [
+        "tests/pwa-cache.test.ts",
+        "tests/analysis-navigation.test.ts"
+      ],
+      "rules": [
+        "worker"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/pwa.md",
+        "docs/agentic/verification.md"
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "Verificación técnica y auditoría de datos",
+      "status": "support",
+      "owner": "ingeniero-qa",
+      "summary": "Lint, pruebas, build, tipado, auditoría offline, navegador aislado y CI sin publicación; cobertura porcentual no medida.",
+      "sources": [
+        {
+          "path": "scripts/check-data-integrity.ts",
+          "anchor": "audit"
+        },
+        {
+          "path": "lib/data-audit.ts",
+          "anchor": "export "
+        },
+        {
+          "path": "eslint.config.mjs",
+          "anchor": "noInlineConfig"
+        },
+        {
+          "path": ".github/workflows/verify.yml",
+          "anchor": "contents: read"
+        },
+        {
+          "path": "scripts/run-e2e.ts",
+          "anchor": "fixtureIntegrity"
+        },
+        {
+          "path": "playwright.config.ts",
+          "anchor": "reuseExistingServer: false"
+        },
+        {
+          "path": "scripts/check-architecture.ts",
+          "anchor": "auditArchitecture"
+        }
+      ],
+      "tests": [
+        "tests/verification.test.ts",
+        "tests/data-audit.test.ts",
+        "tests/data-validation.test.ts",
+        "tests/write-access.test.ts",
+        "tests/e2e-safety.test.ts"
+      ],
+      "rules": [
+        "history",
+        "validation",
+        "release"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/verification.md",
+        "docs/agentic/browser-verification.md"
+      ]
+    },
+    {
+      "id": "performance",
+      "title": "Medición de rendimiento",
+      "status": "support",
+      "owner": "ingeniero-software",
+      "summary": "Comparación y agregación de muestras de CPU; Server-Timing representa tiempo transcurrido, no CPU facturable.",
+      "sources": [
+        {
+          "path": "lib/performance-sample.ts",
+          "anchor": "export "
+        },
+        {
+          "path": "scripts/compare-performance-samples.ts",
+          "anchor": "import"
+        },
+        {
+          "path": "scripts/aggregate-performance-day.ts",
+          "anchor": "import"
+        },
+        {
+          "path": "scripts/benchmark-loto-view.ts",
+          "anchor": "medianMs"
+        }
+      ],
+      "tests": [
+        "tests/performance-sample.test.ts",
+        "tests/ignore-data-deployment.test.ts"
+      ],
+      "rules": [
+        "release"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/verification.md"
+      ]
+    },
+    {
+      "id": "experiments",
+      "title": "Laboratorio estadístico y matemático",
+      "status": "experimental",
+      "owner": "cientifico-datos",
+      "summary": "Protocolos, simulaciones y métricas fuera del histórico operativo; ninguna candidata se activa por documentarla.",
+      "sources": [
+        {
+          "path": "docs/experimentos/README.md",
+          "anchor": "#"
+        },
+        {
+          "path": "lib/kino-math.ts",
+          "anchor": "export "
+        },
+        {
+          "path": "scripts/run-kino-experiment.ts",
+          "anchor": "import"
+        }
+      ],
+      "tests": [
+        "tests/kino-math.test.ts",
+        "tests/kino-experiment-runner.test.ts",
+        "tests/kino-experiment-data.test.ts"
+      ],
+      "rules": [
+        "experiments",
+        "temporal",
+        "reproducibility",
+        "release"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/experimentos/README.md",
+        "docs/agentic/skills-review.md"
+      ]
+    },
+    {
+      "id": "retained-code",
+      "title": "Código retenido y herramientas históricas",
+      "status": "retained",
+      "owner": "ingeniero-software",
+      "summary": "Módulos y scripts conservados no implican producto habilitado ni permiso para reconstruir registros cerrados.",
+      "sources": [
+        {
+          "path": "lib/la-primera-loto5.ts",
+          "anchor": "export "
+        },
+        {
+          "path": "lib/quiniela-pale.ts",
+          "anchor": "export "
+        },
+        {
+          "path": "scripts/reconstruct-quinielon-retrospective.ts",
+          "anchor": "fs.writeFileSync"
+        }
+      ],
+      "tests": [
+        "tests/data-validation.test.ts"
+      ],
+      "rules": [
+        "history",
+        "experiments"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/risks.md"
+      ]
+    },
+    {
+      "id": "architecture-guards",
+      "title": "Guardrails y experimentos aislados",
+      "status": "support",
+      "owner": "ingeniero-software",
+      "summary": "Fronteras estáticas, protección de algoritmos y CLIs de experimentos con permisos de filesystem sobre fixtures externos.",
+      "sources": [
+        {
+          "path": "scripts/architecture-audit.ts",
+          "anchor": "auditArchitecture"
+        },
+        {
+          "path": "config/architecture.json",
+          "anchor": "protectedAlgorithms"
+        },
+        {
+          "path": "scripts/experiment-workspace.cjs",
+          "anchor": "assertFixtureTree"
+        }
+      ],
+      "tests": [
+        "tests/architecture.test.ts",
+        "tests/experiment-workspace.test.ts"
+      ],
+      "rules": [
+        "history",
+        "worker",
+        "experiments",
+        "reproducibility"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/phases-6-10.md"
+      ]
+    },
+    {
+      "id": "agent-governance",
+      "title": "Evals y autonomía local progresiva",
+      "status": "support",
+      "owner": "ingeniero-qa",
+      "summary": "Escenarios de decisión de agentes, verificación enumerada y propuestas locales condicionadas a evidencia; sin permisos de publicación.",
+      "sources": [
+        {
+          "path": "lib/agent-autonomy.ts",
+          "anchor": "assessAutonomy"
+        },
+        {
+          "path": "scripts/agent-verify.ts",
+          "anchor": "const commands"
+        },
+        {
+          "path": "scripts/repository-fingerprint.ts",
+          "anchor": "fingerprintRecords"
+        }
+      ],
+      "tests": [
+        "tests/agent-autonomy.test.ts",
+        "tests/agent-evals.test.ts"
+      ],
+      "rules": [
+        "history",
+        "release",
+        "validation"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/phases-6-10.md"
+      ]
+    }
+  ]
+}

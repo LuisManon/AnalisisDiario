@@ -1,3 +1,4 @@
+import { workerWriteDenial } from "../../../../lib/write-access";
 import { conditionalJson } from "../../../../lib/http-version";
 import { z } from "zod";
 import { readPublicKinoPortfolio } from "../../../../lib/public-portfolio-store";
@@ -9,7 +10,7 @@ import { kinoExpectedDate } from "../../../../lib/super-kino-clock";
 export const dynamic = "force-dynamic";
 export const maxDuration = 180;
 const views = createReadCache<Awaited<ReturnType<typeof readPublicKinoPortfolio>>>(60_000, 1);
-export async function GET(request: Request) {
+async function respond(request: Request, writable = false) {
   const params = new URL(request.url).searchParams;
   const date = params.get("date");
   if (date && !z.iso.date().safeParse(date).success) return NextResponse.json({ message: "Fecha inválida." }, { status: 400 });
@@ -24,9 +25,12 @@ export async function GET(request: Request) {
       return NextResponse.json({ ...portfolio, expectedDate: kinoExpectedDate() }, { headers: { "Vercel-CDN-Cache-Control": "no-store", "Cache-Control": "no-store" } });
     }
     const results = await readKinoResults();
-    const portfolio = await getKinoPortfolio(results);
+    const portfolio = await getKinoPortfolio(results, new Date(), !writable);
     return NextResponse.json({...portfolio,expectedDate:kinoExpectedDate()}, { headers: { "Vercel-CDN-Cache-Control": "no-store", "Cache-Control": "no-store" } });
   } catch (error) {
     return NextResponse.json({message: error instanceof Error ? error.message : "No se pudieron guardar las jugadas."}, {status: 503});
   }
 }
+
+export const GET = (request: Request) => respond(request);
+export function POST(request: Request) { const denial = workerWriteDenial(request); return denial ?? respond(request, true); }

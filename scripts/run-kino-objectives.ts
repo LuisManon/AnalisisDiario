@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 /** Fixed-budget exploratory comparison. No holdout or operational writes. */
 import fs from "node:fs";
 import path from "node:path";
@@ -18,6 +19,7 @@ if(!runId||!/^[a-z0-9-]{1,80}$/.test(runId))throw new Error("Safe run-id require
 if(args.has("pilot-only")&&!['true','false'].includes(args.get("pilot-only")!))throw new Error("pilot-only must be true or false");
 const pilotOnly=args.get("pilot-only")==="true",output=path.resolve("experiments/super-kino",`${runId}.json`);
 if(fs.existsSync(output))throw new Error("Run exists; do not overwrite");
+enterExperimentWorkspace();
 const data=prepareKinoExperimentData(JSON.parse(fs.readFileSync("data/super-kino-results.json","utf8")),{cutoff,warmup:30,validationCount:10});
 const sources=["scripts/run-kino-objectives.ts","lib/kino-experiment-joint.ts","lib/kino-experiment-direct.ts","lib/kino-math.ts","lib/kino-experiment-v2.ts","lib/kino-experiment-strategies.ts","lib/kino-experiment-data.ts","lib/kino-experiment-metrics.ts","lib/super-kino-v133.ts","lib/super-kino.ts"];
 const sha=(text:string)=>createHash("sha256").update(text).digest("hex");

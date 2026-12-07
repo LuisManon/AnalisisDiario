@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { readGitHubJsonFile, writeGitHubJsonFile, writeGitHubSnapshot } from "../lib/github-data-store.ts";
 
 test("hosted reads coalesce but writes compare fresh storage and invalidate stale reads", async () => {
-  const saved = { VERCEL: process.env.VERCEL, GITHUB_TOKEN: process.env.GITHUB_TOKEN, GITHUB_REPOSITORY: process.env.GITHUB_REPOSITORY };
+  const saved = { VERCEL: process.env.VERCEL, GITHUB_TOKEN: process.env.GITHUB_TOKEN, ANALISIS_ENABLE_WRITES: process.env.ANALISIS_ENABLE_WRITES, GITHUB_REPOSITORY: process.env.GITHUB_REPOSITORY };
   const originalFetch = globalThis.fetch;
   let content = "first", gets = 0, puts = 0;
   Object.assign(process.env, { VERCEL: "1", GITHUB_TOKEN: "fixture-token", GITHUB_REPOSITORY: "fixture/cache-test" });
@@ -19,10 +19,13 @@ test("hosted reads coalesce but writes compare fresh storage and invalidate stal
   try {
     assert.deepEqual(await Promise.all([readGitHubJsonFile("file.json"), readGitHubJsonFile("file.json")]), ["first", "first"]);
     assert.equal(gets, 1);
+    await assert.rejects(writeGitHubSnapshot("file.json", "replacement", "first", "test"), /deshabilitadas/);
+    delete process.env.VERCEL;
+    process.env.ANALISIS_ENABLE_WRITES = "1";
     content = "changed-by-another-worker";
     await assert.rejects(writeGitHubSnapshot("file.json", "replacement", "first", "test"), /cambió/);
     assert.equal(puts, 0);
-    await writeGitHubJsonFile("file.json", "updated", "test");
+    await writeGitHubJsonFile("file.json", "updated", "test", "changed-by-another-worker");
     assert.equal(await readGitHubJsonFile("file.json"), "updated");
     assert.equal(puts, 1);
     delete process.env.VERCEL;

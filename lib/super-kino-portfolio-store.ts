@@ -1,34 +1,16 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { assertKinoSnapshotTransition } from "./kino-snapshot-transition.ts";
 import { z } from "zod";
 import { buildKinoSnapshot, freezeKinoPrizeSummaries, kinoAlgorithmForDate, kinoSnapshotSchema, kinoStrategyVersionForDate, KINO_V12_BLEND, type KinoDraw, type KinoSnapshot } from "./super-kino.ts";
 import { isKinoNoDraw, kinoClock, kinoDrawMinutes, kinoExpectedDate, kinoTargetDate, shiftKinoDate } from "./super-kino-clock.ts";
-import { isGitHubDataStoreEnabled, readGitHubJsonFile, writeGitHubSnapshot } from "./github-data-store.ts";
+import { readDataFile, compareAndSwapDataFile } from "./data-file-store.ts";
 
 const directory = "data/super-kino-portfolios";
 const indexFile = `${directory}/index.json`;
-const indexSchema = z.array(z.iso.date()).transform(dates => [...new Set(dates)].sort((a, b) => b.localeCompare(a)));
-const localDirectory = path.join(process.cwd(), "data", "super-kino-portfolios");
-const localPath = (file: string) => path.join(localDirectory, path.basename(file));
+const indexSchema = z.array(z.iso.date()).refine(dates => new Set(dates).size === dates.length, "Índice de carteras duplicado.").transform(dates => [...dates].sort((a, b) => b.localeCompare(a)));
 const snapshotFile = (date: string) => `${directory}/${date}.json`;
-
-async function readRaw(file: string) {
-  if (isGitHubDataStoreEnabled()) return readGitHubJsonFile(file);
-  try { return await fs.readFile(localPath(file), "utf8"); }
-  catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return null; throw error; }
-}
-
+const readRaw = (file: string) => readDataFile(file, true);
 async function writeRaw(file: string, content: string, previousRaw: string | null, message: string) {
-  if (isGitHubDataStoreEnabled()) {
-    await writeGitHubSnapshot(file, content, previousRaw, message);
-  } else {
-    const destination = localPath(file);
-    await fs.mkdir(path.dirname(destination), {recursive: true});
-    const temporary = `${destination}.${randomUUID()}.tmp`;
-    await fs.writeFile(temporary, content, "utf8");
-    await fs.rename(temporary, destination);
-  }
+  await compareAndSwapDataFile(file, content, previousRaw, message);
   return content;
 }
 
@@ -78,6 +60,7 @@ async function ensureIndexed(date: string) {
 
 async function saveSnapshot(snapshot: KinoSnapshot, previousRaw: string | null, message: string) {
   const file = snapshotFile(snapshot.targetDate);
+  assertKinoSnapshotTransition(parseSnapshot(previousRaw, file), snapshot, new Date());
   const content = `${JSON.stringify(snapshot, null, 2)}\n`;
   await writeRaw(file, content, previousRaw, message);
   await ensureIndexed(snapshot.targetDate);
@@ -115,12 +98,15 @@ export async function getKinoPortfolio(results: KinoDraw[], now = new Date(), re
     for (let index = 0; index < frozenSnapshots.length; index += 1) {
       if (frozenSnapshots[index] === snapshots[index]) continue;
       const stored = await readSnapshot(frozenSnapshots[index].targetDate);
+      if (stored.snapshot?.prizeSummary) { snapshots[index] = stored.snapshot; continue; }
+      if (JSON.stringify(stored.snapshot) !== JSON.stringify(snapshots[index])) throw new Error("La cartera cambió antes de congelar su premio.");
       try {
         await saveSnapshot(frozenSnapshots[index], stored.raw, "Record Super Kino TV prize tracking");
         snapshots[index] = frozenSnapshots[index];
-      } catch {
+      } catch (error) {
         const fresh = await readSnapshot(frozenSnapshots[index].targetDate);
-        if (fresh.snapshot) snapshots[index] = fresh.snapshot;
+        if (!fresh.snapshot?.prizeSummary) throw error;
+        snapshots[index] = fresh.snapshot;
       }
     }
 

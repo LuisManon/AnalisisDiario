@@ -1,0 +1,10 @@
+import fs from "node:fs/promises";
+import { assessAutonomy } from "../lib/agent-autonomy.ts";
+import { repositoryFingerprint } from "./repository-fingerprint.ts";
+const [requestFile,evidenceFile]=process.argv.slice(2);
+if(!requestFile || !evidenceFile)throw new Error("Uso: assess-autonomy solicitud.json evidencia.json; solo evalúa, no ejecuta acciones.");
+const request=JSON.parse(await fs.readFile(requestFile,"utf8"));
+if(typeof request.action!=="string" || !Array.isArray(request.changed) || !request.changed.every((f:unknown)=>typeof f==="string"))throw new Error("Solicitud inválida.");
+const evidence=JSON.parse(await fs.readFile(evidenceFile,"utf8"));
+const result=assessAutonomy(request.action,request.changed,evidence,await repositoryFingerprint());
+console.log(JSON.stringify(result,null,2));if(!result.allowed)process.exitCode=2;

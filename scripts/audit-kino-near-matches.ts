@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -12,6 +13,7 @@ for (const key of options.keys()) if (!["input-dir", "commit", "run-id"].include
 const inputDir = resolve(options.get("input-dir") ?? "/tmp"), commit = options.get("commit") ?? "", runId = options.get("run-id") ?? "2026-11-04--2026-11-17";
 if (!/^[a-f0-9]{40}$/.test(commit) || !/^[a-zA-Z0-9_-]+$/.test(runId)) throw new Error("Require pinned --commit and simple --run-id");
 const dates = Array.from({ length: 14 }, (_, i) => `2026-11-${String(i + 4).padStart(2, "0")}`);
+enterExperimentWorkspace();
 const resultRaw = await readFile(resolve(inputDir, "analisis-near-results.json"), "utf8"), results = kinoDrawSchema.array().parse(JSON.parse(resultRaw));
 if (new Set(results.map(r => r.date)).size !== results.length) throw new Error("Duplicate result dates");
 const protocol = await readFile("docs/experimentos/super-kino/cercania-v1/PROTOCOLO.md", "utf8"), sources: { path: string; content: string }[] = [], codeHash = createHash("sha256");

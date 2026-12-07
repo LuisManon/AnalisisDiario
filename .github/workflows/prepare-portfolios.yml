@@ -42,10 +42,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: "22"
+          node-version-file: ".nvmrc"
       - run: npm ci
       - run: npm run build
       - name: Update and verify scheduled products
@@ -56,6 +56,10 @@ jobs:
           GITHUB_BRANCH: ${{ github.event.repository.default_branch }}
           AUTOMATION_SCHEDULE: ${{ github.event.schedule || inputs.schedule }}
         run: |
+          set -euo pipefail
+          AUTOMATION_WRITE_TOKEN="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
+          export AUTOMATION_WRITE_TOKEN
+          export ANALISIS_ENABLE_WRITES=1
           npm start > /tmp/analisis-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid"' EXIT

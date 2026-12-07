@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 import fs from "node:fs";
 import path from "node:path";
 import { buildLaPrimeraFrequencyRanking } from "../lib/la-primera.ts";
@@ -27,6 +28,7 @@ const requested = winnerArgs.map(value => {
   return {session: match[1] as LaPrimeraSession, winner: Number(match[2])};
 });
 const sourceResultsThrough = shiftDate(date, -1);
+enterExperimentWorkspace();
 const results = (JSON.parse(fs.readFileSync("data/la-primera-results.json", "utf8")) as LaPrimeraDraw[])
   .filter(draw => draw.date <= sourceResultsThrough);
 
@@ -63,7 +65,8 @@ function readAssignment(slot: {date: string; session: LaPrimeraSession}) {
 
 for (const {session, winner} of requested) {
   const slot = {date, session};
-  const destination = assignmentFile(slot);
+  const destination = path.join("experiments", "quinielon-retrospective", `${slot.date}-${slot.session}.json`);
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
   if (fs.existsSync(destination)) throw new Error(`Ya existe ${destination}; no se sobrescribió.`);
   const p1 = previousSlot(slot), p2 = previousSlot(p1);
   const history = [readAssignment(p1), readAssignment(p2)].filter((item): item is Assignment => Boolean(item));
@@ -110,6 +113,6 @@ for (const {session, winner} of requested) {
   if (assignment.algorithmVersion !== smartDistributionVersion) throw new Error("La reconstrucción no utilizó el algoritmo activo.");
   const validationError = validateAssignment(assignment);
   if (validationError) throw new Error(`${date} ${session}: ${validationError}`);
-  fs.writeFileSync(destination, `${JSON.stringify(assignment,null,2)}\n`);
+  fs.writeFileSync(destination, `${JSON.stringify(assignment,null,2)}\n`, { flag: "wx" });
   console.log(`${destination}: ganador ${String(winner).padStart(2,"0")} asignado y validado.`);
 }

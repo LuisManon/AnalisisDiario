@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 /** Offline validation v2. No holdout phase, operational writes or activation. */
 import fs from "node:fs";
 import path from "node:path";
@@ -17,6 +18,7 @@ const runId=args.get("run-id");
 if(!runId||!/^[a-z0-9-]{1,80}$/.test(runId))throw new Error("A safe --run-id is required");
 const output=path.resolve("experiments/super-kino",`${runId}.json`);
 if(fs.existsSync(output))throw new Error("Run exists; choose a new run-id");
+enterExperimentWorkspace();
 const data=prepareKinoExperimentData(JSON.parse(fs.readFileSync("data/super-kino-results.json","utf8")),{cutoff,warmup:30,validationCount:10});
 const sources=["scripts/run-kino-experiment-v2.ts","lib/kino-experiment-v2.ts","lib/kino-experiment-strategies.ts","lib/kino-experiment-data.ts","lib/kino-experiment-metrics.ts","lib/super-kino-v133.ts","lib/super-kino.ts"];
 const sha=(value:string)=>createHash("sha256").update(value).digest("hex");

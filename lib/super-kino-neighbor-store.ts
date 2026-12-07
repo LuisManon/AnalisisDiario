@@ -1,15 +1,12 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { z } from "zod";
-import { isGitHubDataStoreEnabled, readGitHubJsonFile, writeGitHubSnapshot } from "./github-data-store.ts";
+import { readDataFile, compareAndSwapDataFile } from "./data-file-store.ts";
 import { buildNeighborSnapshot, freezeNeighborResult, kinoNeighborSchema, KINO_NEIGHBOR_START, neighborClose, neighborScheduled, type KinoNeighborSnapshot } from "./super-kino-neighbor.ts";
 import type { KinoDraw, KinoSnapshot } from "./super-kino.ts";
 
 const directory = "data/super-kino-neighbor-portfolios", indexFile = `${directory}/index.json`;
-const dateSchema = z.iso.date(), indexSchema = z.array(dateSchema).transform(dates => [...new Set(dates)].sort((a, b) => b.localeCompare(a)));
+const dateSchema = z.iso.date(), indexSchema = z.array(dateSchema).refine(dates => new Set(dates).size === dates.length, "Índice ±1 duplicado.").transform(dates => [...dates].sort((a, b) => b.localeCompare(a)));
 const fileFor = (date: string) => `${directory}/${dateSchema.parse(date)}.json`;
-const localPath = (file: string) => path.join(process.cwd(), "data", "super-kino-neighbor-portfolios", path.basename(file));
 type Storage = { read: (file: string) => Promise<string | null>; write: (file: string, content: string, previous: string | null, message: string) => Promise<void> };
 
 /** Injectable CAS storage keeps tests and fixtures separate from operational data. */
@@ -79,22 +76,9 @@ export function createKinoNeighborStore(storage: Storage) {
   };
   return { view, sync, read: async (date: string) => (await readOne(date)).snapshot };
 }
-async function localRead(file: string) {
-  try { return await fs.readFile(localPath(file), "utf8"); }
-  catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return null; throw error; }
-}
 const store = createKinoNeighborStore({
-  read: file => isGitHubDataStoreEnabled() ? readGitHubJsonFile(file) : localRead(file),
-  write: async (file, content, previous, message) => {
-    if (isGitHubDataStoreEnabled()) { await writeGitHubSnapshot(file, content, previous, message); return; }
-    const destination = localPath(file), lockFile = `${destination}.lock`, temporary = `${destination}.${randomUUID()}.tmp`;
-    await fs.mkdir(path.dirname(destination), { recursive: true });
-    const lock = await fs.open(lockFile, "wx");
-    try {
-      if (await localRead(file) !== previous) throw new Error("La cartera ±1 cambió en otra sesión.");
-      await fs.writeFile(temporary, content, "utf8"); await fs.rename(temporary, destination);
-    } finally { await lock.close(); await fs.unlink(lockFile); await fs.unlink(temporary).catch(() => undefined); }
-  }
+  read: file => readDataFile(file, true),
+  write: compareAndSwapDataFile
 });
 export const readKinoNeighborPortfolio = store.view;
 export const readSavedNeighborSnapshot = store.read;

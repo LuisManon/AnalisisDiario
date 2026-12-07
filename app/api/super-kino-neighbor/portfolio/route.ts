@@ -1,3 +1,4 @@
+import { workerWriteDenial } from "../../../../lib/write-access";
 import { conditionalJson } from "../../../../lib/http-version";
 import { readPublicNeighborPortfolio } from "../../../../lib/public-portfolio-store";
 import { createReadCache } from "../../../../lib/read-cache";
@@ -29,6 +30,7 @@ export async function GET(request: Request) {
   } catch { return NextResponse.json({ message: "No se pudieron leer las carteras Super Kino TV ±1." }, { status: 503, headers }); }
 }
 export async function POST(request: Request) {
+  const denial = workerWriteDenial(request); if (denial) return denial;
   if (process.env.VERCEL) return NextResponse.json({ message: "La preparación de carteras solo está disponible en el trabajador automático." }, { status: 405, headers: { ...headers, Allow: "GET" } });
   let date: string;
   try { date = z.object({ date: z.iso.date() }).parse(await request.json()).date; }

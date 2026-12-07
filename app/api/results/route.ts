@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { createReadCache } from "../../../lib/read-cache";
 import { readStoredResultsText } from "../../../lib/data";
-import { drawSchema, laPrimeraDrawSchema } from "../../../lib/validation";
-import { kinoDrawSchema } from "../../../lib/super-kino";
+import { lotoResultsSchema, quinielonResultsSchema } from "../../../lib/validation";
+import { kinoResultsSchema } from "../../../lib/super-kino";
 import { createResultsDocument } from "../../../lib/results-document";
 
 const cached = createReadCache<ReturnType<typeof createResultsDocument>>(60_000, 3);
@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   if (product !== "kino" && product !== "loto" && product !== "quinielon") return NextResponse.json({ error: "Producto inválido." }, { status: 400 });
   try {
     const load = async () => createResultsDocument(await readStoredResultsText(product), raw => {
-      const parsed = product === "kino" ? kinoDrawSchema.array().parse(JSON.parse(raw)) : product === "quinielon" ? laPrimeraDrawSchema.array().parse(JSON.parse(raw)) : drawSchema.array().parse(JSON.parse(raw));
+      const parsed = product === "kino" ? kinoResultsSchema.parse(JSON.parse(raw)) : product === "quinielon" ? quinielonResultsSchema.parse(JSON.parse(raw)) : lotoResultsSchema.parse(JSON.parse(raw));
       return parsed.sort((a,b) => b.date.localeCompare(a.date) || ("session" in a && "session" in b ? String(a.session).localeCompare(String(b.session)) : 0));
     });
     const document = process.env.VERCEL ? await cached.read(product, load) : await load();

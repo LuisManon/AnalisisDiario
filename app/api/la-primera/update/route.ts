@@ -1,3 +1,4 @@
+import { workerWriteDenial } from "../../../../lib/write-access";
 import { NextRequest, NextResponse } from "next/server";
 import { readLaPrimeraResults, writeLaPrimeraResults } from "../../../../lib/data";
 import { fetchLaPrimeraResultsSince } from "../../../../lib/remote-la-primera";
@@ -12,7 +13,8 @@ function subtractDays(date: string, days: number) {
   return value.toISOString().slice(0, 10);
 }
 
-export async function GET(request: NextRequest) {
+export async function POST(request: NextRequest) {
+  const denial = workerWriteDenial(request); if (denial) return denial;
   const product = request.nextUrl.searchParams.get("product") ?? "quinielon";
   const requestedDate = request.nextUrl.searchParams.get("date");
   const targetDate = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) ? requestedDate : null;
@@ -32,7 +34,7 @@ export async function GET(request: NextRequest) {
         ? [{ date: official.date, session: official.session, provisional: saved.number, official: official.number }]
         : [];
     });
-    const results = await writeLaPrimeraResults([...existing, ...remote.results]);
+    const results = await writeLaPrimeraResults(remote.results);
     const conflicts = [...remote.conflicts, ...confirmationConflicts];
     const provisional = remote.results.filter((result) => result.verification === "provisional").length;
     const confirmed = remote.results.filter((result) => result.verification === "confirmed").length;
@@ -56,3 +58,5 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+export async function GET() { const results = await readLaPrimeraResults(); return NextResponse.json({ ok: true, product: "quinielon", results, total: results.length, latest: results[0] ?? null, added: 0 }); }

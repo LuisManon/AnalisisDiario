@@ -53,7 +53,7 @@ export function NumberDistributor({renderNumber}: Props) {
     pending.current++;
     const id=++sequence.current; setBusy(true);setError("");setCopyFeedback(null);copySequence.current++;setFallback("");
     try {
-      const response=await fetch("/api/quinielon/distributor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session:choiceRef.current})});
+      const response=await fetch(`/api/quinielon/distributor?session=${encodeURIComponent(choiceRef.current)}`, { cache: "no-store" });
       const data=await response.json();
       if (!response.ok) throw new Error(data.error || "No se pudo cargar el reparto.");
       if (id===sequence.current) {setAssignment(data);slotRef.current=`${data.date}-${data.session}`;}

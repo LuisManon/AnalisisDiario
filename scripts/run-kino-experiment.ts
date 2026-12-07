@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 /** Offline laboratory. No API calls, operational data writes or strategy activation. */
 import fs from "node:fs";
 import path from "node:path";
@@ -24,6 +25,7 @@ const runId = args.get("run-id");
 if (runId && !/^[a-z0-9-]{1,80}$/.test(runId)) throw new Error("run-id must contain only lowercase letters, numbers and hyphens");
 const outputPath = runId ? path.resolve("experiments/super-kino",`${runId}.json`) : undefined;
 if (outputPath && fs.existsSync(outputPath)) throw new Error("Run already exists. Choose a new run-id; never overwrite a previous experiment.");
+enterExperimentWorkspace();
 const data = prepareKinoExperimentData(JSON.parse(fs.readFileSync("data/super-kino-results.json","utf8")), {cutoff,warmup:30,validationCount:10});
 const sources = ["scripts/run-kino-experiment.ts","lib/kino-experiment-data.ts","lib/kino-experiment-strategies.ts","lib/kino-experiment-metrics.ts","lib/super-kino-v133.ts","lib/super-kino.ts"];
 const codeSha256 = createHash("sha256").update(sources.map(file => `${file}\n${fs.readFileSync(file,"utf8")}`).join("\n")).digest("hex");

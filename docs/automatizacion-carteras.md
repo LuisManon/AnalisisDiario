@@ -1,3 +1,5 @@
+> Nota histórica de una implementación anterior. Puede describir ventanas o contratos previos. Para operar usa [la arquitectura vigente](agentic/architecture.md) y [verificación](agentic/verification.md); el plan actual está en lib/automation-schedule.ts y el workflow. Las verificaciones narradas abajo corresponden a su fecha, no a esta fase.
+
 # Automatización de carteras y ganadores
 
 Implementación del 8 de noviembre de 2026. Perfiles: ingeniería de software, datos y QA.

@@ -1,9 +1,11 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 /** Offline rolling retrospective. Fixed variants, no operational writes. */
 import fs from "node:fs";
 import {createHash} from "node:crypto";
 import {buildThirtyPlayPortfolio,buildPlusOrder,getVirtualPrize} from "../lib/game.ts";
 import {drawSchema} from "../lib/validation.ts";
 import type {DrawResult} from "../lib/types.ts";
+enterExperimentWorkspace();
 const raw=fs.readFileSync("data/results.json","utf8");
 if(fs.existsSync("experiments/loto-mas/days-v2.json"))throw new Error("Result already exists; preserve the recorded run.");
 const draws=drawSchema.array().parse(JSON.parse(raw)).filter(d=>d.date<="2026-11-07").sort((a,b)=>a.date.localeCompare(b.date));

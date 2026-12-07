@@ -1,3 +1,4 @@
+import { workerWriteDenial } from "../../../../lib/write-access";
 import { NextResponse } from "next/server";
 import { readKinoResults, writeKinoResults } from "../../../../lib/super-kino-store";
 import { fetchLatestKinoResults, missingKinoDates, fetchKinoAnchor } from "../../../../lib/remote-super-kino";
@@ -19,15 +20,15 @@ async function update() {
     try { remote.push(...await fetchKinoAnchor(gaps[Math.min(13, gaps.length - 1)])); }
     catch { /* Keep valid current results and report outstanding gaps below. */ }
   }
-  const merged = [...new Map([...existing,...remote].map(d=>[d.date,d])).values()];
-  const results = await writeKinoResults(merged);
+  const results = await writeKinoResults(remote);
   const added = results.length-existing.length;
   const missing = missingKinoDates(results,expectedDate,kinoYearStart(kinoClock().date));
   const waiting = !results.some(d=>d.date===expectedDate);
   return {results, expectedDate, waiting, missingCount:missing.length,
     message: waiting ? `Esperando el sorteo del ${expectedDate}. Volveremos a consultar en 60 segundos.` : `${added} sorteos nuevos. Último publicado: ${results[0]?.date ?? "sin datos"}.`};
 }
-export async function GET() {
+export async function POST(request: Request) {
+  const denial = workerWriteDenial(request); if (denial) return denial;
   try {
     if (!pending) pending = update().finally(()=>{pending=null;});
     return NextResponse.json(await pending);
@@ -35,3 +36,5 @@ export async function GET() {
     return NextResponse.json({message:error instanceof Error ? error.message : "No se pudo actualizar Kino."},{status:502});
   }
 }
+
+export async function GET() { const results = await readKinoResults(); return NextResponse.json({ results, expectedDate: kinoExpectedDate() }); }

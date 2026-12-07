@@ -1,3 +1,4 @@
+import { workerWriteDenial } from "../../../lib/write-access";
 import { NextResponse } from "next/server";
 import { readResults } from "../../../lib/data";
 import { getOrCreatePortfolio, readSavedPortfolios } from "../../../lib/portfolio-store";
@@ -9,7 +10,7 @@ export const maxDuration = 180;
 const views = createReadCache<ReturnType<typeof buildLotoPortfolioView>>(60_000, 16);
 const headers = { "Cache-Control": "no-store", "Vercel-CDN-Cache-Control": "no-store" };
 
-export async function GET(request: Request) {
+async function respond(request: Request, writable = false) {
   const params = new URL(request.url).searchParams;
   const requested = params.get("drawDate");
   const valid = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(`${date}T12:00:00Z`)) && new Date(`${date}T12:00:00Z`).toISOString().slice(0,10) === date && drawSlots("loto", date).length > 0;
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
       const [results, saved] = await Promise.all([readResults(), readSavedPortfolios()]);
       const targetDate = requested || lotoPortfolioDisplayDate(results);
       if (!valid(targetDate)) throw new Error("Fecha de Loto Más inválida.");
-      if (!process.env.VERCEL) {
+      if (writable) {
         const current = await getOrCreatePortfolio(targetDate, results, saved);
         if (current) return buildLotoPortfolioView([current, ...saved.filter(p => p.targetDate !== targetDate)], results, targetDate, calendarDate);
       }
@@ -30,3 +31,6 @@ export async function GET(request: Request) {
     return NextResponse.json(view, { headers });
   } catch (error) { return NextResponse.json({ message: error instanceof Error ? error.message : "No se pudieron leer las carteras." }, { status: 503, headers }); }
 }
+
+export const GET = (request: Request) => respond(request);
+export function POST(request: Request) { const denial = workerWriteDenial(request); return denial ?? respond(request, true); }

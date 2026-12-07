@@ -1,7 +1,10 @@
+import { assertWritesEnabled } from "../lib/write-access.ts";
+import { writeKinoResults } from "../lib/super-kino-store.ts";
 import fs from "node:fs/promises";
 import { fetchKinoAnchor, missingKinoDates } from "../lib/remote-super-kino.ts";
 import { kinoExpectedDate, kinoYearStart, kinoDates, kinoClock } from "../lib/super-kino-clock.ts";
 import { kinoDrawSchema } from "../lib/super-kino.ts";
+assertWritesEnabled();
 const file = "data/super-kino-results.json";
 const end = kinoExpectedDate();
 const start = kinoYearStart(kinoClock().date);
@@ -28,5 +31,5 @@ for (let i=0;i<gaps.length;i+=4) {
   }
 }
 const results = [...merged.values()].sort((a,b)=>b.date.localeCompare(a.date));
-await fs.writeFile(file,`${JSON.stringify(results,null,2)}\n`);
+await writeKinoResults(results.filter(draw => !existing.some(saved => saved.date === draw.date)));
 console.log(JSON.stringify({total:results.length,start,end,missing:missingKinoDates(results,end,start)},null,2));

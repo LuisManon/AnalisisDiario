@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -6,6 +7,7 @@ import { prepareKinoExperimentData } from "../lib/kino-experiment-data.ts";
 import { exactOverlap, overlap, randomStream, sampleBalls, summarize } from "../lib/kino-bowl-lab.ts";
 import { formulaPool, tailFormulas, TAIL_VERSION } from "../lib/kino-tail-formulas.ts";
 
+enterExperimentWorkspace();
 export async function runTailFormulas(args = process.argv.slice(2)) {
   const runId = args[0] ?? "baseline-2026-11-13";
   if (args.length > 1 || !/^[a-zA-Z0-9_-]+$/.test(runId)) throw new Error("Use a simple run-id argument");

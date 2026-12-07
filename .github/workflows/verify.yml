@@ -1,0 +1,53 @@
+name: Verify application
+
+on:
+  pull_request:
+  push:
+    branches: [main, "codex/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TZ: America/Santo_Domingo
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Record environment
+        run: |
+          node --version
+          npm --version
+      - name: Protect historical inputs
+        run: |
+          git ls-files -z -- data experiments | xargs -0 sha256sum > "$RUNNER_TEMP/analisis-inputs.sha256"
+          chmod -R a-w data experiments
+      - name: Install locked dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Lint, test, build and typecheck
+        run: npm run verify
+      - name: Install Chromium for isolated browser checks
+        run: npm exec --no -- playwright install --with-deps chromium
+      - name: Browser checks against isolated fixtures
+        run: npm run test:e2e
+      - name: Verify input integrity and unchanged checkout
+        if: always()
+        run: |
+          sha256sum --check --quiet "$RUNNER_TEMP/analisis-inputs.sha256"
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard -- data experiments app components lib scripts tests)"

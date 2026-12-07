@@ -1,5 +1,5 @@
 import { simulate } from "./stats.ts";
-import type { DayFilter, DrawDay, DrawResult, Play, PortfolioPlay, PortfolioScope, RecommendedPlay, ThirtyPlayPortfolio, ThirtyPlayPrizeSummary } from "./types.ts";
+import type { DayFilter, DrawDay, DrawResult, LotoPrizeRule, Play, PortfolioPlay, PortfolioScope, RecommendedPlay, ThirtyPlayPortfolio, ThirtyPlayPrizeSummary } from "./types.ts";
 
 export type VirtualTicket = {
   drawDate: string;
@@ -29,10 +29,10 @@ export function formatMoney(amount: number) {
   }).format(amount);
 }
 
-export function getVirtualPrize(matches: number, plusMatched: boolean) {
+export function getVirtualPrize(matches: number, plusMatched: boolean, table: readonly LotoPrizeRule[] = virtualPrizeTable) {
   return (
-    virtualPrizeTable.find((prize) => prize.matches === matches && prize.plus === plusMatched) ??
-    virtualPrizeTable.find((prize) => prize.matches === matches && !prize.plus) ??
+    table.find((prize) => prize.matches === matches && prize.plus === plusMatched) ??
+    table.find((prize) => prize.matches === matches && !prize.plus) ??
     { matches, plus: plusMatched, amount: 0, label: "Sin premio virtual" }
   );
 }
@@ -687,11 +687,11 @@ export function buildThirtyPlayPortfolio(results: DrawResult[], targetDate: stri
 }
 
 
-function summarizePortfolioPrizes(plays: Play[], draw: DrawResult): ThirtyPlayPrizeSummary {
+function summarizePortfolioPrizes(plays: Play[], draw: DrawResult, table: readonly LotoPrizeRule[] = virtualPrizeTable): ThirtyPlayPrizeSummary {
   const winners = plays.flatMap((play) => {
     const matches = play.numbers.filter((number) => draw.numbers.includes(number)).length;
     const plusMatched = play.plus === draw.plus;
-    const prize = getVirtualPrize(matches, plusMatched);
+    const prize = getVirtualPrize(matches, plusMatched, table);
     return prize.amount ? [{ matches, plusMatched, amount: prize.amount, label: prize.label }] : [];
   });
   const groupKeys = [...new Set(winners.map((winner) => `${winner.matches}-${winner.plusMatched}-${winner.amount}`))];
@@ -705,7 +705,12 @@ function summarizePortfolioPrizes(plays: Play[], draw: DrawResult): ThirtyPlayPr
 
 export function summarizeThirtyPlayPrizes(portfolio: ThirtyPlayPortfolio, draw: DrawResult): ThirtyPlayPrizeSummary {
   if (portfolio.targetDate !== draw.date) throw new Error("El resultado no corresponde a la cartera de 30 jugadas.");
-  return summarizePortfolioPrizes(portfolio.plays, draw);
+  return portfolio.prizeRecord?.summary ?? summarizePortfolioPrizes(portfolio.plays, draw, portfolio.prizes);
+}
+
+export function lotoRecordedDraw(portfolio: ThirtyPlayPortfolio, draw: DrawResult | undefined) {
+  if (draw && draw.date !== portfolio.targetDate) throw new Error("El resultado no corresponde a la cartera de 30 jugadas.");
+  return portfolio.prizeRecord?.draw ?? draw;
 }
 
 

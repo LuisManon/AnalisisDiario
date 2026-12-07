@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { uniqueHistory } from "./validation.ts";
 import { buildKinoV133Numbers } from "./super-kino-v133.ts";
 
 export const KINO_OFFICIAL = "https://www.leidsa.com/play/draw/leidsa-kinotv";
@@ -31,6 +32,7 @@ export const kinoDrawSchema = z.object({
   source: z.url()
 });
 export type KinoDraw = z.infer<typeof kinoDrawSchema>;
+export const kinoResultsSchema = uniqueHistory(kinoDrawSchema, draw => draw.date);
 export const kinoPrizes = [{hits:10,amount:25000000},{hits:9,amount:200000},{hits:8,amount:10000},{hits:7,amount:1000},{hits:6,amount:300},{hits:5,amount:60},{hits:0,amount:80}];
 export function kinoPrize(hits: number) { return kinoPrizes.find(p => p.hits === hits)?.amount ?? 0; }
 export function kinoStats(draws: KinoDraw[]) {
@@ -914,6 +916,7 @@ const kinoPrizeSummarySchema = z.object({
   total: z.number().nonnegative()
 });
 const overlapKinoPlays=(left:KinoPlay,right:KinoPlay)=>left.numbers.filter(number=>right.numbers.includes(number)).length;
+type KinoAwardPortfolio = { targetDate: string; plays: KinoPlay[]; prizes: { hits: number; amount: number }[] };
 export const kinoSnapshotSchema = z.object({
   targetDate: z.iso.date(), generatedAt: z.iso.datetime(),
   analysisFrom: z.iso.date(), analysisTo: z.iso.date(), sampleSize: z.number().int().positive(),
@@ -948,6 +951,8 @@ export const kinoSnapshotSchema = z.object({
 }).superRefine((snapshot, ctx) => {
   if (snapshot.analysisFrom > snapshot.analysisTo || snapshot.analysisTo >= snapshot.targetDate) ctx.addIssue({code: "custom", message: "El análisis debe preceder al sorteo."});
   if (Boolean(snapshot.prizeSummary) !== Boolean(snapshot.prizeDrawNumbers)) ctx.addIssue({code: "custom", message: "El premio registrado requiere conservar también el resultado evaluado."});
+  if (new Set(snapshot.prizes.map(prize => prize.hits)).size !== snapshot.prizes.length) ctx.addIssue({code: "custom", message: "Tabla de premios duplicada."});
+  if (snapshot.prizeSummary && snapshot.prizeDrawNumbers && JSON.stringify(summarizeKinoPrizes(snapshot, { date: snapshot.targetDate, numbers: snapshot.prizeDrawNumbers, source: KINO_OFFICIAL })) !== JSON.stringify(snapshot.prizeSummary)) ctx.addIssue({code: "custom", message: "El premio congelado no coincide con la tabla, jugadas y resultado guardados."});
   const deadline = new Date(`${snapshot.targetDate}T${new Date(`${snapshot.targetDate}T12:00:00Z`).getUTCDay() === 0 ? "15" : "20"}:55:00-04:00`);
   if (new Date(snapshot.generatedAt) >= deadline) ctx.addIssue({code: "custom", message: "No se admiten jugadas creadas después del cierre."});
   if(snapshot.algorithm==="kino-v12"||snapshot.algorithm==="kino-v13.3") {
@@ -1147,7 +1152,7 @@ export function buildKinoV10RetrospectiveSnapshot(draws:KinoDraw[],targetDate:st
   return kinoSnapshotSchema.parse({...snapshot,simulation:{kind:"retrospective",reconstructedAt:reconstructedAt.toISOString(),reason}});
 }
 
-export function evaluateKinoSnapshot(snapshot: KinoSnapshot, draw: KinoDraw) {
+export function evaluateKinoSnapshot(snapshot: KinoAwardPortfolio, draw: KinoDraw) {
   if (draw.date !== snapshot.targetDate) throw new Error("El resultado no corresponde a las jugadas guardadas.");
   return kinoProfiles.filter(profile => snapshot.plays.some(play => play.profile === profile)).map(profile => {
     const plays = snapshot.plays.filter(p => p.profile === profile).map(play => {
@@ -1196,7 +1201,7 @@ export function buildKinoPostgame(snapshot:KinoSnapshot,currentDraw:KinoDraw) {
     recoveryHits:draw.numbers.filter(number=>recovery.has(number))
   };
 }
-export function summarizeKinoPrizes(snapshot: KinoSnapshot, draw: KinoDraw) {
+export function summarizeKinoPrizes(snapshot: KinoAwardPortfolio, draw: KinoDraw) {
   const winningPlays = evaluateKinoSnapshot(snapshot, draw).flatMap(evaluation => evaluation.plays).filter(play => play.prize > 0);
   const groups = [...new Set(winningPlays.map(play => play.prize))].sort((a,b) => b-a).map(amount => {
     const count = winningPlays.filter(play => play.prize === amount).length;

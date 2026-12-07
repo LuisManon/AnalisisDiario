@@ -13,7 +13,7 @@ import { publicationWindow } from "../lib/draw-schedule";
 import { DrawBalls } from "./DrawBalls";
 import { NumberSearch } from "./NumberSearch";
 import { buildStats } from "../lib/stats";
-import { formatMoney, getDrawDay, getVirtualPrize } from "../lib/game";
+import { formatMoney, getDrawDay, getVirtualPrize, lotoRecordedDraw } from "../lib/game";
 import type { DayFilter, DrawResult, PortfolioPlay, ThirtyPlayPortfolio, ThirtyPlayPrizeSummary } from "../lib/types";
 
 type ApiState = {
@@ -29,6 +29,7 @@ type PortfolioCalendarEntry = {
   date: string;
   day: "miercoles" | "sabado";
   summary: ThirtyPlayPrizeSummary | null;
+  recorded?: boolean;
   status: "missing" | "pending";
 };
 
@@ -380,6 +381,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
             {portfolioCalendar.map((entry) => (
               <article key={entry.date}>
                 <header><strong>{formatDay(entry.day)}</strong><span>{formatShortDate(entry.date)}</span></header>
+                {entry.summary ? <small>{entry.recorded ? "Premio registrado" : "Evaluación sin premio congelado"}</small> : null}
                 {entry.summary ? entry.summary.groups.length ? (
                   <>
                     <div className="lotoPortfolioPrizeGroups">
@@ -458,6 +460,7 @@ function ThirtyPlayPortfolioView({
   winningDraw?: DrawResult;
   historical?: boolean;
 }) {
+  winningDraw = lotoRecordedDraw(portfolio, winningDraw);
   const profiles: Array<{
     id: PortfolioPlay["profile"];
     title: string;
@@ -470,7 +473,7 @@ function ThirtyPlayPortfolioView({
   const awardedPlays = winningDraw ? portfolio.plays.flatMap((play) => {
     const matches = play.numbers.filter((number) => winningDraw.numbers.includes(number)).length;
     const plusMatched = winningDraw.plus === play.plus;
-    const prize = getVirtualPrize(matches, plusMatched);
+    const prize = getVirtualPrize(matches, plusMatched, portfolio.prizes);
     if (!prize.amount) return [];
     const profile = profiles.find((item) => item.id === play.profile);
     const row = portfolio.plays.filter((item) => item.profile === play.profile).findIndex((item) => item === play) + 1;
@@ -501,6 +504,7 @@ function ThirtyPlayPortfolioView({
         </div>
         <div className="portfolioTargetActions">
         {winningDraw ? <div className="portfolioPrizeSummary">
+          <small>{portfolio.prizeRecord ? "Premio registrado con resultado y tabla guardados" : "Evaluación sin premio congelado"}</small>
           <strong>{awardedPlays.length ? `${awardedPlays.length} jugadas con premio · ${formatMoney(awardedTotal)}` : "Ninguna jugada obtuvo premio"}</strong>
           {awardedPlays.length ? <div className="portfolioPrizeRows">{awardedPlays.map((item) => <span key={`${item.play.profile}-${item.play.id}`}>
             <b>{item.profileTitle} · renglón #{item.row}</b>

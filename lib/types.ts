@@ -40,7 +40,11 @@ export type ThirtyPlayPortfolio = {
   plusTopFive?: number[];
   plays: PortfolioPlay[];
   exposure: Array<{ number: number; count: number }>;
+  prizes?: LotoPrizeRule[];
+  prizeRecord?: { recordedAt: string; draw: DrawResult; summary: ThirtyPlayPrizeSummary };
 };
+
+export type LotoPrizeRule = { matches: number; plus: boolean; amount: number; label: string };
 
 export type ThirtyPlayPrizeGroup = {
   matches: number;

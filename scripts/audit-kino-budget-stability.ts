@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -11,6 +12,7 @@ const runId = process.argv[2] ?? "seven-snapshots-2026-11-14";
 if (process.argv.length > 3 || !/^[a-zA-Z0-9_-]+$/.test(runId)) throw new Error("Use a simple run-id");
 const dates = [2, 4, 6, 8, 10, 12, 14].map(n => `2026-11-${String(n).padStart(2, "0")}`), seeds = [0, 1, 2], budgets = [20, 50, 100, 200], iterations = 20_000;
 const inputs: { date: string; path: string; raw: string; snapshot: KinoSnapshot; sha256: string }[] = [];
+enterExperimentWorkspace();
 for (const date of dates) {
   const path = `data/super-kino-portfolios/${date}.json`, raw = await readFile(path, "utf8"), snapshot = kinoSnapshotSchema.parse(JSON.parse(raw));
   if (snapshot.targetDate !== date || snapshot.algorithm !== "kino-v13.3" || snapshot.plays.length !== 200) throw new Error(`Unexpected snapshot ${date}`);

@@ -15,3 +15,7 @@ Lee AGENTS.md en la raíz del repositorio. Aplica este perfil a tareas de su esp
 - En revisión entrega severidad, archivo, reproducción e impacto. En correcciones autorizadas añade regresiones del fallo real.
 - Entrega comprobaciones, fallos y pendientes. El build no sustituye inspección visual de navegación o diseño.
 
+
+## Verification Skills
+
+Para seleccionar y ejecutar comprobaciones por riesgo, usa [las recetas de verificación](references/verification.md). Contienen preflight, contratos históricos, navegador aislado y evidencia mínima; carga solo el recorrido que corresponda.

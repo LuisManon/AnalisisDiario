@@ -1,3 +1,4 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -10,6 +11,7 @@ import { kinoSnapshotSchema } from "../lib/super-kino.ts";
 const runId = process.argv[2] ?? "frozen-2026-11-14";
 if (process.argv.length > 3 || !/^[a-zA-Z0-9_-]+$/.test(runId)) throw new Error("Use a simple run-id");
 const seed = `${FIXED100_VERSION}/20261114`, iterations = 1_000_000;
+enterExperimentWorkspace();
 const inputRaw = await readFile("data/super-kino-portfolios/2026-11-14.json", "utf8"), snapshot = kinoSnapshotSchema.parse(JSON.parse(inputRaw));
 const protocol = await readFile("docs/experimentos/super-kino/fija100-v1/PROTOCOLO.md", "utf8");
 const codeHash = createHash("sha256"), sources: { path: string; content: string }[] = [];

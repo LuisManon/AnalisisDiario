@@ -1,3 +1,5 @@
+> Nota histórica de una implementación anterior. Puede describir ventanas o contratos previos. Para operar usa [la arquitectura vigente](agentic/architecture.md) y [verificación](agentic/verification.md); el plan actual está en lib/automation-schedule.ts y el workflow. Las verificaciones narradas abajo corresponden a su fecha, no a esta fase.
+
 # Ventanas automáticas vencidas
 
 El correo del run 42512740415 (ca17403) se debió a que la ventana de las 10:37 RD se ejecutó aproximadamente a las 14:59 RD del 8 de noviembre de 2026. El planificador lanzaba una excepción antes de verificar los datos.

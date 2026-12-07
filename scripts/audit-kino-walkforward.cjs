@@ -1,6 +1,7 @@
+require("./experiment-workspace.cjs").enterExperimentWorkspace();
 // Offline exploratory audit; no operational writes. See docs/evaluacion-super-kino.md.
 const fs=require('node:fs');
-const root=require('node:path').resolve(__dirname,'..');
+const root=require('node:path').resolve(process.cwd());
 const draws=JSON.parse(fs.readFileSync(root+'/data/super-kino-results.json')).filter(d=>d.date>='2026-09-15').sort((a,b)=>a.date.localeCompare(b.date));
 let state=20261108;const random=()=>{state|=0;state=state+0x6d2b79f5|0;let t=Math.imul(state^state>>>15,1|state);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
 const universe=Array.from({length:84},(_,i)=>i+1);

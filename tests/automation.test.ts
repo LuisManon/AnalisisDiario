@@ -28,7 +28,7 @@ test("expired preparation becomes read-only verification of the original targets
     assert.equal(init?.method,"GET"); assert.equal(init?.body,undefined);
     return Response.json({ready:true,date:target.searchParams.get("date"),session:target.searchParams.get("session") ?? undefined});
   }) as typeof fetch;
-  const result = await runAutomation({cron:"37 14 * * *",appUrl:"https://example.test",now,request});
+  const result = await runAutomation({cron:"37 14 * * *",appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now,request});
   assert.equal(result.failed,false);
   assert.equal(result.report[0].state,"warning");
   assert.ok(calls.every(path=>path==="/api/automation/status"));
@@ -39,7 +39,7 @@ test("expired early attempts still fail for missing records and HTTP errors", as
     (async ()=>Response.json({ready:false,date:"2026-11-08",session:"dia"})) as typeof fetch,
     (async ()=>Response.json({error:"storage unavailable"},{status:503})) as typeof fetch
   ]) {
-    const result=await runAutomation({cron:"17 16 * * *",appUrl:"https://example.test",now:local("2026-11-08","19:00"),request});
+    const result=await runAutomation({cron:"17 16 * * *",appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now:local("2026-11-08","19:00"),request});
     assert.equal(result.failed,true);
     assert.ok(result.report.some(row=>row.state==="failed"));
   }
@@ -147,22 +147,22 @@ test("a provisional result or wrong-date portfolio does not count as success", (
 test("pending publication succeeds on early attempts and fails on final attempt without network retries", async () => {
   let calls = 0;
   const request = (async () => { calls++; return Response.json({ok:true, results:[]}); }) as typeof fetch;
-  const early = await runAutomation({cron:"17 16 * * *",appUrl:"https://example.test",now:local("2026-11-08","12:17"),request});
+  const early = await runAutomation({cron:"17 16 * * *",appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now:local("2026-11-08","12:17"),request});
   assert.equal(early.failed,false); assert.equal(early.report[0].state,"pending");
-  const final = await runAutomation({cron:"17 17 * * *",appUrl:"https://example.test",now:local("2026-11-08","13:17"),request});
+  const final = await runAutomation({cron:"17 17 * * *",appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now:local("2026-11-08","13:17"),request});
   assert.equal(final.failed,true); assert.equal(calls,2);
 });
 
 test("a failed operation does not stop preparation of other products", async () => {
   let calls = 0;
   const request = (async () => { calls++; return Response.json({error:"fuente no disponible"},{status:502}); }) as typeof fetch;
-  const result = await runAutomation({cron:"37 12 * * *",appUrl:"https://example.test",now:local("2026-11-08","08:37"),request});
+  const result = await runAutomation({cron:"37 12 * * *",appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now:local("2026-11-08","08:37"),request});
   assert.equal(result.failed,true); assert.equal(calls,6); assert.equal(result.report.length,6);
 });
 
 test("a preparation window that arrives after the draw is reported, never silently successful", async () => {
   const request = (async () => Response.json({ok:true,results:[]})) as typeof fetch;
-  const result = await runAutomation({cron:"37 14 * * *",appUrl:"https://example.test",now:local("2026-11-08","12:10"),request});
+  const result = await runAutomation({cron:"37 14 * * *",appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now:local("2026-11-08","12:10"),request});
   assert.ok(result.report.some(item => item.label === "Reparto dia" && item.state === "failed"));
 });
 
@@ -171,10 +171,11 @@ test("observed four-hour delays still recover the original Quinielón day result
     const request = (async (url, init) => {
       assert.equal(new URL(String(url)).pathname, "/api/la-primera/update");
       assert.equal(new URL(String(url)).searchParams.get("date"), "2026-11-14");
-      assert.equal(init?.method, "GET");
+      assert.equal(init?.method, "POST");
+      assert.equal(new Headers(init?.headers).get("authorization"), "Bearer fixture-worker-token-with-32-characters");
       return Response.json({results:[{date:"2026-11-14",session:"dia",verification:"confirmed"}]});
     }) as typeof fetch;
-    const result = await runAutomation({cron,appUrl:"https://example.test",now:local("2026-11-14",time),request});
+    const result = await runAutomation({cron,appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now:local("2026-11-14",time),request});
     assert.equal(result.failed,false);
     assert.equal(result.report[0].state,"ready");
   }
@@ -193,7 +194,7 @@ test("observed late night trigger verifies the closed assignment without POST or
       assert.equal(init?.method, "GET");
       return Response.json({ready,date:"2026-11-18",session:"noche"});
     }) as typeof fetch;
-    const result = await runAutomation({cron:"37 21 * * *",appUrl:"https://example.test",now:new Date("2026-11-19T02:45:42Z"),request});
+    const result = await runAutomation({cron:"37 21 * * *",appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now:new Date("2026-11-19T02:45:42Z"),request});
     assert.equal(result.failed,!ready);
     assert.equal(calls.length,1);
   }
@@ -208,7 +209,7 @@ test("night retries reuse a saved assignment and never regenerate it", async () 
       assert.equal(init?.body,undefined);
       return Response.json({ready:true,date:"2026-11-19",session:"noche"});
     }) as typeof fetch;
-    const result = await runAutomation({cron,appUrl:"https://example.test",now:local("2026-11-19",time),request});
+    const result = await runAutomation({cron,appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now:local("2026-11-19",time),request});
     assert.equal(result.failed,false);
     assert.equal(calls,1);
   }
@@ -222,7 +223,7 @@ test("crossing the deadline during the preflight never generates the following s
     assert.equal(init?.body,undefined);
     return Response.json({ready:false,date:"2026-11-19",session:"noche"});
   }) as typeof fetch;
-  const result = await runAutomation({cron:"37 21 * * *",appUrl:"https://example.test",request,
+  const result = await runAutomation({cron:"37 21 * * *",appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",request,
     clock:()=>local("2026-11-19",clockCalls++ === 0 ? "18:59" : "19:00")});
   assert.equal(result.failed,true);
   assert.equal(calls,2);
@@ -238,7 +239,7 @@ test("a missing open assignment is generated only after a successful storage che
     assert.deepEqual(JSON.parse(String(init?.body)),{session:"noche"});
     return Response.json({date:"2026-11-19",session:"noche",investors:[[],[],[],[]]});
   }) as typeof fetch;
-  const result=await runAutomation({cron:"37 17 * * *",appUrl:"https://example.test",now:local("2026-11-19","13:37"),request});
+  const result=await runAutomation({cron:"37 17 * * *",appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now:local("2026-11-19","13:37"),request});
   assert.equal(result.failed,false);
   assert.deepEqual(methods,["GET","POST"]);
 });
@@ -252,8 +253,8 @@ test("index publication uses the local worker and reports publication failures",
     assert.equal(init?.method, "POST");
     return Response.json({ ok: true });
   }) as typeof fetch;
-  await publishAutomationViews("http://127.0.0.1:3000", request);
+  await publishAutomationViews("http://127.0.0.1:3000", request, "fixture-worker-token-with-32-characters");
   assert.equal(calls, 1);
   await assert.rejects(publishAutomationViews("https://example.test", request));
-  await assert.rejects(publishAutomationViews("http://127.0.0.1:3000", (async () => Response.json({error:"storage unavailable"},{status:503})) as typeof fetch), /storage unavailable/);
+  await assert.rejects(publishAutomationViews("http://127.0.0.1:3000", (async () => Response.json({error:"storage unavailable"},{status:503})) as typeof fetch, "fixture-worker-token-with-32-characters"), /storage unavailable/);
 });

@@ -1,143 +1,43 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-import { isGitHubDataStoreEnabled, readGitHubJsonFile, writeGitHubJsonFile } from "./github-data-store";
+import { readDataFile, updateDataFile } from "./data-file-store.ts";
 import { mergeLaPrimeraResults } from "./la-primera-result-sources";
-import { drawSchema, laPrimeraDrawSchema, laPrimeraLoto5DrawSchema, laPrimeraQuinielaDrawSchema, lotekaRepartideraDrawSchema, quinielaPaleDrawSchema } from "./validation";
+import { drawSchema, laPrimeraDrawSchema, lotoResultsSchema, quinielonResultsSchema, laPrimeraLoto5DrawSchema, laPrimeraQuinielaDrawSchema, lotekaRepartideraDrawSchema, quinielaPaleDrawSchema } from "./validation";
 import type { DrawResult, LaPrimeraDraw, LaPrimeraLoto5Draw, LaPrimeraQuinielaDraw, LotekaRepartideraDraw, QuinielaPaleDraw } from "./types";
 
-const dataPath = path.join(process.cwd(), "data", "results.json");
-const laPrimeraDataPath = path.join(process.cwd(), "data", "la-primera-results.json");
-const laPrimeraQuinielaDataPath = path.join(process.cwd(), "data", "la-primera-quiniela-results.json");
-const laPrimeraLoto5DataPath = path.join(process.cwd(), "data", "la-primera-loto5-results.json");
-const lotekaRepartideraDataPath = path.join(process.cwd(), "data", "loteka-repartidera-results.json");
-const quinielaPaleDataPath = path.join(process.cwd(), "data", "quiniela-pale-results.json");
-const lotoMasRepoPath = "data/results.json";
-const laPrimeraRepoPath = "data/la-primera-results.json";
-const laPrimeraQuinielaRepoPath = "data/la-primera-quiniela-results.json";
-const laPrimeraLoto5RepoPath = "data/la-primera-loto5-results.json";
-const lotekaRepartideraRepoPath = "data/loteka-repartidera-results.json";
-const quinielaPaleRepoPath = "data/quiniela-pale-results.json";
-
-async function readJsonFile(localPath: string, repoPath: string) {
-  if (isGitHubDataStoreEnabled()) {
-    const remote = await readGitHubJsonFile(repoPath);
-    if (remote) return remote;
-  }
-
-  return fs.readFile(localPath, "utf8");
+type Parser<T> = { parse: (input: unknown) => T[] };
+const loto = "data/results.json", quinielon = "data/la-primera-results.json";
+async function readResultsFile<T extends { date: string }>(file: string, schema: Parser<T>) {
+  const raw = await readDataFile(file, true);
+  if (raw === null) throw new Error(`Falta el historial ${file}.`);
+  return schema.parse(JSON.parse(raw)).sort(byDate);
 }
-
-async function writeJsonFile(localPath: string, repoPath: string, content: string, commitMessage: string) {
-  if (isGitHubDataStoreEnabled()) {
-    await writeGitHubJsonFile(repoPath, content, commitMessage);
-    return;
-  }
-
-  await fs.writeFile(localPath, content, "utf8");
+function byDate(a: { date: string; session?: string }, b: { date: string; session?: string }) {
+  return b.date.localeCompare(a.date) || (a.session ?? "").localeCompare(b.session ?? "");
 }
-
+function mergeResults<T extends { date: string; session?: string }>(file: string, incoming: T[], schema: Parser<T>) {
+  const valid = schema.parse(incoming);
+  return updateDataFile(file, raw => schema.parse(JSON.parse(raw ?? "[]")), previous => {
+    const unique = new Map([...previous, ...valid].map(draw => [`${draw.date}:${draw.session ?? ""}`, draw]));
+    return [...unique.values()].sort(byDate);
+  }, `Update results ${file}`);
+}
 export async function readStoredResultsText(product: "kino" | "loto" | "quinielon") {
-  if (product === "kino") return readJsonFile(path.join(process.cwd(), "data", "super-kino-results.json"), "data/super-kino-results.json");
-  return product === "quinielon" ? readJsonFile(laPrimeraDataPath, laPrimeraRepoPath) : readJsonFile(dataPath, lotoMasRepoPath);
+  const file = product === "kino" ? "data/super-kino-results.json" : product === "quinielon" ? quinielon : loto;
+  const raw = await readDataFile(file, true);
+  if (raw === null) throw new Error(`Falta el historial ${file}.`);
+  return raw;
 }
-
-export async function readResults(): Promise<DrawResult[]> {
-  const raw = await readJsonFile(dataPath, lotoMasRepoPath);
-  const parsed = JSON.parse(raw);
-  const results = drawSchema.array().parse(parsed);
-  return results.sort((a, b) => b.date.localeCompare(a.date));
+export const readResults = (): Promise<DrawResult[]> => readResultsFile(loto, lotoResultsSchema);
+export const writeResults = (incoming: DrawResult[]) => mergeResults(loto, incoming, drawSchema.array());
+export const readLaPrimeraResults = (): Promise<LaPrimeraDraw[]> => readResultsFile(quinielon, quinielonResultsSchema);
+export function writeLaPrimeraResults(incoming: LaPrimeraDraw[]) {
+  const valid = laPrimeraDrawSchema.array().parse(incoming);
+  return updateDataFile(quinielon, raw => quinielonResultsSchema.parse(JSON.parse(raw ?? "[]")), previous => mergeLaPrimeraResults([...previous, ...valid]), "Update La Primera results");
 }
-
-export async function writeResults(results: DrawResult[]) {
-  const unique = new Map<string, DrawResult>();
-  for (const result of results) unique.set(result.date, result);
-  const sorted = [...unique.values()].sort((a, b) => b.date.localeCompare(a.date));
-  await writeJsonFile(dataPath, lotoMasRepoPath, `${JSON.stringify(sorted, null, 2)}\n`, "Update Loto Mas results");
-  return sorted;
-}
-
-export async function readLaPrimeraResults(): Promise<LaPrimeraDraw[]> {
-  const raw = await readJsonFile(laPrimeraDataPath, laPrimeraRepoPath);
-  const parsed = JSON.parse(raw);
-  const results = laPrimeraDrawSchema.array().parse(parsed);
-  return results.sort((a, b) => b.date.localeCompare(a.date) || a.session.localeCompare(b.session));
-}
-
-export async function writeLaPrimeraResults(results: LaPrimeraDraw[]) {
-  const sorted = mergeLaPrimeraResults(results);
-  await writeJsonFile(laPrimeraDataPath, laPrimeraRepoPath, `${JSON.stringify(sorted, null, 2)}\n`, "Update La Primera results");
-  return sorted;
-}
-
-export async function readLaPrimeraQuinielaResults(): Promise<LaPrimeraQuinielaDraw[]> {
-  const raw = await readJsonFile(laPrimeraQuinielaDataPath, laPrimeraQuinielaRepoPath);
-  const results = laPrimeraQuinielaDrawSchema.array().parse(JSON.parse(raw));
-  return results.sort((a, b) => b.date.localeCompare(a.date) || a.session.localeCompare(b.session));
-}
-
-export async function writeLaPrimeraQuinielaResults(results: LaPrimeraQuinielaDraw[]) {
-  const unique = new Map<string, LaPrimeraQuinielaDraw>();
-  for (const result of results) unique.set(`${result.date}-${result.session}`, result);
-  const sorted = [...unique.values()].sort((a, b) => b.date.localeCompare(a.date) || a.session.localeCompare(b.session));
-  await writeJsonFile(laPrimeraQuinielaDataPath, laPrimeraQuinielaRepoPath, `${JSON.stringify(sorted, null, 2)}\n`, "Update La Primera Quiniela results");
-  return sorted;
-}
-
-export async function readLaPrimeraLoto5Results(): Promise<LaPrimeraLoto5Draw[]> {
-  const raw = await readJsonFile(laPrimeraLoto5DataPath, laPrimeraLoto5RepoPath);
-  const results = laPrimeraLoto5DrawSchema.array().parse(JSON.parse(raw));
-  return results.sort((a, b) => b.date.localeCompare(a.date));
-}
-
-export async function writeLaPrimeraLoto5Results(results: LaPrimeraLoto5Draw[]) {
-  const unique = new Map<string, LaPrimeraLoto5Draw>();
-  for (const result of results) unique.set(result.date, result);
-  const sorted = [...unique.values()].sort((a, b) => b.date.localeCompare(a.date));
-  await writeJsonFile(
-    laPrimeraLoto5DataPath,
-    laPrimeraLoto5RepoPath,
-    `${JSON.stringify(sorted, null, 2)}\n`,
-    "Update La Primera Loto 5 results"
-  );
-  return sorted;
-}
-
-export async function readLotekaRepartideraResults(): Promise<LotekaRepartideraDraw[]> {
-  const raw = await readJsonFile(lotekaRepartideraDataPath, lotekaRepartideraRepoPath);
-  const parsed = JSON.parse(raw);
-  const results = lotekaRepartideraDrawSchema.array().parse(parsed);
-  return results.sort((a, b) => b.date.localeCompare(a.date));
-}
-
-export async function writeLotekaRepartideraResults(results: LotekaRepartideraDraw[]) {
-  const unique = new Map<string, LotekaRepartideraDraw>();
-  for (const result of results) unique.set(result.date, result);
-  const sorted = [...unique.values()].sort((a, b) => b.date.localeCompare(a.date));
-  await writeJsonFile(
-    lotekaRepartideraDataPath,
-    lotekaRepartideraRepoPath,
-    `${JSON.stringify(sorted, null, 2)}\n`,
-    "Update Loteka Repartidera results"
-  );
-  return sorted;
-}
-
-export async function readQuinielaPaleResults(): Promise<QuinielaPaleDraw[]> {
-  const raw = await readJsonFile(quinielaPaleDataPath, quinielaPaleRepoPath);
-  const parsed = JSON.parse(raw);
-  const results = quinielaPaleDrawSchema.array().parse(parsed);
-  return results.sort((a, b) => b.date.localeCompare(a.date));
-}
-
-export async function writeQuinielaPaleResults(results: QuinielaPaleDraw[]) {
-  const unique = new Map<string, QuinielaPaleDraw>();
-  for (const result of results) unique.set(result.date, result);
-  const sorted = [...unique.values()].sort((a, b) => b.date.localeCompare(a.date));
-  await writeJsonFile(
-    quinielaPaleDataPath,
-    quinielaPaleRepoPath,
-    `${JSON.stringify(sorted, null, 2)}\n`,
-    "Update Quiniela Pale results"
-  );
-  return sorted;
-}
+export const readLaPrimeraQuinielaResults = (): Promise<LaPrimeraQuinielaDraw[]> => readResultsFile("data/la-primera-quiniela-results.json", laPrimeraQuinielaDrawSchema.array());
+export const writeLaPrimeraQuinielaResults = (incoming: LaPrimeraQuinielaDraw[]) => mergeResults("data/la-primera-quiniela-results.json", incoming, laPrimeraQuinielaDrawSchema.array());
+export const readLaPrimeraLoto5Results = (): Promise<LaPrimeraLoto5Draw[]> => readResultsFile("data/la-primera-loto5-results.json", laPrimeraLoto5DrawSchema.array());
+export const writeLaPrimeraLoto5Results = (incoming: LaPrimeraLoto5Draw[]) => mergeResults("data/la-primera-loto5-results.json", incoming, laPrimeraLoto5DrawSchema.array());
+export const readLotekaRepartideraResults = (): Promise<LotekaRepartideraDraw[]> => readResultsFile("data/loteka-repartidera-results.json", lotekaRepartideraDrawSchema.array());
+export const writeLotekaRepartideraResults = (incoming: LotekaRepartideraDraw[]) => mergeResults("data/loteka-repartidera-results.json", incoming, lotekaRepartideraDrawSchema.array());
+export const readQuinielaPaleResults = (): Promise<QuinielaPaleDraw[]> => readResultsFile("data/quiniela-pale-results.json", quinielaPaleDrawSchema.array());
+export const writeQuinielaPaleResults = (incoming: QuinielaPaleDraw[]) => mergeResults("data/quiniela-pale-results.json", incoming, quinielaPaleDrawSchema.array());

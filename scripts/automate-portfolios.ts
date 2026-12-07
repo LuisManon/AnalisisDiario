@@ -10,17 +10,22 @@ export function automationWorkerUrl(value = "http://127.0.0.1:3000") {
   return url.origin;
 }
 
-export async function publishAutomationViews(appUrl: string, request = fetch) {
+function writeHeaders(token = process.env.AUTOMATION_WRITE_TOKEN) {
+  if (!token || token.length < 32) throw new Error("Falta la autorización del trabajador.");
+  return { Authorization: `Bearer ${token}` };
+}
+export async function publishAutomationViews(appUrl: string, request = fetch, token?: string) {
   const local = automationWorkerUrl(appUrl);
-  const response = await request(new URL("/api/automation/publish", local), { method: "POST", signal: AbortSignal.timeout(180_000) });
+  const response = await request(new URL("/api/automation/publish", local), { method: "POST", headers: writeHeaders(token), redirect: "error", signal: AbortSignal.timeout(180_000) });
   const payload = await response.json();
   if (!response.ok || payload.ok !== true) throw new Error(payload.error ?? "No se pudieron publicar los índices de carteras.");
   return payload;
 }
 
-export async function runAutomation({ cron, appUrl, now, request = fetch, clock = () => new Date() }: {
-  cron: string; appUrl: string; now?: Date; request?: typeof fetch; clock?: () => Date;
+export async function runAutomation({ cron, appUrl, now, request = fetch, clock = () => new Date(), writeToken }: {
+  cron: string; appUrl: string; now?: Date; request?: typeof fetch; clock?: () => Date; writeToken?: string;
 }) {
+  appUrl = automationWorkerUrl(appUrl);
   const currentTime = () => now ?? clock();
   const plan = automationPlan(cron, currentTime());
   const report: Array<{ label: string; state: string; detail: string }> = [];
@@ -45,9 +50,10 @@ export async function runAutomation({ cron, appUrl, now, request = fetch, clock 
         operation = savedStateOperation(operation);
       }
       const response = await request(new URL(operation.path, appUrl), {
-        method: operation.body ? "POST" : "GET",
-        headers: { "Content-Type": "application/json", "Cache-Control": "no-cache", "User-Agent": "AnalisisDiario-Scheduler/2.0" },
-        ...(operation.body ? { body: JSON.stringify(operation.body) } : {}),
+        method: operation.expect === "saved-state" ? "GET" : "POST",
+        redirect: "error",
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-cache", "User-Agent": "AnalisisDiario-Scheduler/2.0", ...(operation.expect === "saved-state" ? {} : writeHeaders(writeToken)) },
+        ...(operation.expect === "saved-state" ? {} : { body: JSON.stringify(operation.body ?? { action: "refresh" }) }),
         signal: AbortSignal.timeout(180_000)
       });
       const payload = await response.json();
