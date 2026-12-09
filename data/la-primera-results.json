@@ -9,6 +9,14 @@
     "provisionalSource": "https://labanca.do/loterias/la-primera/quinielon-dia/2026-12-09/"
   },
   {
+    "date": "2026-12-09",
+    "session": "noche",
+    "number": 41,
+    "drawId": 927,
+    "source": "https://laprimera.do/resultados/",
+    "verification": "confirmed"
+  },
+  {
     "date": "2026-12-08",
     "session": "dia",
     "number": 28,
