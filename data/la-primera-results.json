@@ -9,6 +9,14 @@
     "provisionalSource": "https://labanca.do/loterias/la-primera/quinielon-dia/2026-12-13/"
   },
   {
+    "date": "2026-12-13",
+    "session": "noche",
+    "number": 96,
+    "drawId": 931,
+    "source": "https://laprimera.do/resultados/",
+    "verification": "confirmed"
+  },
+  {
     "date": "2026-12-12",
     "session": "dia",
     "number": 7,
