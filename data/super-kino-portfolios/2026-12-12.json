@@ -5242,5 +5242,43 @@
       "hits": 0,
       "amount": 80
     }
+  ],
+  "prizeSummary": {
+    "groups": [
+      {
+        "amount": 80,
+        "count": 6,
+        "total": 480
+      },
+      {
+        "amount": 60,
+        "count": 5,
+        "total": 300
+      }
+    ],
+    "winningPlays": 11,
+    "total": 780
+  },
+  "prizeDrawNumbers": [
+    1,
+    2,
+    10,
+    11,
+    22,
+    24,
+    29,
+    30,
+    34,
+    37,
+    43,
+    50,
+    55,
+    58,
+    59,
+    68,
+    70,
+    76,
+    80,
+    83
   ]
 }
