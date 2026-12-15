@@ -9,6 +9,14 @@
     "provisionalSource": "https://labanca.do/loterias/la-primera/quinielon-dia/2026-12-15/"
   },
   {
+    "date": "2026-12-15",
+    "session": "noche",
+    "number": 65,
+    "drawId": 933,
+    "source": "https://laprimera.do/resultados/",
+    "verification": "confirmed"
+  },
+  {
     "date": "2026-12-14",
     "session": "dia",
     "number": 80,
