@@ -1,5 +1,892 @@
 [
   {
+    "targetDate": "2026-12-23",
+    "targetDay": "miercoles",
+    "generatedAt": "2026-12-20T12:38:16.862Z",
+    "algorithmVersion": "v5-independent-days",
+    "plusTopFive": [
+      12,
+      9,
+      4,
+      10,
+      1
+    ],
+    "plays": [
+      {
+        "id": 1,
+        "numbers": [
+          2,
+          10,
+          15,
+          29,
+          32,
+          38
+        ],
+        "plus": 12,
+        "score": 100,
+        "profile": "fuerte",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 1,
+        "previousSameDayRepeats": 1,
+        "inRangeCount": 6,
+        "p1p3Nearby": 15,
+        "positionalDelayAlert": "15 en P3: 2026-05-27 · 29 en P4: 2026-06-24 · 32 en P5: 2026-02-18",
+        "explanation": "solo miercoles; 6/6 dentro de rango; 15 antecedentes P1-P3 cercanos; repite 1 del sorteo anterior."
+      },
+      {
+        "id": 2,
+        "numbers": [
+          9,
+          10,
+          19,
+          23,
+          26,
+          32
+        ],
+        "plus": 9,
+        "score": 93,
+        "profile": "fuerte",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 0,
+        "previousSameDayRepeats": 0,
+        "inRangeCount": 6,
+        "p1p3Nearby": 6,
+        "positionalDelayAlert": null,
+        "explanation": "solo miercoles; 6/6 dentro de rango; 6 antecedentes P1-P3 cercanos; repite 0 del sorteo anterior."
+      },
+      {
+        "id": 3,
+        "numbers": [
+          4,
+          12,
+          19,
+          22,
+          29,
+          32
+        ],
+        "plus": 4,
+        "score": 97,
+        "profile": "fuerte",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 0,
+        "previousSameDayRepeats": 0,
+        "inRangeCount": 6,
+        "p1p3Nearby": 8,
+        "positionalDelayAlert": null,
+        "explanation": "solo miercoles; 6/6 dentro de rango; 8 antecedentes P1-P3 cercanos; repite 0 del sorteo anterior."
+      },
+      {
+        "id": 4,
+        "numbers": [
+          2,
+          11,
+          13,
+          15,
+          36,
+          40
+        ],
+        "plus": 10,
+        "score": 94,
+        "profile": "fuerte",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 0,
+        "previousSameDayRepeats": 0,
+        "inRangeCount": 6,
+        "p1p3Nearby": 15,
+        "positionalDelayAlert": "15 en P4: 2026-04-29",
+        "explanation": "solo miercoles; 6/6 dentro de rango; 15 antecedentes P1-P3 cercanos; repite 0 del sorteo anterior."
+      },
+      {
+        "id": 5,
+        "numbers": [
+          9,
+          10,
+          15,
+          34,
+          35,
+          36
+        ],
+        "plus": 1,
+        "score": 92,
+        "profile": "fuerte",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 0,
+        "previousSameDayRepeats": 0,
+        "inRangeCount": 5,
+        "p1p3Nearby": 8,
+        "positionalDelayAlert": "15 en P3: 2026-05-27",
+        "explanation": "solo miercoles; 5/6 dentro de rango; 8 antecedentes P1-P3 cercanos; repite 0 del sorteo anterior."
+      },
+      {
+        "id": 6,
+        "numbers": [
+          4,
+          6,
+          11,
+          22,
+          29,
+          40
+        ],
+        "plus": 12,
+        "score": 93,
+        "profile": "fuerte",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 0,
+        "previousSameDayRepeats": 0,
+        "inRangeCount": 6,
+        "p1p3Nearby": 15,
+        "positionalDelayAlert": null,
+        "explanation": "solo miercoles; 6/6 dentro de rango; 15 antecedentes P1-P3 cercanos; repite 0 del sorteo anterior."
+      },
+      {
+        "id": 7,
+        "numbers": [
+          1,
+          4,
+          13,
+          26,
+          28,
+          40
+        ],
+        "plus": 9,
+        "score": 88,
+        "profile": "fuerte",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 1,
+        "previousSameDayRepeats": 1,
+        "inRangeCount": 6,
+        "p1p3Nearby": 9,
+        "positionalDelayAlert": "26 en P4: 2026-05-13",
+        "explanation": "solo miercoles; 6/6 dentro de rango; 9 antecedentes P1-P3 cercanos; repite 1 del sorteo anterior."
+      },
+      {
+        "id": 8,
+        "numbers": [
+          1,
+          2,
+          11,
+          30,
+          34,
+          36
+        ],
+        "plus": 4,
+        "score": 88,
+        "profile": "fuerte",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 0,
+        "previousSameDayRepeats": 0,
+        "inRangeCount": 6,
+        "p1p3Nearby": 11,
+        "positionalDelayAlert": "02 en P2: 2025-12-17 · 30 en P4: 2025-09-24",
+        "explanation": "solo miercoles; 6/6 dentro de rango; 11 antecedentes P1-P3 cercanos; repite 0 del sorteo anterior."
+      },
+      {
+        "id": 9,
+        "numbers": [
+          13,
+          14,
+          19,
+          22,
+          23,
+          29
+        ],
+        "plus": 10,
+        "score": 84,
+        "profile": "fuerte",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 0,
+        "previousSameDayRepeats": 0,
+        "inRangeCount": 4,
+        "p1p3Nearby": 7,
+        "positionalDelayAlert": "14 en P2: 2026-04-08 · 29 en P6: 2026-03-04",
+        "explanation": "solo miercoles; 4/6 dentro de rango; 7 antecedentes P1-P3 cercanos; repite 0 del sorteo anterior."
+      },
+      {
+        "id": 10,
+        "numbers": [
+          11,
+          15,
+          20,
+          22,
+          24,
+          37
+        ],
+        "plus": 1,
+        "score": 81,
+        "profile": "fuerte",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 1,
+        "previousSameDayRepeats": 1,
+        "inRangeCount": 6,
+        "p1p3Nearby": 6,
+        "positionalDelayAlert": null,
+        "explanation": "solo miercoles; 6/6 dentro de rango; 6 antecedentes P1-P3 cercanos; repite 1 del sorteo anterior."
+      },
+      {
+        "id": 1,
+        "numbers": [
+          6,
+          9,
+          10,
+          24,
+          30,
+          35
+        ],
+        "plus": 12,
+        "score": 92,
+        "profile": "equilibrada",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 0,
+        "previousSameDayRepeats": 0,
+        "inRangeCount": 6,
+        "p1p3Nearby": 9,
+        "positionalDelayAlert": "09 en P2: 2026-04-29 · 30 en P5: 2026-06-24",
+        "explanation": "solo miercoles; 6/6 dentro de rango; 9 antecedentes P1-P3 cercanos; repite 0 del sorteo anterior."
+      },
+      {
+        "id": 2,
+        "numbers": [
+          14,
+          16,
+          18,
+          19,
+          22,
+          31
+        ],
+        "plus": 9,
+        "score": 86,
+        "profile": "equilibrada",
+        "daySupportCount": 4,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 1,
+        "previousSameDayRepeats": 1,
+        "inRangeCount": 4,
+        "p1p3Nearby": 6,
+        "positionalDelayAlert": "14 en P1: 2025-08-06 · 16 en P2: 2025-07-30",
+        "explanation": "solo miercoles; 4/6 dentro de rango; 6 antecedentes P1-P3 cercanos; repite 1 del sorteo anterior."
+      },
+      {
+        "id": 3,
+        "numbers": [
+          3,
+          6,
+          14,
+          28,
+          33,
+          34
+        ],
+        "plus": 4,
+        "score": 92,
+        "profile": "equilibrada",
+        "daySupportCount": 5,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 1,
+        "previousSameDayRepeats": 1,
+        "inRangeCount": 6,
+        "p1p3Nearby": 16,
+        "positionalDelayAlert": null,
+        "explanation": "solo miercoles; 6/6 dentro de rango; 16 antecedentes P1-P3 cercanos; repite 1 del sorteo anterior."
+      },
+      {
+        "id": 4,
+        "numbers": [
+          8,
+          14,
+          17,
+          20,
+          25,
+          28
+        ],
+        "plus": 10,
+        "score": 78,
+        "profile": "equilibrada",
+        "daySupportCount": 4,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 4,
+        "previousSameDayRepeats": 4,
+        "inRangeCount": 5,
+        "p1p3Nearby": 8,
+        "positionalDelayAlert": "14 en P2: 2026-04-08 · 28 en P6: 2026-03-18",
+        "explanation": "solo miercoles; 5/6 dentro de rango; 8 antecedentes P1-P3 cercanos; repite 4 del sorteo anterior."
+      },
+      {
+        "id": 5,
+        "numbers": [
+          3,
+          4,
+          6,
+          20,
+          33,
+          38
+        ],
+        "plus": 1,
+        "score": 84,
+        "profile": "equilibrada",
+        "daySupportCount": 5,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 2,
+        "previousSameDayRepeats": 2,
+        "inRangeCount": 5,
+        "p1p3Nearby": 8,
+        "positionalDelayAlert": "06 en P3: 2026-01-21",
+        "explanation": "solo miercoles; 5/6 dentro de rango; 8 antecedentes P1-P3 cercanos; repite 2 del sorteo anterior."
+      },
+      {
+        "id": 6,
+        "numbers": [
+          2,
+          11,
+          12,
+          30,
+          31,
+          36
+        ],
+        "plus": 12,
+        "score": 95,
+        "profile": "equilibrada",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 1,
+        "previousSameDayRepeats": 1,
+        "inRangeCount": 6,
+        "p1p3Nearby": 11,
+        "positionalDelayAlert": "30 en P4: 2025-09-24",
+        "explanation": "solo miercoles; 6/6 dentro de rango; 11 antecedentes P1-P3 cercanos; repite 1 del sorteo anterior."
+      },
+      {
+        "id": 7,
+        "numbers": [
+          10,
+          12,
+          14,
+          32,
+          35,
+          37
+        ],
+        "plus": 9,
+        "score": 92,
+        "profile": "equilibrada",
+        "daySupportCount": 6,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 0,
+        "previousSameDayRepeats": 0,
+        "inRangeCount": 6,
+        "p1p3Nearby": 7,
+        "positionalDelayAlert": null,
+        "explanation": "solo miercoles; 6/6 dentro de rango; 7 antecedentes P1-P3 cercanos; repite 0 del sorteo anterior."
+      },
+      {
+        "id": 8,
+        "numbers": [
+          8,
+          17,
+          18,
+          23,
+          24,
+          35
+        ],
+        "plus": 4,
+        "score": 84,
+        "profile": "equilibrada",
+        "daySupportCount": 4,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 2,
+        "previousSameDayRepeats": 2,
+        "inRangeCount": 6,
+        "p1p3Nearby": 6,
+        "positionalDelayAlert": null,
+        "explanation": "solo miercoles; 6/6 dentro de rango; 6 antecedentes P1-P3 cercanos; repite 2 del sorteo anterior."
+      },
+      {
+        "id": 9,
+        "numbers": [
+          11,
+          13,
+          16,
+          25,
+          30,
+          31
+        ],
+        "plus": 10,
+        "score": 82,
+        "profile": "equilibrada",
+        "daySupportCount": 4,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 1,
+        "previousSameDayRepeats": 1,
+        "inRangeCount": 5,
+        "p1p3Nearby": 6,
+        "positionalDelayAlert": "13 en P2: 2026-04-01 · 30 en P5: 2026-06-24",
+        "explanation": "solo miercoles; 5/6 dentro de rango; 6 antecedentes P1-P3 cercanos; repite 1 del sorteo anterior."
+      },
+      {
+        "id": 10,
+        "numbers": [
+          7,
+          8,
+          10,
+          27,
+          28,
+          32
+        ],
+        "plus": 1,
+        "score": 82,
+        "profile": "equilibrada",
+        "daySupportCount": 4,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 2,
+        "previousSameDayRepeats": 2,
+        "inRangeCount": 6,
+        "p1p3Nearby": 6,
+        "positionalDelayAlert": "07 en P1: 2026-01-07 · 27 en P4: 2025-10-01",
+        "explanation": "solo miercoles; 6/6 dentro de rango; 6 antecedentes P1-P3 cercanos; repite 2 del sorteo anterior."
+      },
+      {
+        "id": 1,
+        "numbers": [
+          3,
+          8,
+          16,
+          24,
+          31,
+          38
+        ],
+        "plus": 12,
+        "score": 99,
+        "profile": "exploratoria",
+        "daySupportCount": 5,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 3,
+        "previousSameDayRepeats": 3,
+        "inRangeCount": 6,
+        "p1p3Nearby": 15,
+        "positionalDelayAlert": null,
+        "explanation": "solo miercoles; 6/6 dentro de rango; 15 antecedentes P1-P3 cercanos; repite 3 del sorteo anterior."
+      },
+      {
+        "id": 2,
+        "numbers": [
+          2,
+          3,
+          20,
+          33,
+          34,
+          35
+        ],
+        "plus": 9,
+        "score": 89,
+        "profile": "exploratoria",
+        "daySupportCount": 5,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 1,
+        "previousSameDayRepeats": 1,
+        "inRangeCount": 5,
+        "p1p3Nearby": 2,
+        "positionalDelayAlert": "03 en P2: 2026-05-06 · 33 en P4: 2025-07-23",
+        "explanation": "solo miercoles; 5/6 dentro de rango; 2 antecedentes P1-P3 cercanos; repite 1 del sorteo anterior."
+      },
+      {
+        "id": 3,
+        "numbers": [
+          1,
+          9,
+          12,
+          32,
+          36,
+          39
+        ],
+        "plus": 4,
+        "score": 92,
+        "profile": "exploratoria",
+        "daySupportCount": 5,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 0,
+        "previousSameDayRepeats": 0,
+        "inRangeCount": 6,
+        "p1p3Nearby": 14,
+        "positionalDelayAlert": "09 en P2: 2026-04-29",
+        "explanation": "solo miercoles; 6/6 dentro de rango; 14 antecedentes P1-P3 cercanos; repite 0 del sorteo anterior."
+      },
+      {
+        "id": 4,
+        "numbers": [
+          10,
+          17,
+          19,
+          21,
+          22,
+          30
+        ],
+        "plus": 10,
+        "score": 92,
+        "profile": "exploratoria",
+        "daySupportCount": 4,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 1,
+        "previousSameDayRepeats": 1,
+        "inRangeCount": 5,
+        "p1p3Nearby": 7,
+        "positionalDelayAlert": "21 en P4: 2026-04-22",
+        "explanation": "solo miercoles; 5/6 dentro de rango; 7 antecedentes P1-P3 cercanos; repite 1 del sorteo anterior."
+      },
+      {
+        "id": 5,
+        "numbers": [
+          15,
+          16,
+          18,
+          24,
+          26,
+          29
+        ],
+        "plus": 1,
+        "score": 84,
+        "profile": "exploratoria",
+        "daySupportCount": 4,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 0,
+        "previousSameDayRepeats": 0,
+        "inRangeCount": 4,
+        "p1p3Nearby": 5,
+        "positionalDelayAlert": "15 en P1: sin aparicion · 16 en P2: 2025-07-30 · 29 en P6: 2026-03-04",
+        "explanation": "solo miercoles; 4/6 dentro de rango; 5 antecedentes P1-P3 cercanos; repite 0 del sorteo anterior."
+      },
+      {
+        "id": 6,
+        "numbers": [
+          5,
+          14,
+          15,
+          26,
+          28,
+          34
+        ],
+        "plus": 12,
+        "score": 92,
+        "profile": "exploratoria",
+        "daySupportCount": 5,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 1,
+        "previousSameDayRepeats": 1,
+        "inRangeCount": 6,
+        "p1p3Nearby": 10,
+        "positionalDelayAlert": "14 en P2: 2026-04-08 · 15 en P3: 2026-05-27 · 26 en P4: 2026-05-13",
+        "explanation": "solo miercoles; 6/6 dentro de rango; 10 antecedentes P1-P3 cercanos; repite 1 del sorteo anterior."
+      },
+      {
+        "id": 7,
+        "numbers": [
+          8,
+          13,
+          20,
+          21,
+          27,
+          37
+        ],
+        "plus": 9,
+        "score": 83,
+        "profile": "exploratoria",
+        "daySupportCount": 4,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 2,
+        "previousSameDayRepeats": 2,
+        "inRangeCount": 6,
+        "p1p3Nearby": 4,
+        "positionalDelayAlert": "13 en P2: 2026-04-01 · 21 en P4: 2026-04-22 · 27 en P5: 2026-07-22",
+        "explanation": "solo miercoles; 6/6 dentro de rango; 4 antecedentes P1-P3 cercanos; repite 2 del sorteo anterior."
+      },
+      {
+        "id": 8,
+        "numbers": [
+          6,
+          7,
+          9,
+          28,
+          37,
+          38
+        ],
+        "plus": 4,
+        "score": 86,
+        "profile": "exploratoria",
+        "daySupportCount": 5,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 2,
+        "previousSameDayRepeats": 2,
+        "inRangeCount": 5,
+        "p1p3Nearby": 10,
+        "positionalDelayAlert": "07 en P2: 2026-07-01 · 37 en P5: 2026-03-11",
+        "explanation": "solo miercoles; 5/6 dentro de rango; 10 antecedentes P1-P3 cercanos; repite 2 del sorteo anterior."
+      },
+      {
+        "id": 9,
+        "numbers": [
+          1,
+          7,
+          8,
+          35,
+          38,
+          39
+        ],
+        "plus": 10,
+        "score": 82,
+        "profile": "exploratoria",
+        "daySupportCount": 4,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 2,
+        "previousSameDayRepeats": 2,
+        "inRangeCount": 4,
+        "p1p3Nearby": 12,
+        "positionalDelayAlert": "07 en P2: 2026-07-01 · 08 en P3: 2026-05-06",
+        "explanation": "solo miercoles; 4/6 dentro de rango; 12 antecedentes P1-P3 cercanos; repite 2 del sorteo anterior."
+      },
+      {
+        "id": 10,
+        "numbers": [
+          3,
+          5,
+          12,
+          23,
+          32,
+          33
+        ],
+        "plus": 1,
+        "score": 80,
+        "profile": "exploratoria",
+        "daySupportCount": 4,
+        "scope": "mismo-dia",
+        "previousDrawRepeats": 0,
+        "previousSameDayRepeats": 0,
+        "inRangeCount": 6,
+        "p1p3Nearby": 15,
+        "positionalDelayAlert": "32 en P5: 2026-02-18 · 33 en P6: 2026-05-20",
+        "explanation": "solo miercoles; 6/6 dentro de rango; 15 antecedentes P1-P3 cercanos; repite 0 del sorteo anterior."
+      }
+    ],
+    "exposure": [
+      {
+        "number": 10,
+        "count": 7
+      },
+      {
+        "number": 32,
+        "count": 7
+      },
+      {
+        "number": 8,
+        "count": 6
+      },
+      {
+        "number": 11,
+        "count": 6
+      },
+      {
+        "number": 14,
+        "count": 6
+      },
+      {
+        "number": 15,
+        "count": 6
+      },
+      {
+        "number": 22,
+        "count": 6
+      },
+      {
+        "number": 28,
+        "count": 6
+      },
+      {
+        "number": 35,
+        "count": 6
+      },
+      {
+        "number": 2,
+        "count": 5
+      },
+      {
+        "number": 3,
+        "count": 5
+      },
+      {
+        "number": 6,
+        "count": 5
+      },
+      {
+        "number": 9,
+        "count": 5
+      },
+      {
+        "number": 12,
+        "count": 5
+      },
+      {
+        "number": 13,
+        "count": 5
+      },
+      {
+        "number": 19,
+        "count": 5
+      },
+      {
+        "number": 20,
+        "count": 5
+      },
+      {
+        "number": 24,
+        "count": 5
+      },
+      {
+        "number": 29,
+        "count": 5
+      },
+      {
+        "number": 30,
+        "count": 5
+      },
+      {
+        "number": 34,
+        "count": 5
+      },
+      {
+        "number": 36,
+        "count": 5
+      },
+      {
+        "number": 38,
+        "count": 5
+      },
+      {
+        "number": 1,
+        "count": 4
+      },
+      {
+        "number": 4,
+        "count": 4
+      },
+      {
+        "number": 16,
+        "count": 4
+      },
+      {
+        "number": 23,
+        "count": 4
+      },
+      {
+        "number": 26,
+        "count": 4
+      },
+      {
+        "number": 31,
+        "count": 4
+      },
+      {
+        "number": 33,
+        "count": 4
+      },
+      {
+        "number": 37,
+        "count": 4
+      },
+      {
+        "number": 7,
+        "count": 3
+      },
+      {
+        "number": 17,
+        "count": 3
+      },
+      {
+        "number": 18,
+        "count": 3
+      },
+      {
+        "number": 40,
+        "count": 3
+      },
+      {
+        "number": 5,
+        "count": 2
+      },
+      {
+        "number": 21,
+        "count": 2
+      },
+      {
+        "number": 25,
+        "count": 2
+      },
+      {
+        "number": 27,
+        "count": 2
+      },
+      {
+        "number": 39,
+        "count": 2
+      }
+    ],
+    "prizes": [
+      {
+        "matches": 6,
+        "plus": true,
+        "amount": 150000000,
+        "label": "6 aciertos + Más"
+      },
+      {
+        "matches": 6,
+        "plus": false,
+        "amount": 20000000,
+        "label": "6 aciertos"
+      },
+      {
+        "matches": 5,
+        "plus": true,
+        "amount": 1000000,
+        "label": "5 aciertos + Más"
+      },
+      {
+        "matches": 5,
+        "plus": false,
+        "amount": 50000,
+        "label": "5 aciertos"
+      },
+      {
+        "matches": 4,
+        "plus": true,
+        "amount": 10000,
+        "label": "4 aciertos + Más"
+      },
+      {
+        "matches": 4,
+        "plus": false,
+        "amount": 1000,
+        "label": "4 aciertos"
+      },
+      {
+        "matches": 3,
+        "plus": true,
+        "amount": 1000,
+        "label": "3 aciertos + Más"
+      },
+      {
+        "matches": 3,
+        "plus": false,
+        "amount": 100,
+        "label": "3 aciertos"
+      }
+    ]
+  },
+  {
     "targetDate": "2026-12-19",
     "targetDay": "sabado",
     "generatedAt": "2026-12-17T12:37:51.785Z",
