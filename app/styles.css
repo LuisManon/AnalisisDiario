@@ -292,11 +292,6 @@ main {
   border-color: #04acd0;
 }
 
-.appTabs .quinielaTab.active {
-  background: var(--green);
-  border-color: var(--green);
-}
-
 .leidsaProductSwitch {
   display: flex;
   gap: 8px;
@@ -322,430 +317,24 @@ main {
   box-shadow: 0 0 0 3px rgba(229, 35, 47, 0.2);
 }
 
-.appShell.quinielaShell {
-  background: #f4effa;
-  box-shadow: 0 0 0 100vmax #f4effa;
-  clip-path: inset(0 -100vmax);
-  min-height: 100vh;
-}
-
-.quinielaShell .appTabs {
-  background: #ffffff;
-  border-bottom: 5px solid #5b2a86;
-  box-shadow: 0 0 0 100vmax #ffffff;
-  clip-path: inset(0 -100vmax);
-  padding-bottom: 14px;
-}
-
-.quinielaTheme {
-  --bg: #ffca16;
-  --text: #21499a;
-  --muted: #31549b;
-  --line: rgba(33, 73, 154, 0.24);
-  --panel: rgba(255, 255, 255, 0.82);
-  color: var(--text);
-}
-
-.quinielaHero {
-  background: linear-gradient(135deg, #32124f, #673196 58%, #9b62c8);
-  color: white;
-}
-
-.quinielaHero h1,
-.quinielaHero p,
-.quinielaHero .eyebrow {
-  color: white;
-}
-
-.quinielaEyebrow {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.quinielaLatest {
-  background: rgba(255, 255, 255, 0.95);
-  color: #32124f;
-}
-
-.quinielaLatest small {
-  color: #725d82;
-  font-size: 0.7rem;
-}
-
-.quinielaBalls {
-  align-items: center;
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 7px;
-}
-
-.quinielaBall {
-  align-items: center;
-  background: radial-gradient(circle at 35% 25%, #ffffff 0 8%, #e2e2d3 35%, #aaa98d 70%, #6d6b56 100%);
-  border: 1px solid #77745f;
-  border-radius: 50%;
-  box-shadow: inset -4px -7px 14px rgba(0, 0, 0, 0.14), 0 5px 10px rgba(0, 0, 0, 0.08);
-  color: var(--blue);
-  display: inline-flex;
-  flex: 0 0 auto;
-  font-size: 0.78rem;
-  font-weight: 900;
-  height: 36px;
-  justify-content: center;
-  position: relative;
-  width: 36px;
-}
-
-.quinielaBall.p1,
-.quinielaBall.p2,
-.quinielaBall.p3 { border-color: #77745f; }
-
-.quinielaBallWinner {
-  border-color: rgba(205, 151, 0, 0.58);
-  filter: drop-shadow(0 0 2px rgba(255, 211, 48, 0.34)) drop-shadow(0 0 5px rgba(255, 218, 79, 0.14));
-}
-
-.quinielaBallWinner::after {
-  background: url("/icon.png") center / contain no-repeat;
-  content: "";
-  height: 17px;
-  pointer-events: none;
-  position: absolute;
-  right: -6px;
-  top: -9px;
-  transform: rotate(8deg);
-  width: 17px;
-  z-index: 3;
-}
-
-.quinielaPrizeCard {
-  align-items: center;
-  display: grid;
-  gap: 18px;
-  grid-template-columns: minmax(190px, 0.7fr) minmax(420px, 1.3fr);
-  margin-bottom: 22px;
-  padding: 18px 20px;
-}
-
-.quinielaPrizeCard h2,
-.quinielaPrizeCard p {
-  margin-bottom: 5px;
-}
-
-.quinielaPrizeCard > small {
-  color: var(--muted);
-  font-size: 0.68rem;
-  grid-column: 1 / -1;
-}
-
-.quinielaPrizeTableWrap {
-  overflow-x: auto;
-}
-
-.quinielaPrizeTableWrap table {
-  border-collapse: collapse;
-  font-size: 0.78rem;
-  width: 100%;
-}
-
-.quinielaPrizeTableWrap th,
-.quinielaPrizeTableWrap td {
-  border-bottom: 1px solid rgba(33, 73, 154, 0.14);
-  padding: 7px 10px;
-  text-align: left;
-}
-
-.quinielaPrizeTableWrap th {
-  color: var(--muted);
-  font-size: 0.67rem;
-  text-transform: uppercase;
-}
-
-.quinielaPrizeTableWrap td:last-child,
-.quinielaPrizeTableWrap th:last-child {
-  color: var(--blue);
-  font-weight: 900;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.quinielaFilters,
-.toolbarActions,
-.quinielaSearchBar {
+.toolbarActions {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.quinielaFilters select,
-.quinielaSearchBar input {
-  background: white;
-  border: 1px solid rgba(33, 73, 154, 0.24);
-  border-radius: 8px;
-  min-height: 42px;
-  padding: 0 12px;
-}
-
-.quinielaMetricDate {
-  font-size: 0.95rem !important;
-  line-height: 1.2;
-}
-
-.quinielaPositionGrid {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.quinielaPositionCard {
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px;
-}
-
-.quinielaPositionCard h3 { margin: 0 0 10px; }
-
-.quinielaRank {
-  align-items: center;
-  border-bottom: 1px solid var(--line);
-  display: grid;
-  gap: 8px;
-  grid-template-columns: 26px 38px 1fr;
-  padding: 8px 0;
-}
-
-.quinielaRank span { color: var(--muted); font-size: 0.76rem; }
-
-.quinielaRecommendation {
-  align-items: center;
-  border-bottom: 1px solid var(--line);
-  display: grid;
-  gap: 10px;
-  grid-template-columns: 26px minmax(0, 1fr) 64px;
-  padding: 10px 0;
-}
-
-.quinielaRecommendation > div { display: grid; gap: 7px; }
-
-.quinielaThirtyBody {
-  background: #f5f7fb;
-  border-top: 1px solid var(--line);
-  padding: 14px;
-}
-
-.quinielaThirtyColumns {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.quinielaRecommendationContext {
-  background: #ffffff;
-  border: 1px solid rgba(33, 73, 154, 0.2);
-  border-left: 5px solid var(--blue);
-  border-radius: 9px;
-  display: grid;
-  gap: 4px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-bottom: 12px;
-  padding: 11px 13px;
-}
-
-.quinielaRecommendationContext.evaluation { border-left-color: #d79b25; }
-.quinielaRecommendationContext strong { color: var(--blue); grid-column: 1 / -1; }
-.quinielaRecommendationContext span { color: var(--muted); font-size: 0.7rem; font-weight: 700; }
-.quinielaRecommendationContext span:last-child { grid-column: 1 / -1; }
-
-.quinielaPreviousPortfolio {
-  border-top: 1px solid var(--line);
-  margin: 16px -14px -14px;
-}
-
-.quinielaPreviousPortfolio > summary {
-  align-items: center;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  list-style: none;
-  padding: 14px;
-}
-
-.quinielaPreviousPortfolio > summary span { color: var(--blue); font-weight: 900; }
-.quinielaPreviousPortfolio > summary small { color: var(--muted); font-weight: 700; }
-.quinielaPreviousPortfolio .quinielaPortfolioSnapshot { padding: 0 14px 14px; }
-
-.quinielaThirtyColumn {
-  background: #ffffff;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.quinielaThirtyColumn > header {
-  align-items: start;
-  border-top: 4px solid #21499a;
-  display: flex;
-  gap: 10px;
-  justify-content: space-between;
-  min-height: 86px;
-  padding: 12px;
-}
-
-.quinielaThirtyColumn.fuerte > header { border-top-color: #00843d; }
-.quinielaThirtyColumn.exploratoria > header { border-top-color: #c77700; }
-.quinielaThirtyColumn h3,
-.quinielaThirtyColumn p { margin: 0; }
-.quinielaThirtyColumn h3 { color: var(--blue); font-size: 1rem; }
-.quinielaThirtyColumn p { color: var(--muted); font-size: 0.68rem; line-height: 1.35; margin-top: 4px; }
-
-.quinielaThirtyColumn > header > strong {
-  align-items: center;
-  background: rgba(33, 73, 154, 0.1);
-  border-radius: 50%;
-  color: var(--blue);
-  display: inline-flex;
-  flex: 0 0 auto;
-  font-size: 0.72rem;
-  height: 29px;
-  justify-content: center;
-  width: 29px;
-}
-
-.quinielaThirtyPlay {
-  align-items: center;
-  border-top: 1px solid rgba(33, 73, 154, 0.12);
-  display: grid;
-  gap: 8px;
-  grid-template-columns: 25px minmax(0, 1fr) 48px;
-  padding: 9px 11px;
-}
-
-.quinielaThirtyPlay > b { color: var(--blue); font-size: 0.68rem; }
-.quinielaThirtyPlay > span { color: var(--muted); font-size: 0.66rem; font-weight: 800; text-align: right; }
-
-@media (max-width: 980px) {
-  .quinielaThirtyColumns { grid-template-columns: 1fr; }
-  .quinielaRecommendationContext { grid-template-columns: 1fr; }
-}
-
-.quinielaAnalysisLoading {
-  align-items: center;
-  background: rgba(33, 73, 154, 0.055);
-  border: 1px solid rgba(33, 73, 154, 0.16);
-  border-radius: 8px;
-  display: flex;
-  gap: 12px;
-  margin-top: 12px;
-  min-height: 92px;
-  padding: 16px;
-}
-
-.quinielaAnalysisLoading > div {
-  display: grid;
-  gap: 4px;
-}
-
-.quinielaAnalysisLoading small {
-  color: var(--muted);
-  line-height: 1.35;
-}
-
-.quinielaLoadingSpinner {
-  animation: quinielaSpin 0.8s linear infinite;
-  border: 3px solid rgba(33, 73, 154, 0.18);
-  border-radius: 50%;
-  border-top-color: var(--blue);
-  flex: 0 0 auto;
-  height: 28px;
-  width: 28px;
-}
-
 @keyframes quinielaSpin {
   to { transform: rotate(360deg); }
 }
-
-.quinielaLoadingPanel {
-  align-items: center;
-  text-align: center;
-}
-
-.quinielaLoadingPanel small {
-  color: var(--muted);
-}
-
-.quinielaLoadingMetrics .metric i,
-.quinielaLoadingCard i {
-  animation: quinielaPulse 1s ease-in-out infinite alternate;
-  background: rgba(33, 73, 154, 0.12);
-  border-radius: 999px;
-  display: block;
-  height: 14px;
-}
-
-.quinielaLoadingMetrics .metric i {
-  width: 70%;
-}
-
-.quinielaLoadingCard {
-  display: grid;
-  gap: 16px;
-  margin-top: 18px;
-}
-
-.quinielaLoadingCard i:nth-child(1) { width: 34%; }
-.quinielaLoadingCard i:nth-child(2) { width: 82%; }
-.quinielaLoadingCard i:nth-child(3) { width: 66%; }
 
 @keyframes quinielaPulse {
   to { opacity: 0.42; }
 }
 
-.quinielaInfo {
-  align-items: center;
-  background: var(--blue);
-  border-radius: 50%;
-  color: white;
-  display: inline-flex;
-  font-weight: 900;
-  height: 26px;
-  justify-content: center;
-  width: 26px;
-}
-
-.quinielaPairs { display: grid; gap: 8px; margin-top: 14px; }
-.quinielaPairs > div { align-items: center; border-bottom: 1px solid var(--line); display: grid; gap: 10px; grid-template-columns: 28px 90px 1fr; padding: 9px 0; }
-.quinielaPairs span { color: var(--muted); font-size: 0.78rem; }
-
-.quinielaSearchResults { display: grid; gap: 8px; margin-top: 14px; }
-.quinielaSearchResults > div { align-items: center; border-bottom: 1px solid var(--line); display: flex; gap: 14px; padding: 8px 0; }
-
-.quinielaScatterScroll { overflow-x: auto; }
-.quinielaScatterScroll svg { min-width: 680px; width: 100%; }
-.quinielaScatterScroll text { fill: var(--muted); font-size: 10px; }
-
-.quinielaRanges { display: grid; gap: 18px; margin-top: 22px; }
-.quinielaRanges > div { align-items: center; display: grid; gap: 10px; grid-template-columns: 28px minmax(0, 1fr) 70px; }
-.quinielaRangeTrack { background: rgba(33, 73, 154, 0.12); border-radius: 999px; height: 11px; position: relative; }
-.quinielaRangeTrack i { border-radius: inherit; height: 100%; position: absolute; }
-
-.quinielaHistory article { align-items: center; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; padding: 12px 0; }
-.quinielaHistory article > div:first-child { display: grid; gap: 3px; }
-.quinielaHistory article span { color: var(--muted); font-size: 0.74rem; }
-
 @media (max-width: 720px) {
-  .quinielaPositionGrid { grid-template-columns: 1fr; }
-  .quinielaFilters,
   .toolbarActions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-  .quinielaFilters select,
   .toolbarActions button { width: 100%; }
-  .quinielaSearchBar { display: grid; grid-template-columns: 1fr 1fr; }
-  .quinielaSearchBar input { grid-column: 1 / -1; width: 100%; }
-  .quinielaBall { font-size: 0.67rem; height: 31px; width: 31px; }
-  .quinielaHistory article { gap: 10px; }
-  .quinielaHistory article > div:first-child span { display: none; }
 }
 
 .appShell.primeraShell {
@@ -3210,185 +2799,7 @@ body:has(.appShell.primeraShell) {
   border-color: var(--primera-red);
   color: #ffffff;
 }
-
-.primeraQuinielaBalls {
-  align-items: center;
-  display: flex;
-  gap: 8px;
-}
-
-.primeraQuinielaBall {
-  align-items: center;
-  background: #ffffff;
-  border: 3px solid #fd0100;
-  border-radius: 50%;
-  color: #333333;
-  display: inline-flex;
-  flex: 0 0 auto;
-  font-size: 0.76rem;
-  font-weight: 900;
-  height: 37px;
-  justify-content: center;
-  position: relative;
-  width: 37px;
-}
-
-.primeraQuinielaBall.p2 { border-color: #333333; }
-.primeraQuinielaBall.p3 { border-color: #d79b25; }
-
-.primeraQuinielaBall.winner::after {
-  background: url("/icon.png") center / contain no-repeat;
-  content: "";
-  height: 19px;
-  pointer-events: none;
-  position: absolute;
-  right: -7px;
-  top: -10px;
-  transform: rotate(8deg);
-  width: 19px;
-  z-index: 3;
-}
-
-.primeraQuinielaTopGrid {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 14px 0;
-}
-
-.primeraQuinielaRankList {
-  display: grid;
-  gap: 7px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 12px;
-}
-
-.primeraQuinielaRank {
-  align-items: center;
-  border-bottom: 1px solid var(--line);
-  display: grid;
-  font-size: 0.72rem;
-  gap: 7px;
-  grid-template-columns: 24px 39px minmax(0, 1fr);
-  padding: 5px 0 8px;
-}
-
-.primeraQuinielaRank > b,
-.primeraQuinielaRank > span {
-  color: var(--muted);
-}
-
-.primeraQuinielaRecommendations {
-  margin-bottom: 18px;
-}
-
-.primeraQuinielaSuggestionGrid {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin-top: 14px;
-}
-
-.primeraQuinielaSuggestionGrid article {
-  background: var(--primera-soft);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  display: grid;
-  gap: 10px;
-  justify-items: start;
-  padding: 12px;
-}
-
-.primeraQuinielaSuggestionGrid article > strong {
-  color: var(--primera-dark);
-  font-size: 0.72rem;
-}
-
-.primeraLoto5Balls { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
-.primeraLoto5Balls > i { color: var(--muted); font-style: normal; font-weight: 900; }
-
-.primeraLoto5Ball {
-  align-items: center;
-  background: radial-gradient(circle at 35% 25%, #ffffff 0 18%, #ffffff 36%, #f2f2f2 100%);
-  border: 1px solid #9c0505;
-  border-radius: 50%;
-  box-shadow: inset -4px -7px 14px rgba(0, 0, 0, 0.18), 0 5px 10px rgba(0, 0, 0, 0.08);
-  color: var(--primera-dark);
-  display: inline-flex;
-  flex: 0 0 auto;
-  font-size: 0.9rem;
-  font-weight: 900;
-  height: 42px;
-  justify-content: center;
-  line-height: 1;
-  outline: 5px solid var(--primera-red);
-  outline-offset: -7px;
-  position: relative;
-  width: 42px;
-}
-
-.primeraLoto5Ball.plus {
-  background: radial-gradient(circle at 35% 25%, #ffffff 0 18%, #ffffff 36%, #eeeeee 100%);
-  border-color: #333333;
-  outline-color: #333333;
-}
-
-.primeraLoto5Ball.winner::after {
-  background: url("/icon.png") center / contain no-repeat;
-  content: "";
-  height: 19px;
-  pointer-events: none;
-  position: absolute;
-  right: -7px;
-  top: -10px;
-  transform: rotate(8deg);
-  width: 19px;
-  z-index: 3;
-}
-.loto5Hero .primeraHeroPanel { min-width: min(100%, 410px); }
-.loto5Metrics .metric:nth-child(2) strong { font-size: 0.82rem; }
-.loto5InfoGrid { align-items: stretch; }
-.loto5InfoAccordion .loto5InfoGrid { margin: 0; padding: 16px; }
-.loto5Rules { color: var(--muted); display: grid; gap: 8px; line-height: 1.45; margin: 14px 0 18px; padding-left: 20px; }
 .sourceLink { color: var(--primera-red); font-size: 0.82rem; font-weight: 800; }
-.loto5PrizeTableWrap { margin-top: 14px; overflow-x: auto; }
-.loto5PrizeTable { border-collapse: collapse; width: 100%; }
-.loto5PrizeTable th, .loto5PrizeTable td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
-.loto5PrizeTable th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
-.loto5PrizeTable td:last-child { color: var(--primera-red); font-weight: 900; }
-.loto5FrequencyList { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; }
-.loto5FrequencyList > div { align-items: center; border-bottom: 1px solid var(--line); display: grid; gap: 8px; grid-template-columns: 27px 38px minmax(0, 1fr); padding: 5px 0 8px; }
-.loto5FrequencyList b, .loto5FrequencyList span { color: var(--muted); font-size: 0.74rem; }
-.loto5History { margin-top: 18px; }
-.loto5History .historyRow { align-items: center; }
-.loto5PositionGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.primeraLoto5Theme .guideRank { background: var(--primera-red); }
-.primeraLoto5Theme .guideBar { background: linear-gradient(90deg, var(--primera-red) 68%, rgba(253, 1, 0, 0.12) 68%); }
-.primeraLoto5Theme .rangeInfo button { background: var(--primera-red); }
-.loto5RangeSection { margin-top: 18px; }
-.loto5RangeMap .rangeMapHeader { margin-bottom: 22px; }
-
-.loto5PortfolioBody { padding: 16px; }
-.loto5PortfolioColumns { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.loto5PortfolioColumn { background: #fff; border: 1px solid var(--line); border-radius: 10px; min-width: 0; overflow: hidden; }
-.loto5PortfolioColumn.fuerte { border-top: 4px solid var(--primera-red); }
-.loto5PortfolioColumn.equilibrada { border-top: 4px solid #333; }
-.loto5PortfolioColumn.exploratoria { border-top: 4px solid #d79b25; }
-.loto5PortfolioColumn > header { align-items: center; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; padding: 12px 14px; }
-.loto5PortfolioColumn > header h3 { margin: 0; }
-.loto5PortfolioColumn > header strong { background: var(--primera-soft); border-radius: 999px; padding: 5px 9px; }
-.loto5PortfolioList { display: grid; }
-.loto5PortfolioPlay { border-bottom: 1px solid var(--line); display: grid; gap: 8px; padding: 12px; }
-.loto5PortfolioPlay:last-child { border-bottom: 0; }
-.loto5PortfolioPlay .portfolioPlayMeta { align-items: center; display: flex; gap: 8px; }
-.loto5PortfolioPlay .portfolioPlayMeta span { color: var(--muted); font-size: 0.72rem; }
-.loto5PortfolioPlay .portfolioPlayMeta em { background: rgba(253, 1, 0, 0.08); border-radius: 999px; color: var(--primera-red); font-size: 0.65rem; font-style: normal; font-weight: 800; margin-left: auto; padding: 4px 6px; }
-.loto5PortfolioPlay small { color: var(--muted); line-height: 1.35; }
-.loto5ExactPosition { border-bottom: 3px solid #d79b25; border-radius: 50%; display: inline-flex; padding-bottom: 2px; }
-
-@media (max-width: 980px) {
-  .loto5PortfolioColumns { grid-template-columns: 1fr; }
-}
 
 .primeraTheme .subcopy,
 .primeraTheme .status,
@@ -5256,11 +4667,9 @@ body:has(.appShell.primeraShell) {
 }
 
 .latestSplit article,
-.primeraQuinielaSuggestionGrid article,
 .primeraHistorySession,
 .weeklyRoster,
-.weeklyDayCard,
-.loto5PortfolioColumn {
+.weeklyDayCard {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(255, 237, 241, 0.4));
   border: 1px solid rgba(255, 255, 255, 0.94);
   border-radius: 16px;
@@ -5325,17 +4734,14 @@ body:has(.appShell.primeraShell) {
   overflow: hidden;
 }
 
-.primeraBall,
-.primeraLoto5Ball,
-.primeraQuinielaBall {
+.primeraBall {
   background: radial-gradient(circle at 31% 22%, #ffffff 0 10%, rgba(255, 255, 255, 0.94) 14%, transparent 31%), linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(255, 208, 217, 0.68));
   border: 1px solid rgba(255, 255, 255, 0.98);
   box-shadow: 0 9px 20px rgba(189, 25, 53, 0.18), inset -5px -7px 12px rgba(218, 20, 50, 0.1), inset 3px 4px 7px rgba(255, 255, 255, 0.96);
   outline: 0;
 }
 
-.primeraBall.dark,
-.primeraLoto5Ball.plus {
+.primeraBall.dark {
   background: radial-gradient(circle at 31% 22%, #ffffff 0 10%, rgba(255, 255, 255, 0.9) 14%, transparent 31%), linear-gradient(145deg, #f9f7f8, #cfc9cb);
   box-shadow: 0 9px 20px rgba(40, 27, 31, 0.16), inset -5px -7px 12px rgba(30, 21, 24, 0.1), inset 3px 4px 7px #ffffff;
 }
@@ -5518,8 +4924,7 @@ body:has(.appShell.lotoShell) {
   color: #ffffff;
 }
 
-.lotoTheme,
-.quinielaTheme {
+.lotoTheme {
   --panel: rgba(255, 255, 255, 0.58);
   --line: rgba(45, 80, 145, 0.13);
   --muted: #526a96;
@@ -5597,20 +5002,6 @@ body:has(.appShell.lotoShell) {
   position: relative;
 }
 
-.quinielaTheme > .hero {
-  background: radial-gradient(circle at 83% 18%, rgba(255, 255, 255, 0.88), transparent 26%), linear-gradient(125deg, rgba(255, 255, 255, 0.76), rgba(255, 237, 157, 0.4));
-  color: #17366f;
-}
-
-.quinielaTheme > .hero h1,
-.quinielaTheme > .hero .subcopy {
-  color: #21499a;
-}
-
-.quinielaTheme > .hero .subcopy {
-  opacity: 1;
-}
-
 .lotoTheme > .hero::after {
   background: linear-gradient(90deg, #21499a, #ffca16 66%, #f1272b);
   border-radius: 999px;
@@ -5621,10 +5012,6 @@ body:has(.appShell.lotoShell) {
   opacity: 0.82;
   position: absolute;
   right: 34px;
-}
-
-.quinielaTheme > .hero::after {
-  background: linear-gradient(90deg, #21499a, #ffca16 66%, #f1272b);
 }
 
 .lotoTheme .hero h1 {
@@ -5641,10 +5028,6 @@ body:has(.appShell.lotoShell) {
   color: #21499a;
   display: inline-flex;
   padding: 7px 12px;
-}
-
-.quinielaTheme .hero .eyebrow {
-  color: #21499a;
 }
 
 .lotoTheme .heroPanel {
@@ -5673,8 +5056,7 @@ body:has(.appShell.lotoShell) {
 .lotoTheme .downloadButton,
 .lotoTheme .primaryButton,
 .lotoTheme .secondaryButton,
-.lotoTheme .miniButton,
-.quinielaTheme .pagination button {
+.lotoTheme .miniButton {
   background: linear-gradient(180deg, #315db3, #173f8e);
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 13px;
@@ -5711,8 +5093,7 @@ body:has(.appShell.lotoShell) {
   overflow: hidden;
 }
 
-.lotoTheme .ball,
-.quinielaBall {
+.lotoTheme .ball {
   background: radial-gradient(circle at 31% 22%, #ffffff 0 10%, rgba(255, 255, 255, 0.94) 14%, transparent 31%), linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(214, 224, 245, 0.72));
   border: 1px solid rgba(255, 255, 255, 0.98);
   box-shadow: 0 9px 20px rgba(33, 73, 154, 0.18), inset -5px -7px 12px rgba(33, 73, 154, 0.1), inset 3px 4px 7px rgba(255, 255, 255, 0.96);
@@ -5734,12 +5115,7 @@ body:has(.appShell.lotoShell) {
   box-shadow: 0 0 14px rgba(33, 73, 154, 0.24);
 }
 
-.quinielaTheme .bar span {
-  background: linear-gradient(90deg, #21499a, #6e97df);
-}
-
-.lotoTheme .historyRow,
-.quinielaHistory article {
+.lotoTheme .historyRow {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(246, 249, 255, 0.42));
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 17px;
@@ -5748,8 +5124,7 @@ body:has(.appShell.lotoShell) {
   transition: background 160ms ease, transform 160ms ease;
 }
 
-.lotoTheme .historyRow:hover,
-.quinielaHistory article:hover {
+.lotoTheme .historyRow:hover {
   background: rgba(255, 255, 255, 0.84);
   transform: translateX(3px);
 }
@@ -5818,9 +5193,8 @@ body:has(.appShell.lotoShell) {
 
 @media (max-width: 620px) {
   .lotoShell .appTabs,
-  .leidsaProductSwitch,
-  .lotoTheme,
-  .quinielaTheme {
+.leidsaProductSwitch,
+.lotoTheme {
     width: calc(100% - 24px);
   }
 
@@ -5844,8 +5218,7 @@ body:has(.appShell.lotoShell) {
     margin-top: 12px;
   }
 
-  .lotoTheme,
-  .quinielaTheme {
+  .lotoTheme {
     padding-top: 16px;
   }
 
@@ -5988,14 +5361,6 @@ body:has(.appShell.lotoShell) {
     grid-template-columns: 1fr;
   }
 
-  .quinielaPrizeCard {
-    grid-template-columns: 1fr;
-  }
-
-  .quinielaPrizeCard > small {
-    grid-column: 1;
-  }
-
   .weeklyTopHeader {
     align-items: stretch;
     display: grid;
@@ -6003,11 +5368,6 @@ body:has(.appShell.lotoShell) {
 
   .weeklyRoster {
     text-align: left;
-  }
-
-  .primeraQuinielaTopGrid,
-  .primeraQuinielaSuggestionGrid {
-    grid-template-columns: 1fr;
   }
 
   .portfolioColumns {
@@ -6490,24 +5850,6 @@ body:has(.appShell.lotoShell) {
     left: 12%;
     position: absolute;
     width: 76%;
-  }
-
-  .quinielaTheme > .toolbar .quinielaFilters,
-  .quinielaTheme > .toolbar .toolbarActions {
-    display: contents;
-  }
-
-  .quinielaTheme > .toolbar .quinielaFilters select,
-  .quinielaTheme > .toolbar .toolbarActions button {
-    font-size: 0.72rem;
-    min-width: 0;
-    padding-left: 6px;
-    padding-right: 6px;
-    width: 100%;
-  }
-
-  .quinielaTheme > .toolbar .status {
-    grid-column: 1 / -1;
   }
 }
 
@@ -7047,28 +6389,6 @@ body:has(.appShell.lotoShell) {
 .kinoPortfolioGrid { min-width:720px; gap:10px; }
 .kinoTheme .kinoPlayRow .ball { font-size:10px; }
 
-/* Super Kino TV ±1: companion portfolio, sharing the established calendar. */
-.appShell .appTabs.hasKinoNeighbor { grid-template-columns:repeat(4,minmax(0,1fr)); }
-.kinoNeighborPlayGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:18px 0; }
-.kinoNeighborPlay { min-width:0; padding:16px; border:1px solid #d8e1eb; border-radius:14px; background:#f7f9fc; }
-.kinoNeighborPlay > strong { color:#294d73; font-size:14px; }
-.kinoNeighborPlay details { color:#61758a; font-size:12px; }
-.kinoNeighborPlay summary { cursor:pointer; padding:8px 0; }
-.kinoNeighborTheme .heroPanel > strong { display:block; margin:12px 0; font-size:25px; }
-.kinoNeighborTheme .kinoWeekStatus small { display:block; margin-top:10px; font-size:11px; font-weight:400; }
-.kinoNeighborTheme .neighborStatus-not-scheduled { color:#68768b; }
-.kinoNeighborDetailButton { display:block; margin-top:8px; padding:6px 9px; font-size:12px; }
-.kinoNeighborError { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#8c3328; }
-.kinoNeighborTheme select { max-width:100%; }
-@media(max-width:760px) {
-  .kinoNeighborPlayGrid { grid-template-columns:1fr; }
-  .kinoNeighborTheme .kinoSectionHead { align-items:flex-start; gap:14px; flex-wrap:wrap; }
-  .kinoNeighborTheme .kinoPortfolioNavigation { flex-wrap:wrap; }
-}
-@media(max-width:620px) {
-  .appShell .appTabs.hasKinoNeighbor { grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:20px; }
-  .appShell .appTabs.hasKinoNeighbor button { padding:5px 8px; min-height:44px; }
-}
 .quinielonHistoryHeader h2 { margin: 0; }
 .quinielonHistoryHeader p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; }
 .quinielonHistoryFilters { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }

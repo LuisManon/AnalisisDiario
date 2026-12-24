@@ -1,3 +1,4 @@
+import { recoveryPlan } from "../lib/automation-recovery.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
@@ -257,4 +258,40 @@ test("index publication uses the local worker and reports publication failures",
   assert.equal(calls, 1);
   await assert.rejects(publishAutomationViews("https://example.test", request));
   await assert.rejects(publishAutomationViews("http://127.0.0.1:3000", (async () => Response.json({error:"storage unavailable"},{status:503})) as typeof fetch, "fixture-worker-token-with-32-characters"), /storage unavailable/);
+});
+
+test("recuperación confirma Día antes de repartir Noche y evita repetir escrituras", async () => {
+  const date = "2026-12-23";
+  const writes:string[] = [];
+  let confirmed = false, assigned = false;
+  const request:typeof fetch = async (input,init) => {
+    const url = new URL(String(input));
+    const params = Object.fromEntries(url.searchParams);
+    if (init?.method !== "POST") {
+      const ready = params.kind === "assignment" ? assigned :
+        params.date !== date || params.session !== "dia" || confirmed;
+      return Response.json({...params,ready});
+    }
+    writes.push(url.pathname);
+    if (url.pathname.includes("update")) return Response.json({results:[{date,session:"dia",verification:confirmed?"official":"provisional"}]});
+    assigned = true;
+    return Response.json({date,session:"noche",investors:[1,2,3,4]});
+  };
+  const run = () => runAutomation({cron:"17 16 * * *",recover:true,now:local(date,"12:17"),appUrl:"http://localhost",request,writeToken:"fixture-worker-token-with-32-characters"});
+  assert.equal((await run()).failed,false);
+  assert.deepEqual(writes,["/api/la-primera/update"]);
+  confirmed = true;
+  assert.equal((await run()).failed,false);
+  assert.equal((await run()).failed,false);
+  assert.deepEqual(writes,["/api/la-primera/update","/api/quinielon/distributor"]);
+});
+
+test("recuperación respeta 48 horas, publicación dominical y retrasos al cambiar de día", () => {
+  const plan = recoveryPlan("17 20 * * 0",local("2026-12-20","16:17"));
+  assert.deepEqual(plan.operations.filter(o=>o.expect==="kino-result").map(o=>o.date),["2026-12-18","2026-12-19","2026-12-20"]);
+  assert.deepEqual(plan.operations.filter(o=>o.expect==="quinielon-result").map(o=>o.session),["noche","dia","noche","dia"]);
+  assert.equal(plan.operations.filter(o=>o.expect==="loto-result").length,1);
+  const late = recoveryPlan("17 2 * * 0,2-6", local("2026-12-24","04:46"));
+  assert.equal(late.delayMinutes,389);
+  assert.ok(late.expired && late.operations.every(o=>o.expect==="saved-state"));
 });

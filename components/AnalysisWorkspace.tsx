@@ -4,6 +4,7 @@ import { useContext, useId, useRef, useState, useSyncExternalStore, type ReactNo
 import { createPortal } from "react-dom";
 import { WorkspaceNavigationTarget } from "./WorkspaceNavigation";
 import { orderAnalysisPanels } from "../lib/analysis-navigation";
+import { ViewActivityContext } from "./ViewActivityContext";
 
 type AnalysisPanel = {
   id: string;
@@ -26,7 +27,7 @@ const workspaceIcons: Record<string, string> = {
   historial: "M3 11a9 9 0 1 1 3 8M3 4v7h7M12 7v5l3 2",
 };
 
-/** Panels stay mounted so filters, pagination and saved portfolio state survive navigation. */
+/** Mount on first visit; retain state afterwards while pausing background reads. */
 export function AnalysisWorkspace({ panels: suppliedPanels }: { panels: AnalysisPanel[] }) {
   const panels = orderAnalysisPanels(suppliedPanels);
   const instance = useId();
@@ -34,10 +35,12 @@ export function AnalysisWorkspace({ panels: suppliedPanels }: { panels: Analysis
   const mobile = useSyncExternalStore(subscribeMobile, () => window.matchMedia("(max-width: 760px)").matches, () => false);
   const workspace = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(panels[0].id);
+  const [visited, setVisited] = useState(() => new Set([panels[0].id]));
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   const active = panels.find((panel) => panel.id === selected) ?? panels[0];
 
   function selectPanel(id: string) {
+    setVisited(previous => previous.has(id) ? previous : new Set([...previous, id]));
     setSelected(id);
     if (mobile) requestAnimationFrame(() => workspace.current?.scrollIntoView({ block: "start" }));
   }
@@ -80,7 +83,7 @@ export function AnalysisWorkspace({ panels: suppliedPanels }: { panels: Analysis
       tabIndex={0}
     >
       <header className="analysisPanelHeading"><span>{panel.label}</span><p className="analysisPanelDescription">{panel.description}</p></header>
-      {panel.content}
+      {active.id === panel.id || visited.has(panel.id) ? <ViewActivityContext.Provider value={active.id === panel.id}>{panel.content}</ViewActivityContext.Provider> : null}
     </div>)}
   </div>;
 }

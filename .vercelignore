@@ -1,0 +1,16 @@
+.next/
+out/
+.e2e-artifacts/
+.agents/
+.codex/
+.env*
+experiments/
+docs/
+tests/
+app/api/
+data/*
+!data/super-kino-no-draws.json
+scripts/*
+!scripts/build-static.ts
+!scripts/check-static-output.ts
+!scripts/ignore-data-deployment.mjs

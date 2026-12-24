@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { compactKinoPortfolio, compactNeighborPortfolio } from "../lib/portfolio-view.ts";
+import { compactKinoPortfolio } from "../lib/portfolio-view.ts";
 import { kinoSnapshotSchema, summarizeKinoPrizes, type KinoDraw } from "../lib/super-kino.ts";
-import { kinoNeighborSchema, neighborDayState } from "../lib/super-kino-neighbor.ts";
-import { createKinoNeighborStore } from "../lib/super-kino-neighbor-store.ts";
 
 const snapshot = kinoSnapshotSchema.parse(JSON.parse(readFileSync(new URL("../data/super-kino-portfolios/2026-11-02.json", import.meta.url), "utf8")));
 const corrected: KinoDraw = { date: snapshot.targetDate, numbers: Array.from({ length: 20 }, (_, i) => i + 1), source: "fixture" };
@@ -25,20 +23,4 @@ test("unfrozen calendars retain evaluated totals without inventing a persisted p
   assert.deepEqual(view.snapshots[0].prizeSummary, summarizeKinoPrizes(unfrozen, corrected));
   assert.equal(unfrozen.prizeSummary, undefined);
   assert.deepEqual(compactKinoPortfolio({ current: null, snapshots: [] }, []), { current: null, latest: null, snapshots: [], waitingForResult: undefined });
-});
-
-test("neighbor date reads touch one file; unchanged records reuse validation and changed contents are revalidated", async () => {
-  const raw = readFileSync(new URL("../data/super-kino-neighbor-portfolios/2026-11-18.json", import.meta.url), "utf8");
-  const expected = kinoNeighborSchema.parse(JSON.parse(raw));
-  let content = raw, reads: string[] = [];
-  const store = createKinoNeighborStore({ read: async file => { reads.push(file); return content; }, write: async () => { throw new Error("unexpected write"); } });
-  const first = await store.read("2026-11-18");
-  assert.equal(await store.read("2026-11-18"), first);
-  assert.ok(reads.every(file => file === "data/super-kino-neighbor-portfolios/2026-11-18.json"));
-  const compact = compactNeighborPortfolio({ current: first, snapshots: [first!], startDate: "2026-11-18" });
-  assert.equal(compact.snapshots[0].playCount, 200);
-  assert.equal("plays" in compact.snapshots[0], false);
-  assert.deepEqual(neighborDayState("2026-11-18", compact.snapshots[0]), neighborDayState("2026-11-18", expected));
-  content = JSON.stringify({ ...expected, plays: [] });
-  await assert.rejects(store.read("2026-11-18"));
 });

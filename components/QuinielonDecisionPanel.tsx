@@ -1,4 +1,5 @@
 "use client";
+import { appFetch } from "../lib/app-fetch";
 import { QuinielonProspects } from "./QuinielonProspects";
 import { useState } from "react";
 import type { QuinielonDecision } from "../lib/quinielon-decision";
@@ -10,7 +11,7 @@ export function QuinielonDecisionPanel() {
   async function load() {
     setLoading(true); setError(""); setEvidence(null);
     try {
-      const response = await fetch("/api/quinielon/decision");
+      const response = await appFetch("/api/quinielon/decision");
       if (!response.ok) throw new Error("No se pudo consultar la evidencia. Esperar; decisión no disponible.");
       setEvidence(await response.json());
     } catch { setError("No se pudo consultar la evidencia. Esperar; decisión no disponible."); }

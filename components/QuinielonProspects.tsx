@@ -1,4 +1,5 @@
 "use client";
+import { appFetch } from "../lib/app-fetch";
 import { useState } from "react";
 import { usePolling } from "./usePolling";
 import { gapLabels, type QuinielonHistoryAdvisor as Advisor, type ColdState } from "../lib/quinielon-history-advisor";
@@ -14,7 +15,7 @@ export function QuinielonProspects() {
   const [selection,setSelection] = useState<{session:string;number:number} | null>(null);
   usePolling("quinielon-full-history", async signal => {
     try {
-      const response = await fetch("/api/quinielon/decision?view=prospects",{signal});
+      const response = await appFetch("/api/quinielon/decision?view=prospects",{signal});
       if (!response.ok) throw new Error("Lectura no disponible");
       const payload = await response.json(); if (!Array.isArray(payload.prospects)) throw new Error("Respuesta inválida");
       if (!signal.aborted) { setItems(payload.prospects); setError(""); }

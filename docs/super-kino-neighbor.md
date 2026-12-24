@@ -1,3 +1,5 @@
+> Retirado del producto el 24/12/2026. Esta página conserva el contrato histórico: no autoriza generación, publicación ni reactivación. Ver [retirada y alcance vigente](agentic/retired-kino-neighbor.md).
+
 # Super Kino TV ±1
 
 Inicio: **18 de noviembre de 2026**, en America/Santo_Domingo. El calendario muestra «Sin Resultados Programados» para el 16 y 17 de noviembre y para días sin sorteo.

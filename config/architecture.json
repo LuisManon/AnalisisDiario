@@ -28,7 +28,8 @@
     "scripts/run-e2e.ts": "browser evidence",
     "scripts/automate-portfolios.ts": "GitHub step summary only",
     "scripts/run-isolated-experiment.ts": "external fixture output directory",
-    "scripts/agent-verify.ts": "verification evidence in new OS temporary directory"
+    "scripts/agent-verify.ts": "verification evidence in new OS temporary directory",
+    "scripts/build-static.ts": "isolated static build staging and generated out only"
   },
   "pureModules": [
     "lib/game.ts",

@@ -4,7 +4,6 @@ import { createHash } from "node:crypto";
 import { buildKinoRankedPortfolio, buildKinoRankedModel, kinoRankedModelSchema, kinoRankedPortfolioIssues, KINO_RANKED_BANDS } from "../lib/kino-ranked-ranges.ts";
 import { buildKinoSnapshot, kinoAlgorithmForDate, kinoSnapshotSchema, formatKinoPortfolioText, freezeKinoPrizeSummaries, type KinoDraw } from "../lib/super-kino.ts";
 import { assertKinoSnapshotTransition } from "../lib/kino-snapshot-transition.ts";
-import { buildNeighborSnapshot, kinoNeighborSchema } from "../lib/super-kino-neighbor.ts";
 import { kinoV14History, kinoV14Fixture } from "./helpers/kino-v14-fixture.ts";
 const target = "2026-12-08", issued = new Date("2026-12-07T18:00:00.000Z");
 const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -49,7 +48,7 @@ test("tampered saved scores, pool, range assignments and combinations fail valid
   const wrong = structuredClone(snapshot); wrong.plays[0] = { ...wrong.plays[1], id: 1 }; assert.equal(kinoSnapshotSchema.safeParse(wrong).success,false);
   const misdated = structuredClone(snapshot); misdated.targetDate = "2026-12-09"; assert.equal(kinoSnapshotSchema.safeParse(misdated).success,false);
 });
-test("new V14 issuance is immutable, prizes still freeze once and the parallel Â±1 portfolio remains compatible", () => {
+test("new V14 issuance is immutable, prizes still freeze once", () => {
   const snapshot = kinoV14Fixture(), now = new Date("2026-12-08T18:00:00.000Z"), changed = structuredClone(snapshot);
   changed.generatedAt = "2026-12-07T18:01:00.000Z";
   assert.throws(() => assertKinoSnapshotTransition(snapshot,changed,now),/emitida/);
@@ -57,7 +56,6 @@ test("new V14 issuance is immutable, prizes still freeze once and the parallel Â
   const frozen = freezeKinoPrizeSummaries([snapshot],[draw])[0]; assert.ok(frozen.prizeSummary);
   assert.doesNotThrow(() => assertKinoSnapshotTransition(snapshot,frozen,new Date("2026-12-09T12:00:00Z")));
   const corrected = freezeKinoPrizeSummaries([frozen],[{ ...draw, numbers: Array.from({ length: 20 },(_,i)=>i+21) }])[0]; assert.deepEqual(corrected,frozen);
-  const neighbor = buildNeighborSnapshot(snapshot,digest(snapshot),issued); assert.equal(neighbor.plays.length,200); assert.equal(kinoNeighborSchema.safeParse(neighbor).success,true);
 });
 test("construction succeeds and stays deterministic for several prior synthetic history shapes", () => {
   for (const offset of [0,11,29]) {

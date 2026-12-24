@@ -1,3 +1,4 @@
+import { recoveryPlan } from "../lib/automation-recovery.ts";
 import { appendFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { automationPlan, operationReady, savedStateOperation } from "../lib/automation-schedule.ts";
@@ -22,12 +23,13 @@ export async function publishAutomationViews(appUrl: string, request = fetch, to
   return payload;
 }
 
-export async function runAutomation({ cron, appUrl, now, request = fetch, clock = () => new Date(), writeToken }: {
-  cron: string; appUrl: string; now?: Date; request?: typeof fetch; clock?: () => Date; writeToken?: string;
+export async function runAutomation({ cron, appUrl, now, request = fetch, clock = () => new Date(), recover = false, writeToken }: {
+  cron: string; appUrl: string; now?: Date; request?: typeof fetch; clock?: () => Date; recover?: boolean; writeToken?: string;
 }) {
   appUrl = automationWorkerUrl(appUrl);
   const currentTime = () => now ?? clock();
-  const plan = automationPlan(cron, currentTime());
+  const plan = recover ? recoveryPlan(cron, currentTime()) : { ...automationPlan(cron, currentTime()), delayMinutes: 0 };
+  const missing = new Set<string>();
   const report: Array<{ label: string; state: string; detail: string }> = [];
   if (plan.expired) report.push({ label: "Ventana vencida", state: "warning", detail: "Más de seis horas de retraso: solo se verifican registros guardados; no se generan carteras ni se actualizan resultados." });
   for (const planned of plan.operations) {
@@ -45,6 +47,14 @@ export async function runAutomation({ cron, appUrl, now, request = fetch, clock 
           continue;
         }
       }
+      if (recover && operation.expect !== "saved-state" && !operation.expect.endsWith("-result")) {
+        const prerequisite = operation.expect === "assignment" ? "quinielon-result" :
+          operation.expect === "portfolio" ? "kino-result" : "loto-result";
+        if (missing.has(prerequisite)) {
+          report.push({label:operation.label,state:(operation.finalAttempt ?? plan.window.final) ? "failed" : "pending",detail:"Falta confirmar el histórico previo"});
+          continue;
+        }
+      }
       // Earlier operations can consume minutes. Recheck at execution time too.
       if (operation.expect !== "saved-state" && operation.deadline !== undefined && currentTime().getTime() >= operation.deadline) {
         operation = savedStateOperation(operation);
@@ -59,28 +69,32 @@ export async function runAutomation({ cron, appUrl, now, request = fetch, clock 
       const payload = await response.json();
       if (!response.ok || payload.ok === false || payload.error) throw new Error(payload.message ?? payload.error ?? `HTTP ${response.status}`);
       const ready = operationReady(operation, payload);
-      report.push({ label: operation.label, state: ready ? "ready" : operation.expect === "saved-state" || plan.expired || plan.window.final ? "failed" : "pending", detail: ready ? `${operation.date} guardado/verificado` : `Pendiente ${operation.date}${operation.session ? ` ${operation.session}` : ""}${operation.expect === "saved-state" ? ": falta el registro guardado; no se genera fuera de plazo" : ""}` });
+      if (!ready) missing.add(operation.expect);
+      report.push({ label: operation.label, state: ready ? "ready" : operation.expect === "saved-state" || plan.expired || (operation.finalAttempt ?? plan.window.final) ? "failed" : "pending", detail: ready ? `${operation.date} guardado/verificado` : `Pendiente ${operation.date}${operation.session ? ` ${operation.session}` : ""}${operation.expect === "saved-state" ? ": falta el registro guardado; no se genera fuera de plazo" : ""}` });
     } catch (error) {
+      missing.add(operation.expect);
       report.push({ label: operation.label, state: "failed", detail: error instanceof Error ? error.message : "Error de consulta" });
     }
   }
-  return { date: plan.date, cron, report, failed: report.some(item => item.state === "failed") };
+  return { date: plan.date, expired:plan.expired, delayMinutes:plan.delayMinutes, cron, report, failed: report.some(item => item.state === "failed") };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   // Manual dispatch runs only the most recent applicable window, never a full day's retries.
   const cron = process.env.AUTOMATION_SCHEDULE;
   if (!cron) throw new Error("Falta AUTOMATION_SCHEDULE.");
-  const result = await runAutomation({ cron, appUrl: automationWorkerUrl(process.env.APP_URL) });
+  const result = await runAutomation({ cron, recover:true, appUrl: automationWorkerUrl(process.env.APP_URL) });
   try {
+    if (!result.expired) {
     await publishAutomationViews(automationWorkerUrl(process.env.APP_URL));
     result.report.push({ label: "Índices públicos", state: "ready", detail: "Resúmenes publicados sin regenerar carteras." });
+    }
   } catch (error) {
     result.failed = true;
     result.report.push({ label: "Índices públicos", state: "failed", detail: error instanceof Error ? error.message : "Error de publicación" });
   }
   console.log(JSON.stringify(result, null, 2));
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY,
-    `## Automatización ${result.date}\n\n| Operación | Estado | Detalle |\n| --- | --- | --- |\n${result.report.map(item => `| ${item.label} | ${item.state} | ${item.detail.replace(/[|\r\n]/g, " ")} |`).join("\n")}\n`);
+    `## Automatización ${result.date} · ${result.delayMinutes} min de retraso · ${cron}\n\n| Operación | Estado | Detalle |\n| --- | --- | --- |\n${result.report.map(item => `| ${item.label} | ${item.state} | ${item.detail.replace(/[|\r\n]/g, " ")} |`).join("\n")}\n`);
   if (result.failed) process.exitCode = 1;
 }

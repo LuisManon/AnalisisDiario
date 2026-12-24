@@ -43,12 +43,30 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version-file: ".nvmrc"
-      - run: npm ci
+          cache: npm
+      - id: validators
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: node_modules/zod
+          key: validators-${{ runner.os }}-${{ hashFiles('package-lock.json', '.nvmrc') }}
+      - if: steps.validators.outputs.cache-hit != 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - id: preflight
+        env:
+          AUTOMATION_SCHEDULE: ${{ github.event.schedule || inputs.schedule }}
+        run: node --experimental-strip-types scripts/automation-preflight.ts >> "$GITHUB_OUTPUT" 2> >(tee -a "$GITHUB_STEP_SUMMARY" >&2)
+      - if: steps.validators.outputs.cache-hit == 'true' && steps.preflight.outputs.skip != 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
+        if: steps.preflight.outputs.skip != 'true'
       - name: Update and verify scheduled products
+        if: steps.preflight.outputs.skip != 'true'
         env:
           APP_URL: http://127.0.0.1:3000
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

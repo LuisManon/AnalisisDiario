@@ -39,7 +39,7 @@ El piloto sintético de Kino terminó cerrado sin adopción: [resultados y artef
 
 ## Asesor y diez prospectos por tanda — 7 de diciembre de 2026
 
-El usuario autorizó combinar salidas, frecuencia y ausencia para obtener diez prospectos, mostrarlos en Reparto y publicar. [session-top10-v1](../../lib/quinielon-prospects.ts) es un ranking nuevo y separado del distribuidor histórico: no cambia sus fórmulas, importes, propietarios ni cuotas.
+El usuario autorizó combinar salidas, frecuencia y ausencia para obtener diez prospectos, mostrarlos en Reparto y publicar. `session-top10-v1` fue un ranking inicial (sustituido por el [asesor de historial completo](../../lib/quinielon-history-advisor.ts); código inicial eliminado el 24/12/2026) y separado del distribuidor histórico: no cambia sus fórmulas, importes, propietarios ni cuotas.
 
 Se utilizan solo resultados explícitamente confirmados de la misma tanda, con fecha anterior al objetivo. Salidas: cantidad acumulada. Frecuencia: apariciones / cantidad de sorteos en los últimos 30 confirmados (o los disponibles). Ausencia: cantidad de sorteos confirmados observados desde su última aparición; si nunca aparece, se muestra como mínimo observado, no como antigüedad conocida. Fechas ausentes no se inventan como sorteos. Muestra mínima operativa de 20, sin interpretarla como tamaño suficiente para inferencia estadística.
 

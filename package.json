@@ -32,7 +32,11 @@
     "agent:verify": "node --experimental-strip-types scripts/agent-verify.ts",
     "assess:autonomy": "node --experimental-strip-types scripts/assess-autonomy.ts",
     "experiment:isolated": "node --experimental-strip-types scripts/run-isolated-experiment.ts",
-    "start:hosted": "next start -H 0.0.0.0"
+    "start:hosted": "next start -H 0.0.0.0",
+    "build:static": "node --experimental-strip-types scripts/build-static.ts",
+    "test:e2e:static": "node --experimental-strip-types scripts/run-e2e.ts --static",
+    "check:static": "node --experimental-strip-types scripts/check-static-output.ts",
+    "build:vercel": "npm run build:static && npm run check:static"
   },
   "dependencies": {
     "jspdf": "^4.2.1",

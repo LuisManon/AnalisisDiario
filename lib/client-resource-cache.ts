@@ -1,5 +1,6 @@
+import { appFetch } from "./app-fetch.ts";
 /** Browser memory only. Coalesces consumers without cancelling somebody else's read. */
-export function createClientResourceCache(request: typeof fetch = fetch, clock = Date.now, limit = 128) {
+export function createClientResourceCache(request: (input: string, init?: RequestInit) => Promise<Response> = appFetch, clock = Date.now, limit = 128) {
   type Entry = { value?: unknown; etag?: string; expires: number; pending?: Promise<unknown> };
   const entries = new Map<string, Entry>();
   return {

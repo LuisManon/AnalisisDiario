@@ -33,7 +33,7 @@ test("scheduler rejects remote destinations and missing tokens without issuing m
   assert.equal(result.failed, true); assert.equal(calls, 0);
 });
 test("every current mutating route checks worker authorization before parsing or loading", () => {
-  for (const route of ["update", "portfolio", "la-primera/update", "super-kino/update", "super-kino/portfolio", "super-kino-neighbor/portfolio", "quinielon/distributor", "automation/publish"]) {
+  for (const route of ["update", "portfolio", "la-primera/update", "super-kino/update", "super-kino/portfolio", "quinielon/distributor", "automation/publish"]) {
     const source = readFileSync(new URL(`../app/api/${route}/route.ts`, import.meta.url), "utf8");
     assert.match(source, /workerWriteDenial\(request\)/, route);
   }

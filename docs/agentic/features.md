@@ -9,7 +9,7 @@
 | [polling](#polling) | Actualización visible y caché del navegador | support | ingeniero-software |
 | [kino-analysis](#kino-analysis) | Análisis estadístico de Super Kino TV | active | analista-datos |
 | [kino-portfolios](#kino-portfolios) | Carteras, premios y calendario Kino | active | ingeniero-software |
-| [kino-neighbor](#kino-neighbor) | Vista paralela Super Kino TV ±1 | active | ingeniero-software |
+| [kino-neighbor](#kino-neighbor) | Archivo histórico de Super Kino TV ±1 | retained | ingeniero-software |
 | [quinielon-analysis](#quinielon-analysis) | Rankings e historial de Quinielón | active | analista-datos |
 | [quinielon-assignments](#quinielon-assignments) | Repartos, propiedad y rotación Quinielón | active | ingeniero-software |
 | [loto-analysis](#loto-analysis) | Análisis y recomendaciones Loto Más | active | analista-datos |
@@ -26,9 +26,9 @@
 
 ## navigation
 
-Shell, cuatro vistas vigentes, navegación de análisis, historial y gestos.
+Shell, tres productos vigentes, navegación de análisis, historial y gestos.
 
-Fuentes: [app/page.tsx](../../app/page.tsx) (`AppShell`); [components/AppShell.tsx](../../components/AppShell.tsx) (`SuperKinoNeighborDashboard`); [lib/analysis-navigation.ts](../../lib/analysis-navigation.ts) (`export `); [lib/history-pagination.ts](../../lib/history-pagination.ts) (`export `); [lib/weekly-swipe.ts](../../lib/weekly-swipe.ts) (`export `).
+Fuentes: [app/page.tsx](../../app/page.tsx) (`AppShell`); [components/AppShell.tsx](../../components/AppShell.tsx) (`SuperKinoDashboard`); [lib/analysis-navigation.ts](../../lib/analysis-navigation.ts) (`export `); [lib/history-pagination.ts](../../lib/history-pagination.ts) (`export `); [lib/weekly-swipe.ts](../../lib/weekly-swipe.ts) (`export `).
 
 Pruebas: [analysis-navigation.test.ts](../../tests/analysis-navigation.test.ts), [history-pagination.test.ts](../../tests/history-pagination.test.ts), [weekly-swipe.test.ts](../../tests/weekly-swipe.test.ts).
 
@@ -76,13 +76,13 @@ Reglas: history, temporal, cas, reproducibility. Contratos: `GET /api/super-kino
 
 ## kino-neighbor
 
-Variantes guardadas desde su inicio, aciertos exactos, premios y TXT; sin reconstrucción previa.
+Archivo retirado el 24/12/2026; conserva carteras y premios anteriores para auditoría, sin vista, API ni generación automática.
 
-Fuentes: [lib/super-kino-neighbor.ts](../../lib/super-kino-neighbor.ts) (`buildNeighborSnapshot`); [lib/super-kino-neighbor-schedule.ts](../../lib/super-kino-neighbor-schedule.ts) (`KINO_NEIGHBOR_START`); [lib/super-kino-neighbor-store.ts](../../lib/super-kino-neighbor-store.ts) (`createKinoNeighborStore`); [components/SuperKinoNeighborDashboard.tsx](../../components/SuperKinoNeighborDashboard.tsx) (`const download`).
+Fuentes: [lib/super-kino-neighbor.ts](../../lib/super-kino-neighbor.ts) (`kinoNeighborSchema`); [lib/super-kino-neighbor-schedule.ts](../../lib/super-kino-neighbor-schedule.ts) (`KINO_NEIGHBOR_START`).
 
 Pruebas: [super-kino-neighbor.test.ts](../../tests/super-kino-neighbor.test.ts), [portfolio-index.test.ts](../../tests/portfolio-index.test.ts).
 
-Reglas: history, temporal, worker, cas. Contratos: `GET /api/super-kino-neighbor/portfolio` (read-only), `POST /api/super-kino-neighbor/portfolio` (worker-only).
+Reglas: history, temporal, worker, cas. Sin rutas activas. Retirado el 24/12/2026; ver [alcance del archivo](retired-kino-neighbor.md).
 
 ## quinielon-analysis
 
@@ -210,7 +210,7 @@ Reglas: experiments, temporal, reproducibility, release.
 
 Módulos y scripts conservados no implican producto habilitado ni permiso para reconstruir registros cerrados.
 
-Fuentes: [lib/la-primera-loto5.ts](../../lib/la-primera-loto5.ts) (`export `); [lib/quiniela-pale.ts](../../lib/quiniela-pale.ts) (`export `); [scripts/reconstruct-quinielon-retrospective.ts](../../scripts/reconstruct-quinielon-retrospective.ts) (`fs.writeFileSync`).
+Fuentes: [scripts/reconstruct-quinielon-retrospective.ts](../../scripts/reconstruct-quinielon-retrospective.ts) (`fs.writeFileSync`).
 
 Pruebas: [data-validation.test.ts](../../tests/data-validation.test.ts).
 
@@ -240,3 +240,11 @@ Control de imports, escrituras, handlers y algoritmos: [implementación](../../s
 ## agent-governance
 
 [Política de autonomía](../../lib/agent-autonomy.ts), [runner enumerado](../../scripts/agent-verify.ts), [pruebas](../../tests/agent-autonomy.test.ts) y [evals](../../tests/agent-evals.test.ts). No otorga permisos de producción ni modifica archivos por aprobar una propuesta. [Evidencias y límites](phases-6-10.md).
+
+## repository-cleanup
+
+Limpieza de fuentes y consumidores del 24/12/2026; ver [alcance, evidencia y siguiente fase](repository-cleanup.md).
+
+## Vercel estático y consumo
+
+Configuración sin funciones, carga de productos/áreas por demanda y comprobación del artefacto; ver [contrato y límites](vercel-low-consumption.md).

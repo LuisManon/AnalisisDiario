@@ -41,47 +41,5 @@ export const laPrimeraDrawSchema = z.object({
   provisionalSource: z.string().optional()
 });
 
-export const laPrimeraQuinielaDrawSchema = z.object({
-  date: z.iso.date(),
-  session: z.enum(["dia", "noche"]),
-  numbers: z.tuple([
-    z.number().int().min(0).max(99),
-    z.number().int().min(0).max(99),
-    z.number().int().min(0).max(99)
-  ]),
-  drawId: z.number().int().positive().optional(),
-  source: z.string().optional()
-});
-
-export const laPrimeraLoto5DrawSchema = z.object({
-  date: z.iso.date(),
-  numbers: z.tuple([
-    z.number().int().min(1).max(38),
-    z.number().int().min(1).max(38),
-    z.number().int().min(1).max(38),
-    z.number().int().min(1).max(38),
-    z.number().int().min(1).max(38)
-  ]).refine((numbers) => new Set(numbers).size === numbers.length, "Los números de Loto 5 deben ser únicos."),
-  plus: z.number().int().min(1).max(10),
-  drawId: z.number().int().positive().optional(),
-  source: z.string().optional()
-});
-
-export const lotekaRepartideraDrawSchema = z.object({
-  date: z.iso.date(),
-  number: z.number().int().min(0).max(99),
-  source: z.string().optional()
-});
-
-export const quinielaPaleDrawSchema = z.object({
-  date: z.iso.date(),
-  numbers: z.tuple([
-    z.number().int().min(0).max(99),
-    z.number().int().min(0).max(99),
-    z.number().int().min(0).max(99)
-  ]),
-  source: z.string().optional()
-});
-
 export const lotoResultsSchema = uniqueHistory(drawSchema, draw => draw.date);
 export const quinielonResultsSchema = uniqueHistory(laPrimeraDrawSchema, draw => `${draw.date}-${draw.session}`);

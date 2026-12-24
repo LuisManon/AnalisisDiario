@@ -1,6 +1,6 @@
 # Análisis Diario
 
-Aplicación Next.js/React/TypeScript para Super Kino TV, su vista paralela ±1, El Quinielón 2.0 y Loto Más. Usa resultados y carteras guardados; conserva versiones, propietarios y premios históricos. Los módulos internos de otros productos retenidos no implican que estén habilitados.
+Aplicación Next.js/React/TypeScript para Super Kino TV, El Quinielón 2.0 y Loto Más. Usa resultados y carteras guardados; conserva versiones, propietarios y premios históricos. La variante Super Kino TV ±1 está retirada; sus históricos se conservan para auditoría. Los módulos internos de productos retenidos no implican que estén habilitados.
 
 ## Inicio local de lectura
 
@@ -43,3 +43,7 @@ El [README anterior](docs/agentic/archive/README-before-phase4.md) se conserva c
 La implementación local de las [fases 6–10](docs/agentic/phases-6-10.md) añade guardrails, extracción modular, benchmark, evals y verificación local enumerada. No concede permisos de publicación ni reemplaza la autorización operativa.
 
 El [registro de integración en main](docs/agentic/integration-main.md) distingue las entregas locales originales de su publicación posterior.
+
+## Publicación preparada para Vercel
+
+`npm run build:vercel` genera y verifica el sitio estático en `out/`. Vercel usa Other, sin APIs ni funciones; la automatización mantiene su servidor en GitHub Actions. Los datos se consultan desde GitHub público sin reconstruir el sitio. Ver [consumo, comprobaciones y límites](docs/agentic/vercel-low-consumption.md). Preparado localmente, sin publicación remota.

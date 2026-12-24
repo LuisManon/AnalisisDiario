@@ -1,4 +1,5 @@
 "use client";
+import { appFetch } from "../lib/app-fetch";
 import { usePolling } from "./usePolling";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -53,7 +54,7 @@ export function NumberDistributor({renderNumber}: Props) {
     pending.current++;
     const id=++sequence.current; setBusy(true);setError("");setCopyFeedback(null);copySequence.current++;setFallback("");
     try {
-      const response=await fetch(`/api/quinielon/distributor?session=${encodeURIComponent(choiceRef.current)}`, { cache: "no-store" });
+      const response=await appFetch(`/api/quinielon/distributor?session=${encodeURIComponent(choiceRef.current)}`, { cache: "no-store" });
       const data=await response.json();
       if (!response.ok) throw new Error(data.error || "No se pudo cargar el reparto.");
       if (id===sequence.current) {setAssignment(data);slotRef.current=`${data.date}-${data.session}`;}

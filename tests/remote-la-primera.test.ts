@@ -1,6 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { mergeLaPrimeraResults, parseLaBancaQuinielon } from "../lib/la-primera-result-sources.ts";
+import { fetchLaPrimeraResultsForDate } from "../lib/remote-la-primera.ts";
+
+test("official import keeps Quinielon sessions and ignores retired games from the same response", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async (_input, init) => {
+      assert.equal(init?.method, "POST");
+      return Response.json({ data: { lotteries: { la_primera: [
+        { juego_id: 83, juego_nombre: "EL QUINIELON", hora_sorteo: "12:00pm", resultado: ["07"], sorteo_numero: 10 },
+        { juego_id: 83, juego_nombre: "EL QUINIELON", hora_sorteo: "07:00pm", resultado: ["76"], sorteo_numero: 11 },
+        { juego_id: 37, resultado: ["1", "2", "3", "4", "5", "6"] },
+        { juego_id: 5, hora_sorteo: "12:00pm", resultado: ["12", "34", "56"] }
+      ] } } });
+    };
+    const result = await fetchLaPrimeraResultsForDate("2026-12-23", "fixture-nonce");
+    assert.deepEqual(result.map(draw => ({ number: draw.number, session: draw.session, verification: draw.verification })), [
+      { number: 7, session: "dia", verification: "confirmed" },
+      { number: 76, session: "noche", verification: "confirmed" }
+    ]);
+  } finally { globalThis.fetch = originalFetch; }
+});
 
 test("La Banca Quinielón pages become clearly marked provisional results", () => {
   const html = "<p>El número ganador de Quinielón Día La Primera del 17 de octubre de 2026 fue 32.</p>";

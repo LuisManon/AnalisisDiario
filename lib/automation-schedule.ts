@@ -1,5 +1,4 @@
 import { dominicanClock, drawSlots, drawTimestamp, latestPublishedSlot, shiftDrawDate } from "./draw-schedule.ts";
-import { KINO_NEIGHBOR_START, KINO_NEIGHBOR_VERSION } from "./super-kino-neighbor-schedule.ts";
 
 export const automationWindows = [
   { cron: "37 12 * * *", minute: 517, kind: "prepare", final: false },
@@ -23,8 +22,8 @@ export const automationWindows = [
 
 export type AutomationOperation = {
   label: string; path: string; body?: { session: "dia" | "noche" } | { date: string };
-  expect: "kino-result" | "loto-result" | "quinielon-result" | "portfolio" | "neighbor-portfolio" | "loto-portfolio" | "assignment" | "saved-state";
-  date: string; session?: "dia" | "noche"; deadline?: number; verifyFirst?: boolean;
+  expect: "kino-result" | "loto-result" | "quinielon-result" | "portfolio" | "loto-portfolio" | "assignment" | "saved-state";
+  date: string; session?: "dia" | "noche"; deadline?: number; verifyFirst?: boolean; finalAttempt?: boolean;
 };
 type AutomationPlan = { date: string; window: typeof automationWindows[number]; operations: AutomationOperation[]; expired: boolean };
 export function automationPlan(cron: string, now = new Date()): AutomationPlan {
@@ -46,9 +45,6 @@ export function automationPlan(cron: string, now = new Date()): AutomationPlan {
     operations.push(operation.deadline !== undefined && now.getTime() >= operation.deadline
       ? savedStateOperation(operation) : operation);
   };
-  const prepareNeighbor = (target: string) => {
-    if (target >= KINO_NEIGHBOR_START) add({ label: "Cartera Super Kino TV ±1", path: "/api/super-kino-neighbor/portfolio", body: { date: target }, expect: "neighbor-portfolio", date: target, verifyFirst: true, deadline: drawTimestamp(drawSlots("kino", target)[0]) });
-  };
   const prepare = (product: "kino" | "loto" | "quinielon", session?: "dia" | "noche") => {
     if (product === "quinielon") {
       const slot = drawSlots(product, date).find(slot => slot.session === session)!;
@@ -57,7 +53,6 @@ export function automationPlan(cron: string, now = new Date()): AutomationPlan {
       const slot = drawSlots(product, date)[0];
       if (!slot) return;
       add({ label: "Cartera Super Kino", path: "/api/super-kino/portfolio", expect: "portfolio", date, verifyFirst: true, deadline: drawTimestamp(slot) - 5 * 60_000 });
-      prepareNeighbor(date);
     } else {
       // Loto's application cutoff remains 17:00; prepare only its next open draw.
       let target = date;
@@ -80,14 +75,12 @@ export function automationPlan(cron: string, now = new Date()): AutomationPlan {
     let nextKinoDate = shiftDrawDate(date, 1);
     while (!drawSlots("kino", nextKinoDate).length) nextKinoDate = shiftDrawDate(nextKinoDate, 1);
     add({ label: "Seguimiento Super Kino", path: "/api/super-kino/portfolio", expect: "portfolio", date: nextKinoDate });
-    prepareNeighbor(nextKinoDate);
   }
   return { date, window, operations, expired: false };
 }
 
 export function operationReady(operation: AutomationOperation, payload: Record<string, any>) {
   if (operation.expect === "saved-state") return payload.ready === true && payload.date === operation.date && (!operation.session || payload.session === operation.session);
-  if (operation.expect === "neighbor-portfolio") return payload.current?.targetDate === operation.date && payload.current?.version === KINO_NEIGHBOR_VERSION && Array.isArray(payload.current.plays) && payload.current.plays.length === 200;
   if (operation.expect === "portfolio" || operation.expect === "loto-portfolio") {
     const current = payload.current;
     const saved = current?.targetDate === operation.date && Array.isArray(current.plays) && current.plays.length > 0;

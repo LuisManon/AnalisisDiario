@@ -8,8 +8,8 @@ export function onlyRuntimeData(files) {
 
 export function shouldSkipDeployment(env = process.env, git = args => execFileSync("git", args, { encoding: "utf8" })) {
   const previous = env.VERCEL_GIT_PREVIOUS_SHA;
-  // No trusted deployed base, missing history, or preview: build conservatively.
-  if (env.VERCEL_ENV !== "production" || !previous || !/^[a-f0-9]{40}$/.test(previous) || !env.GITHUB_TOKEN || !env.GITHUB_REPOSITORY) return false;
+  // The static reader needs no GitHub credentials. Compare only with a trusted deployed revision.
+  if (env.VERCEL_ENV !== "production" || !previous || !/^[a-f0-9]{40}$/.test(previous)) return false;
   try {
     if (git(["diff", "--diff-filter=D", "--name-only", previous, "HEAD"]).trim()) return false;
     const files = git(["diff", "--name-only", "-z", previous, "HEAD"]).split("\0").filter(Boolean);

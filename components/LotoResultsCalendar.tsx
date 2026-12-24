@@ -1,4 +1,5 @@
 "use client";
+import { appFetch } from "../lib/app-fetch";
 import { useState } from "react";
 import { usePolling } from "./usePolling";
 import { dominicanClock } from "../lib/draw-schedule";
@@ -19,7 +20,7 @@ export function LotoResultsCalendar({ earliestDate, version }: { earliestDate?: 
   const [error, setError] = useState("");
   usePolling(`loto-results-calendar:${week}:${version}`, async signal => {
     try {
-      const response = await fetch(`/api/portfolio?week=${week}`, { signal });
+      const response = await appFetch(`/api/portfolio?week=${week}`, { signal });
       if (!response.ok) throw new Error("No se pudo consultar la semana seleccionada.");
       const payload = await response.json();
       if (!Array.isArray(payload.calendar)) throw new Error("Calendario inválido.");

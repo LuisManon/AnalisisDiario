@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { kinoDrawSchema, kinoSnapshotSchema, type KinoDraw, type KinoSnapshot } from "./super-kino.ts";
-import { isKinoNoDraw, kinoClock, kinoDrawMinutes } from "./super-kino-clock.ts";
+import { isKinoNoDraw } from "./super-kino-clock.ts";
 import { KINO_NEIGHBOR_START, KINO_NEIGHBOR_VERSION } from "./super-kino-neighbor-schedule.ts";
 export { KINO_NEIGHBOR_START, KINO_NEIGHBOR_VERSION } from "./super-kino-neighbor-schedule.ts";
 
@@ -45,42 +44,3 @@ export const kinoNeighborSchema = baseSchema.superRefine((s, ctx) => {
   if (Boolean(s.prizeSummary) !== Boolean(s.prizeDrawNumbers)) invalid("El resultado y resumen deben congelarse juntos.");
   if (s.prizeDrawNumbers && s.prizeSummary && JSON.stringify(evaluateNeighbor(s, s.prizeDrawNumbers).summary) !== JSON.stringify(s.prizeSummary)) invalid("El premio congelado no corresponde a los aciertos exactos guardados.");
 });
-function seededRandom(seed: string) {
-  let state = 2166136261;
-  for (const c of seed) state = Math.imul(state ^ c.charCodeAt(0), 16777619);
-  return () => { state = (state + 0x6d2b79f5) >>> 0; let t = Math.imul(state ^ (state >>> 15), state | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-export function buildNeighborSnapshot(input: KinoSnapshot, sourceSha256: string, now = new Date()): KinoNeighborSnapshot {
-  const source = kinoSnapshotSchema.parse(input);
-  if (source.simulation || !neighborScheduled(source.targetDate) || source.plays.length !== 200 || now.getTime() >= neighborClose(source.targetDate)) throw new Error("No se puede crear esta cartera ±1 fuera de su ventana previa al sorteo.");
-  const seed = `${KINO_NEIGHBOR_VERSION}/${source.targetDate}/${sourceSha256}`, random = seededRandom(seed);
-  const seen = new Set(source.plays.map(p => [...p.numbers].sort((a, b) => a - b).join(",")));
-  const plays = source.plays.map(play => {
-    for (let attempt = 0; attempt < 512; attempt++) {
-      const shifts: (-1 | 1)[] = play.numbers.map(n => n === 1 ? 1 : n === 84 ? -1 : random() < 0.5 ? -1 : 1);
-      const shifted = play.numbers.map((n, i) => n + shifts[i]).sort((a, b) => a - b), key = shifted.join(",");
-      if (new Set(shifted).size !== 10 || seen.has(key)) continue;
-      seen.add(key); return { id: play.id, sourceNumbers: [...play.numbers], shifts, numbers: shifted };
-    }
-    throw new Error(`No se pudo construir una variante única para la jugada ${play.id}.`);
-  });
-  return kinoNeighborSchema.parse({ version: KINO_NEIGHBOR_VERSION, targetDate: source.targetDate, generatedAt: now.toISOString(), seed,
-    source: { generatedAt: source.generatedAt, algorithm: source.algorithm, sha256: sourceSha256 }, plays, prizes: source.prizes });
-}
-export function freezeNeighborResult(snapshot: KinoNeighborSnapshot, results: KinoDraw[], now = new Date()) {
-  if (snapshot.prizeSummary) return snapshot;
-  const clock = kinoClock(now);
-  if (snapshot.targetDate > clock.date || (snapshot.targetDate === clock.date && clock.minutes < kinoDrawMinutes(clock.date))) return snapshot;
-  const result = results.find(r => r.date === snapshot.targetDate);
-  if (!result) return snapshot;
-  kinoDrawSchema.parse(result);
-  return kinoNeighborSchema.parse({ ...snapshot, prizeDrawNumbers: [...result.numbers], prizeSummary: evaluateNeighbor(snapshot, result.numbers).summary });
-}
-export function neighborDayState(date: string, snapshot: Pick<KinoNeighborSnapshot, "prizeSummary"> | undefined, now = new Date()) {
-  if (!neighborScheduled(date)) return { kind: "not-scheduled" as const, label: "Sin Resultados Programados" };
-  if (snapshot?.prizeSummary) return { kind: "complete" as const, label: snapshot.prizeSummary.total > 0 ? "Resultado registrado" : "Sin premios" };
-  const clock = kinoClock(now);
-  if (snapshot) return { kind: "pending" as const, label: "Esperando resultado" };
-  if (date < clock.date || (date === clock.date && now.getTime() >= neighborClose(date))) return { kind: "missing" as const, label: "Sin cartera guardada" };
-  return { kind: "scheduled" as const, label: date === clock.date ? "Esperando cartera original" : "Programado" };
-}

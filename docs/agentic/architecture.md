@@ -16,7 +16,7 @@ flowchart LR
   Dash --> Export[TXT, PDF o JSON en navegador]
 ```
 
-[AppShell](../../components/AppShell.tsx) abre Kino, su vista paralela ±1, Quinielón y Loto. La Primera es una fuente de Quinielón; conservar módulos con nombres antiguos no habilita otros productos. [client-resource-cache](../../lib/client-resource-cache.ts), [polling](../../lib/polling.ts) y los hooks coordinan lecturas y visibilidad. Las rutas GET no importan ni preparan registros. El PWA cachea únicamente su allowlist estática; las APIs y los resultados requieren red.
+[AppShell](../../components/AppShell.tsx) abre Kino, Quinielón y Loto; ±1 está retirado, con históricos archivados. La Primera es una fuente de Quinielón; conservar módulos con nombres antiguos no habilita otros productos. [client-resource-cache](../../lib/client-resource-cache.ts), [polling](../../lib/polling.ts) y los hooks coordinan lecturas y visibilidad. Las rutas GET no importan ni preparan registros. El PWA cachea únicamente su allowlist estática; las APIs y los resultados requieren red.
 
 ## Trabajador de escritura
 

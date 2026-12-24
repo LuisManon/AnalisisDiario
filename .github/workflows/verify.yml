@@ -45,6 +45,10 @@ jobs:
         run: npm exec --no -- playwright install --with-deps chromium
       - name: Browser checks against isolated fixtures
         run: npm run test:e2e
+      - name: Static Vercel artifact without runtime entrypoints
+        run: npm run build:vercel
+      - name: Static browser checks against isolated fixtures
+        run: npm run test:e2e:static
       - name: Verify input integrity and unchanged checkout
         if: always()
         run: |

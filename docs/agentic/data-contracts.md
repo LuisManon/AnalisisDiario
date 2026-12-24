@@ -9,7 +9,7 @@ Los esquemas y funciones enlazados son la definición ejecutable. Esta guía no 
 | Kino, resultado | Fecha; data/super-kino-results.json | [kinoResultsSchema](../../lib/super-kino.ts), [almacén](../../lib/super-kino-store.ts) |
 | Loto, cartera | targetDate; data/portfolio-history.json | [lotoPortfolioHistorySchema](../../lib/loto-snapshot.ts), [transiciones y almacén](../../lib/portfolio-store.ts) |
 | Kino, cartera | targetDate; data/super-kino-portfolios/AAAA-MM-DD.json + index.json | [kinoSnapshotSchema](../../lib/super-kino.ts), [almacén](../../lib/super-kino-portfolio-store.ts), [transición](../../lib/kino-snapshot-transition.ts) |
-| Kino ±1, cartera | targetDate; data/super-kino-neighbor-portfolios/AAAA-MM-DD.json + index.json | [esquema y evaluación exacta](../../lib/super-kino-neighbor.ts), [almacén](../../lib/super-kino-neighbor-store.ts) |
+| Kino ±1, cartera archivada (retirado) | targetDate; data/super-kino-neighbor-portfolios/AAAA-MM-DD.json + index.json | [esquema y evaluación exacta](../../lib/super-kino-neighbor.ts) (sin almacén ni generador; archivo de solo lectura) |
 | Quinielón, reparto | Fecha + tanda; data/quinielon-assignments/AAAA-MM-DD-dia\|noche.json | [validateAssignment y reglas](../../lib/quinielon-distributor.ts), [orquestación](../../app/api/quinielon/distributor/route.ts) |
 | Índice público derivado | Producto; data/public-portfolios/kino.json y neighbor.json | [proyección e índices](../../lib/portfolio-index.ts), [lectura/publicación](../../lib/public-portfolio-store.ts) |
 
@@ -19,7 +19,7 @@ La zona de negocio es America/Santo_Domingo. [draw-schedule](../../lib/draw-sche
 
 La consulta lee la cartera guardada, no vuelve a ejecutar el generador. Una corrección de resultado no autoriza cambiar jugadas, propietarios ni premios congelados. Kino conserva prizeSummary y prizeDrawNumbers; Loto prospectivo conserva prizes y prizeRecord con resultado, resumen y fecha. Las carteras Loto heredadas sin tabla permanecen sin congelación retroactiva; su evaluación sin registro congelado debe distinguirse del rendimiento registrado. Los registros marcados como retrospectivos no representan apuestas guardadas antes del cierre.
 
-La vista ±1 comienza en KINO_NEIGHBOR_START, en [su módulo de constantes](../../lib/super-kino-neighbor-schedule.ts); no reconstruye fechas anteriores y evalúa aciertos exactos de las variantes guardadas. Preservar esa separación de la cartera original.
+El archivo retirado ±1 comienza en KINO_NEIGHBOR_START, en [su módulo de constantes](../../lib/super-kino-neighbor-schedule.ts); no reconstruye fechas anteriores y evalúa aciertos exactos de las variantes guardadas. Preservar esa separación de la cartera original.
 
 ## Estados que deben permanecer distintos
 
@@ -41,4 +41,6 @@ La cartera y sus índices no forman una transacción global. [check:data](../../
 
 ## Kino V14: nueva emisión prospectiva
 
-[Ranking y rangos V14](../experimentos/super-kino/ranking-rangos-v14/PROTOCOLO.md) comienza el 08/12/2026 para nuevas carteras de 200 combinaciones de 10. Conserva ranking, factores, candidatos, rangos y semilla por fecha. No sustituye una emisión ya existente, ni convierte carteras V13.3 a V14. Cada reintento conserva el registro emitido, aunque cambie el historial disponible. Los lectores y premios siguen admitiendo las versiones anteriores y la vista ±1 conserva su propio contrato.
+[Ranking y rangos V14](../experimentos/super-kino/ranking-rangos-v14/PROTOCOLO.md) comienza el 08/12/2026 para nuevas carteras de 200 combinaciones de 10. Conserva ranking, factores, candidatos, rangos y semilla por fecha. No sustituye una emisión ya existente, ni convierte carteras V13.3 a V14. Cada reintento conserva el registro emitido, aunque cambie el historial disponible. Los lectores y premios siguen admitiendo las versiones anteriores y el archivo retirado ±1 conserva su contrato histórico.
+
+Desde el 24/12/2026, ±1 no participa en navegación, APIs ni planificación/publicación automática. Sus archivos e índices se conservan sin escrituras; ver [retirada](retired-kino-neighbor.md).

@@ -8,6 +8,7 @@ const base = artifactsDirectory(root, process.env.E2E_ARTIFACTS_DIR);
 const output = path.join(base, `run-${randomUUID()}`);
 await fs.mkdir(output, { recursive: true });
 const env: NodeJS.ProcessEnv = { NODE_ENV: "test", PATH: process.env.PATH ?? "", TZ: "America/Santo_Domingo", CI: "1", NEXT_TELEMETRY_DISABLED: "1", E2E_ARTIFACTS_DIR: output };
+if (process.argv.includes("--static")) env.E2E_STATIC = "1";
 for (const key of ["TMPDIR", "TEMP", "TMP", "HOME", "PLAYWRIGHT_BROWSERS_PATH"]) if (process.env[key]) env[key] = process.env[key]!;
 const child = spawn(process.execPath, [path.join(root, "node_modules/playwright/cli.js"), "test"], { env, stdio: "inherit" });
 const code = await new Promise<number>(resolve => { child.once("error", () => resolve(1)); child.once("exit", code => resolve(code ?? 1)); });

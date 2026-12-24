@@ -4,7 +4,7 @@
 
 Los productos vigentes son Super Kino TV, El Quinielón 2.0 y Loto Más, en ese orden en el menú principal. La Primera sigue siendo la fuente de Quinielón; los nombres internos `la-primera` no implican que sus demás productos estén habilitados.
 
-Super Kino TV ±1 es una vista paralela junto a Super Kino TV: guarda 200 variantes nuevas antes del cierre desde el 18 de noviembre de 2026. Evalúa aciertos exactos y no reconstruye fechas anteriores a su inicio.
+Super Kino TV ±1 fue retirado el 24 de diciembre de 2026: no tiene vista, API ni preparación automática activas. Sus carteras, premios e índices existentes se conservan como archivo auditable; no regenerarlos ni reconstruir fechas.
 
 Aplicación Next.js/React/TypeScript. La interfaz está en `components/`, los endpoints en `app/api/`, la lógica en `lib/` y los históricos en `data/`. La persistencia usa archivos locales o GitHub según el entorno. Las ventanas automáticas están en `.github/workflows/prepare-portfolios.yml`.
 

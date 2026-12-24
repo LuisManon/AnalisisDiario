@@ -1,16 +1,34 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type APIRequestContext } from "@playwright/test";
 import fs from "node:fs/promises";
+import path from "node:path";
+import { gzipSync } from "node:zlib";
+import { createStaticReader } from "../../lib/static-reader.ts";
 import scenario from "./fixtures/scenario.json" with { type: "json" };
-import { fixtureClock, fixtureUrl } from "./support/safety.ts";
+import { artifactsDirectory, fixtureClock, fixtureUrl } from "./support/safety.ts";
 
+const staticMode = process.env.E2E_STATIC === "1";
+const staticSource = "https://raw.githubusercontent.com/LuisManon/AnalisisDiario/main/data/";
+async function contractGet(request: APIRequestContext, url: string) {
+  if (!staticMode) return request.get(url);
+  const read = createStaticReader(`${fixtureUrl}/data/`, async input => {
+    const response = await request.get(String(input));
+    return new Response(await response.text(), { status: response.status() });
+  }, () => new Date(fixtureClock));
+  const response = await read(url);
+  return { status: () => response.status, ok: () => response.ok, json: () => response.json(), text: () => response.text() };
+}
 const test = base.extend<{ audit: void }>({
   audit: [async ({ page, context }, use) => {
     const violations: string[] = [], errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.clock.setFixedTime(new Date(fixtureClock));
+    await page.clock.install({ time: new Date(fixtureClock) });
     await context.route("**/*", async route => {
       const request = route.request(), url = new URL(request.url());
       if (url.protocol === "blob:") { await route.continue(); return; }
+      if (staticMode && request.url().startsWith(staticSource) && request.method() === "GET") {
+        const result = await route.fetch({ url: `${fixtureUrl}/data/${url.pathname.slice(new URL(staticSource).pathname.length)}` });
+        await route.fulfill({ response: result }); return;
+      }
       if (url.origin !== fixtureUrl || !["GET", "HEAD"].includes(request.method())) {
         violations.push(`${request.method()} ${url.origin}${url.pathname}`); await route.abort(); return;
       }
@@ -21,20 +39,46 @@ const test = base.extend<{ audit: void }>({
     expect(errors, "unhandled browser errors").toEqual([]);
   }, { auto: true }]
 });
+
+test("initial payload records actual browser requests and script sizes", async ({ page }, info) => {
+  const requests: string[] = [], scripts: Array<{ path: string; bytes: number; gzipBytes: number }> = [];
+  const pending: Promise<void>[] = [];
+  page.on("request", request => requests.push(request.url()));
+  page.on("response", response => {
+    if (response.request().resourceType() !== "script") return;
+    pending.push(response.body().then(body => { scripts.push({ path: new URL(response.url()).pathname, bytes: body.length, gzipBytes: gzipSync(body).length }); }));
+  });
+  await page.goto("/");
+  await expect(page.getByRole("tablist", { name: "Áreas de análisis" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await Promise.all(pending);
+  const report = { mode: staticMode ? "static" : "server", project: info.project.name, browserRequests: requests.length,
+    apiRequests: requests.filter(value => new URL(value).pathname.startsWith("/api/")),
+    dataRequests: requests.filter(value => value.startsWith(staticSource)).map(value => new URL(value).pathname),
+    scriptBytes: scripts.reduce((sum,row) => sum + row.bytes, 0), gzipScriptBytes: scripts.reduce((sum,row) => sum + row.gzipBytes, 0), scripts };
+  const file = path.join(artifactsDirectory(process.cwd(), process.env.E2E_ARTIFACTS_DIR), `initial-load-${info.project.name}.json`);
+  await fs.writeFile(file, JSON.stringify(report, null, 2)+"\n");
+  await info.attach("initial-load", { path: file, contentType: "application/json" });
+  if (staticMode) expect(report.apiRequests).toEqual([]);
+});
 test("fixture API contracts are available before interaction", async ({ request }) => {
-  for (const endpoint of ["/api/portfolio", "/api/super-kino-neighbor/portfolio?view=compact", "/api/quinielon/distributor?session=auto"]) {
+  expect((await request.get("/api/super-kino-neighbor/portfolio")).status()).toBe(404);
+  if (staticMode) { expect((await request.get("/api/results")).status()).toBe(404); return; }
+  for (const endpoint of ["/api/portfolio", "/api/quinielon/distributor?session=auto"]) {
     const response = await request.get(endpoint); expect(response.status(), endpoint + " " + await response.text()).toBe(200);
   }
 });
-const products = ["Super Kino TV", "Super Kino TV ±1", "El Quinielón 2.0", "Loto Más"];
+const products = ["Super Kino TV", "El Quinielón 2.0", "Loto Más"];
 
-test("four products retain accessible workspace navigation at desktop and mobile sizes", async ({ page }, info) => {
+test("three products retain accessible workspace navigation at desktop and mobile sizes", async ({ page }, info) => {
   await page.goto("/");
+  await expect(page.getByRole("button", { name: "Super Kino TV ±1", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Secciones de analisis" }).getByRole("button")).toHaveCount(3);
   for (const product of products) {
     await page.getByRole("button", { name: product, exact: true }).click();
     const tabs = page.getByRole("tablist", { name: "Áreas de análisis" });
     await expect(tabs).toBeVisible();
-    for (const name of product === "Super Kino TV ±1" ? ["Resultados", "Jugadas"] : ["Resultados", "Analizar", product === "El Quinielón 2.0" ? "Reparto" : "Jugadas", "Historial"]) {
+    for (const name of ["Resultados", "Analizar", product === "El Quinielón 2.0" ? "Reparto" : "Jugadas", "Historial"]) {
       const tab = tabs.getByRole("tab", { name, exact: true }); await tab.click();
       await expect(tab).toHaveAttribute("aria-selected", "true");
       await expect(page.getByRole("tabpanel")).toBeVisible();
@@ -53,9 +97,9 @@ test("workspace keyboard navigation changes selection and focus", async ({ page 
   await expect(tabs.getByRole("tab", { name: "Analizar", exact: true })).toHaveAttribute("aria-selected", "true");
 });
 
-test("saved Kino and neighbor portfolios download their original TXT plays", async ({ page }) => {
+test("saved Kino portfolio downloads its original TXT plays", async ({ page }) => {
   await page.goto("/");
-  for (const [product, folder] of [["Super Kino TV", "super-kino-portfolios"], ["Super Kino TV ±1", "super-kino-neighbor-portfolios"]] as const) {
+  for (const [product, folder] of [["Super Kino TV", "super-kino-portfolios"]] as const) {
     await page.getByRole("button", { name: product, exact: true }).click();
     await page.getByRole("tab", { name: "Jugadas", exact: true }).click();
     const button = page.getByRole("button", { name: /Descargar cartera/ }); await expect(button).toBeEnabled();
@@ -91,23 +135,31 @@ test("saved Quinielon allocation is read without creating another assignment", a
 });
 
 test("a source-read error is visible and the retry restores the dashboard", async ({ page }) => {
-  await page.route("**/api/results?product=kino", route => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "fixture read unavailable" }) }));
+  const source = staticMode ? `${staticSource}super-kino-results.json` : "**/api/results?product=kino";
+  await page.route(source, route => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "fixture read unavailable" }) }));
   await page.goto("/"); await expect(page.getByRole("button", { name: "Reintentar", exact: true })).toBeVisible();
-  await page.unroute("**/api/results?product=kino"); await page.getByRole("button", { name: "Reintentar", exact: true }).click();
+  await page.unroute(source); await page.getByRole("button", { name: "Reintentar", exact: true }).click();
   await expect(page.getByRole("tablist", { name: "Áreas de análisis" })).toBeVisible();
 });
 
 test("real APIs retain frozen awards and refuse writes even with a supplied token", async ({ request }) => {
-  const response = await request.get("/api/super-kino/portfolio?date=2026-11-24"); expect(response.ok()).toBe(true);
+  if (staticMode) {
+    expect((await request.post("/api/portfolio")).status()).toBe(405);
+    const saved = await request.get("/data/super-kino-portfolios/2026-11-24.json");
+    expect((await saved.json()).prizeSummary).toEqual(scenario.files["data/super-kino-portfolios/2026-11-24.json"].prizeSummary); return;
+  }
+  const response = await contractGet(request, "/api/super-kino/portfolio?date=2026-11-24"); expect(response.ok()).toBe(true);
   expect((await response.json()).current.prizeSummary).toEqual(scenario.files["data/super-kino-portfolios/2026-11-24.json"].prizeSummary);
-  for (const endpoint of ["/api/update", "/api/la-primera/update", "/api/super-kino/update", "/api/portfolio", "/api/super-kino/portfolio", "/api/super-kino-neighbor/portfolio", "/api/quinielon/distributor", "/api/automation/publish"]) {
+  for (const endpoint of ["/api/update", "/api/la-primera/update", "/api/super-kino/update", "/api/portfolio", "/api/super-kino/portfolio", "/api/quinielon/distributor", "/api/automation/publish"]) {
     const rejected = await request.post(endpoint, { headers: { Authorization: "Bearer fixture-worker-token-with-32-characters" }, data: { action: "refresh" } }); expect(rejected.status()).toBe(405);
   }
 });
 
 test("Loto results calendar navigates past weeks and returns to today without rebuilding portfolios", async ({ page, request }, info) => {
-  const bad = await request.get("/api/portfolio?week=2026-11-25"); expect(bad.status()).toBe(400);
-  const invalid = await request.get("/api/portfolio?week=2026-02-30"); expect(invalid.status()).toBe(400);
+  if (!staticMode) {
+  const bad = await contractGet(request, "/api/portfolio?week=2026-11-25"); expect(bad.status()).toBe(400);
+  const invalid = await contractGet(request, "/api/portfolio?week=2026-02-30"); expect(invalid.status()).toBe(400);
+  }
   await page.goto("/"); await page.getByRole("button", { name: "Loto Más", exact: true }).click();
   await page.getByRole("tab", { name: "Resultados", exact: true }).click();
   const calendar = page.getByRole("region", { name: "Calendario de resultados de Loto Más" });
@@ -135,8 +187,8 @@ test("Quinielon decision exposes exploratory evidence without claiming a winning
 });
 
 test("Reparto adviser presents exactly ten prospects for each session with transparent factors", async ({ page, request }, info) => {
-  expect((await request.get("/api/quinielon/decision?view=unknown")).status()).toBe(400);
-  const response = await request.get("/api/quinielon/decision?view=prospects"); expect(response.status()).toBe(200);
+  expect((await contractGet(request, "/api/quinielon/decision?view=unknown")).status()).toBe(400);
+  const response = await contractGet(request, "/api/quinielon/decision?view=prospects"); expect(response.status()).toBe(200);
   const payload = await response.json(); expect(payload.prospects.map((item: { target: { session: string } }) => item.target.session)).toEqual(["dia","noche"]);
   await page.goto("/"); await page.getByRole("button", { name: "El Quinielón 2.0", exact: true }).click();
   await page.getByRole("tab", { name: "Reparto", exact: true }).click();
@@ -169,12 +221,13 @@ test("Quinielon weekly navigation matches Kino colors and retains previous/next 
 });
 
 test("future V14 saved fixture exposes ranked ranges and 200 original plays without creating a portfolio", async ({ page, request }, info) => {
-  const response = await request.get("/api/super-kino/portfolio?date=2026-12-08"); expect(response.status()).toBe(200);
+  const response = await contractGet(request, "/api/super-kino/portfolio?date=2026-12-08"); expect(response.status()).toBe(200);
   const snapshot = (await response.json()).current;
   expect(snapshot.algorithm).toBe("kino-v14"); expect(snapshot.plays).toHaveLength(200); expect(snapshot.rankingModel.ranking).toHaveLength(84);
   // Component integration: the server clock remains November for the legacy suite.
   // Supply the real saved future fixture as the current view, without a product test mode.
-  await page.route("**/api/super-kino/portfolio?view=compact", route => route.fulfill({ contentType: "application/json", body: JSON.stringify({ current: snapshot, latest: null, snapshots: [], waitingForResult: false }) }));
+  if (staticMode) await page.clock.setFixedTime(new Date("2026-12-09T01:00:00.000Z"));
+  else await page.route("**/api/super-kino/portfolio?view=compact", route => route.fulfill({ contentType: "application/json", body: JSON.stringify({ current: snapshot, latest: null, snapshots: [], waitingForResult: false }) }));
   await page.goto("/"); await page.getByRole("tab", { name: "Jugadas", exact: true }).click();
   const summary = page.getByRole("region", { name: "Ranking guardado de Kino V14", exact: true });
   await expect(summary).toBeVisible(); await expect(summary.getByRole("listitem")).toHaveCount(10); await expect(summary).toContainText("200 combinaciones diferentes");
@@ -189,7 +242,7 @@ test("future V14 saved fixture exposes ranked ranges and 200 original plays with
 });
 
 test("history adviser shows conditional counts, repeat windows and cold rules in compact selectable rows", async ({ page, request }, info) => {
-  const payload = await (await request.get("/api/quinielon/decision?view=prospects")).json();
+  const payload = await (await contractGet(request, "/api/quinielon/decision?view=prospects")).json();
   for (const item of payload.prospects) {
     expect(item.version).toBe("full-history-conditions-v2"); expect(item.policy.frequencyWindow).toBe("full-history");
     expect(item.historyDraws).toBe(item.confirmedDraws+item.legacyDraws); expect(item.calibratedProbability).toBeNull();
@@ -206,4 +259,28 @@ test("history adviser shows conditional counts, repeat windows and cold rules in
   await expect(panel.getByRole("region", { name: "Reglas para la próxima tanda" })).toContainText("falta validación prospectiva");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth+1)).toBe(true);
   await night.scrollIntoViewIfNeeded(); await info.attach("quinielon-compact-history", { body: await page.screenshot(), contentType: "image/png" });
+});
+
+test("unvisited areas make no requests and hidden Reparto stops polling without losing selection", async ({ page }) => {
+  const reads: string[] = [];
+  page.on("request", request => reads.push(request.url()));
+  await page.goto("/");
+  await page.getByRole("button", { name: "El Quinielón 2.0", exact: true }).click();
+  await expect(page.getByRole("tablist", { name: "Áreas de análisis" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("region", { name: "Evaluación para jugar Quinielón" })).toHaveCount(0);
+  expect(reads.some(url => url.includes("view=prospects") || url.endsWith("/quinielon-assignments/2026-11-25-noche.json") || url.includes("distributor?session"))).toBe(false);
+  await page.getByRole("tab", { name: "Reparto", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Evaluación para jugar Quinielón" });
+  const number = panel.getByRole("button", { name: /Analizar el .* de Noche/ }).first();
+  await number.click();
+  await expect(number).toHaveAttribute("aria-pressed", "true");
+  await page.waitForLoadState("networkidle");
+  const count = reads.length;
+  await page.getByRole("tab", { name: "Historial", exact: true }).click();
+  await page.clock.runFor(65_000);
+  await page.waitForLoadState("networkidle");
+  expect(reads.length).toBe(count);
+  await page.getByRole("tab", { name: "Reparto", exact: true }).click();
+  await expect(number).toHaveAttribute("aria-pressed", "true");
 });

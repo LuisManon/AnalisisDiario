@@ -1,5 +1,6 @@
 "use client";
 
+import { appFetch } from "../lib/app-fetch";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { usePolling } from "./usePolling";
 import { useResultsRefresh } from "./ResultsRefreshContext";
@@ -140,7 +141,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   const loadPortfolioData = useCallback(async (signal?: AbortSignal) => {
     setPortfolioMessage("Cargando la cartera guardada de este sorteo…");
     try {
-      const response = await fetch(`/api/portfolio?drawDate=${portfolioTargetDate}`, { signal });
+      const response = await appFetch(`/api/portfolio?drawDate=${portfolioTargetDate}`, { signal });
       if (!response.ok) throw new Error("No se pudo cargar el portafolio.");
       const payload = await response.json();
       if (signal?.aborted) return;

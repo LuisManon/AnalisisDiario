@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedOn": "2026-12-07",
+  "reviewedOn": "2026-12-24",
   "scope": "Estado de la copia local después de Fase 3; no prueba de publicación remota.",
   "skills": [
     {
@@ -104,6 +104,22 @@
     {
       "name": "start:hosted",
       "effect": "server"
+    },
+    {
+      "name": "build:static",
+      "effect": "build-output"
+    },
+    {
+      "name": "test:e2e:static",
+      "effect": "temporary-fixtures"
+    },
+    {
+      "name": "check:static",
+      "effect": "read-only"
+    },
+    {
+      "name": "build:vercel",
+      "effect": "build-output"
     }
   ],
   "rules": [
@@ -265,7 +281,7 @@
       "title": "Navegación de productos y áreas",
       "status": "active",
       "owner": "disenador-ux-ui",
-      "summary": "Shell, cuatro vistas vigentes, navegación de análisis, historial y gestos.",
+      "summary": "Tres productos y áreas cargados por demanda, conservando estado y pausando lecturas de paneles ocultos.",
       "sources": [
         {
           "path": "app/page.tsx",
@@ -273,7 +289,7 @@
         },
         {
           "path": "components/AppShell.tsx",
-          "anchor": "SuperKinoNeighborDashboard"
+          "anchor": "SuperKinoDashboard"
         },
         {
           "path": "lib/analysis-navigation.ts",
@@ -286,6 +302,14 @@
         {
           "path": "lib/weekly-swipe.ts",
           "anchor": "export "
+        },
+        {
+          "path": "components/AnalysisWorkspace.tsx",
+          "anchor": "visited"
+        },
+        {
+          "path": "components/ViewActivityContext.ts",
+          "anchor": "ViewActivityContext"
         }
       ],
       "tests": [
@@ -346,7 +370,7 @@
       "title": "Actualización visible y caché del navegador",
       "status": "support",
       "owner": "ingeniero-software",
-      "summary": "Coordinación de peticiones, pestañas ocultas, invalidación y memoria acotada.",
+      "summary": "Una tarea en vuelo por consumidor, backoff, pausa por pestaña o área oculta y reactivación al volver.",
       "sources": [
         {
           "path": "lib/polling.ts",
@@ -359,6 +383,10 @@
         {
           "path": "components/useSavedSnapshot.ts",
           "anchor": "export "
+        },
+        {
+          "path": "components/ViewActivityContext.ts",
+          "anchor": "ViewActivityContext"
         }
       ],
       "tests": [
@@ -467,26 +495,18 @@
     },
     {
       "id": "kino-neighbor",
-      "title": "Vista paralela Super Kino TV ±1",
-      "status": "active",
+      "title": "Archivo histórico de Super Kino TV ±1 (retirado)",
+      "status": "retained",
       "owner": "ingeniero-software",
-      "summary": "Variantes guardadas desde su inicio, aciertos exactos, premios y TXT; sin reconstrucción previa.",
+      "summary": "Retirado de interfaz y automatización. Conserva solo registros, esquemas y evaluación exacta; sin generador, almacén ni publicación de índices archivados.",
       "sources": [
         {
           "path": "lib/super-kino-neighbor.ts",
-          "anchor": "buildNeighborSnapshot"
+          "anchor": "kinoNeighborSchema"
         },
         {
           "path": "lib/super-kino-neighbor-schedule.ts",
           "anchor": "KINO_NEIGHBOR_START"
-        },
-        {
-          "path": "lib/super-kino-neighbor-store.ts",
-          "anchor": "createKinoNeighborStore"
-        },
-        {
-          "path": "components/SuperKinoNeighborDashboard.tsx",
-          "anchor": "const download"
         }
       ],
       "tests": [
@@ -499,21 +519,11 @@
         "worker",
         "cas"
       ],
-      "entrypoints": [
-        {
-          "path": "app/api/super-kino-neighbor/portfolio/route.ts",
-          "method": "GET",
-          "access": "read-only"
-        },
-        {
-          "path": "app/api/super-kino-neighbor/portfolio/route.ts",
-          "method": "POST",
-          "access": "worker-only"
-        }
-      ],
+      "entrypoints": [],
       "docs": [
         "docs/super-kino-neighbor.md",
-        "docs/agentic/data-contracts.md"
+        "docs/agentic/data-contracts.md",
+        "docs/agentic/retired-kino-neighbor.md"
       ]
     },
     {
@@ -808,8 +818,16 @@
       "title": "Ventanas automáticas y estado guardado",
       "status": "support",
       "owner": "ingeniero-software",
-      "summary": "Plan por cron original, preflight, vencimientos y rechazo de generación fuera de plazo.",
+      "summary": "Verificación previa, recuperación de resultados de 48 horas y respeto de cierres.",
       "sources": [
+        {
+          "path": "lib/automation-recovery.ts",
+          "anchor": "recoveryPlan"
+        },
+        {
+          "path": "scripts/automation-preflight.ts",
+          "anchor": "function complete"
+        },
         {
           "path": "lib/automation-schedule.ts",
           "anchor": "automationWindows"
@@ -855,11 +873,11 @@
       "title": "Índices públicos derivados",
       "status": "support",
       "owner": "ingeniero-software",
-      "summary": "Proyección de carteras guardadas para calendario compacto, con versiones y recuperación idempotente.",
+      "summary": "Publicación CAS de índice Kino vigente; conserva sin modificar el índice archivado ±1. Lectura y calendario compacto de carteras guardadas.",
       "sources": [
         {
           "path": "lib/portfolio-index.ts",
-          "anchor": "buildPublicPortfolioIndexes"
+          "anchor": "buildPublicKinoIndex"
         },
         {
           "path": "lib/public-portfolio-store.ts",
@@ -1060,16 +1078,8 @@
       "title": "Código retenido y herramientas históricas",
       "status": "retained",
       "owner": "ingeniero-software",
-      "summary": "Módulos y scripts conservados no implican producto habilitado ni permiso para reconstruir registros cerrados.",
+      "summary": "Herramientas históricas explícitas y esquemas para archivos conservados; los módulos de productos sin datos ni consumidores fueron eliminados.",
       "sources": [
-        {
-          "path": "lib/la-primera-loto5.ts",
-          "anchor": "export "
-        },
-        {
-          "path": "lib/quiniela-pale.ts",
-          "anchor": "export "
-        },
         {
           "path": "scripts/reconstruct-quinielon-retrospective.ts",
           "anchor": "fs.writeFileSync"
@@ -1194,7 +1204,7 @@
       "title": "Evidencia descriptiva para jugar selectivamente",
       "status": "active",
       "owner": "analista-datos",
-      "summary": "Asesor compacto con historial completo, repeticiones por horizontes, frío previo al sorteo y reglas de descarte/espera/observación; sin ventaja futura validada.",
+      "summary": "Asesor vigente de historial completo; elimina el ranking session-top10-v1 sustituido, sin cambiar fórmulas, asignaciones ni premios actuales.",
       "sources": [
         {
           "path": "lib/quinielon-decision.ts",
@@ -1209,10 +1219,6 @@
           "anchor": "QuinielonDecisionPanel"
         },
         {
-          "path": "lib/quinielon-prospects.ts",
-          "anchor": "buildQuinielonProspects"
-        },
-        {
           "path": "components/QuinielonProspects.tsx",
           "anchor": "QuinielonProspects"
         },
@@ -1223,7 +1229,6 @@
       ],
       "tests": [
         "tests/quinielon-decision.test.ts",
-        "tests/quinielon-prospects.test.ts",
         "tests/quinielon-history-advisor.test.ts"
       ],
       "rules": [
@@ -1242,6 +1247,110 @@
       "docs": [
         "docs/agentic/selective-play-and-loto-history.md",
         "docs/agentic/quinielon-full-history-conditions.md"
+      ]
+    },
+    {
+      "id": "static-hosting",
+      "title": "Alojamiento estático gratuito",
+      "status": "support",
+      "owner": "ingeniero-software",
+      "summary": "Vercel Other publica solo out, sin funciones ni middleware; navegador consulta JSON público y revalida por contenido. Build bloqueado ante artefactos de servidor.",
+      "sources": [
+        {
+          "path": "lib/static-reader.ts",
+          "anchor": "createStaticReader"
+        },
+        {
+          "path": "lib/app-fetch.ts",
+          "anchor": "appFetch"
+        },
+        {
+          "path": "lib/public-portfolio-schema.ts",
+          "anchor": "kinoPublicIndexSchema"
+        },
+        {
+          "path": "scripts/build-static.ts",
+          "anchor": "buildStatic"
+        },
+        {
+          "path": "scripts/static-fixture-server.ts",
+          "anchor": "Test infrastructure only"
+        },
+        {
+          "path": "scripts/run-e2e.ts",
+          "anchor": "--static"
+        },
+        {
+          "path": "scripts/e2e-server.ts",
+          "anchor": "serverArgs"
+        },
+        {
+          "path": "scripts/check-static-output.ts",
+          "anchor": "checkStaticOutput"
+        },
+        {
+          "path": "vercel.json",
+          "anchor": "outputDirectory"
+        },
+        {
+          "path": "scripts/ignore-data-deployment.mjs",
+          "anchor": "shouldSkipDeployment"
+        }
+      ],
+      "tests": [
+        "tests/static-reader.test.ts",
+        "tests/client-resource-cache.test.ts",
+        "tests/portfolio-index.test.ts",
+        "tests/static-output.test.ts",
+        "tests/ignore-data-deployment.test.ts"
+      ],
+      "rules": [
+        "worker",
+        "history",
+        "temporal",
+        "release"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/static-hosting.md",
+        "docs/agentic/browser-verification.md",
+        "docs/agentic/vercel-low-consumption.md"
+      ]
+    },
+    {
+      "id": "repository-cleanup",
+      "title": "Limpieza de código sin consumidores",
+      "status": "support",
+      "owner": "ingeniero-software",
+      "summary": "Retira vistas/parsers/tipos de productos sin datos, escritura archivada ±1 y ranking sustituido; conserva algoritmos vigentes, esquemas históricos, herramientas registradas y datos.",
+      "sources": [
+        {
+          "path": "components/LaPrimeraDashboard.tsx",
+          "anchor": "LaPrimeraDashboard"
+        },
+        {
+          "path": "lib/remote-la-primera.ts",
+          "anchor": "fetchLaPrimeraResultsSince"
+        },
+        {
+          "path": "lib/data.ts",
+          "anchor": "readStoredResultsText"
+        }
+      ],
+      "tests": [
+        "tests/remote-la-primera.test.ts",
+        "tests/data-validation.test.ts",
+        "tests/super-kino-neighbor.test.ts"
+      ],
+      "rules": [
+        "history",
+        "worker",
+        "validation",
+        "reproducibility"
+      ],
+      "entrypoints": [],
+      "docs": [
+        "docs/agentic/repository-cleanup.md"
       ]
     }
   ]

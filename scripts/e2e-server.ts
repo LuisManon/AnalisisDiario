@@ -4,7 +4,7 @@ import os from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { buildPublicPortfolioIndexes } from "../lib/portfolio-index.ts";
+import { buildPublicKinoIndex } from "../lib/portfolio-index.ts";
 import { kinoSnapshotSchema, kinoResultsSchema } from "../lib/super-kino.ts";
 import { kinoNeighborSchema } from "../lib/super-kino-neighbor.ts";
 import { kinoV14Fixture } from "../tests/helpers/kino-v14-fixture.ts";
@@ -24,8 +24,9 @@ files[`data/super-kino-portfolios/${ranked.targetDate}.json`] = ranked;
 files["data/super-kino-portfolios/index.json"] = [ranked.targetDate, ...(files["data/super-kino-portfolios/index.json"] as string[])];
 const kino = [ranked, ...["2026-11-25", "2026-11-24"].map(date => kinoSnapshotSchema.parse(files[`data/super-kino-portfolios/${date}.json`]))];
 const neighbor = ["2026-11-25", "2026-11-24"].map(date => kinoNeighborSchema.parse(files[`data/super-kino-neighbor-portfolios/${date}.json`]));
-const indexes = buildPublicPortfolioIndexes(kino, neighbor, kinoResultsSchema.parse(files["data/super-kino-results.json"]), "2026-11-18");
-files["data/public-portfolios/kino.json"] = indexes.kino; files["data/public-portfolios/neighbor.json"] = indexes.neighbor;
+files["data/public-portfolios/kino.json"] = buildPublicKinoIndex(kino, kinoResultsSchema.parse(files["data/super-kino-results.json"]));
+// Archived fixture only; retired indexes are never published by the application.
+files["data/public-portfolios/neighbor.json"] = { version: 1, sourceVersion: "0".repeat(64), startDate: "2026-11-18", snapshots: neighbor.map(snapshot => ({ targetDate: snapshot.targetDate, playCount: snapshot.plays.length, prizeSummary: snapshot.prizeSummary })) };
 for (const [name, data] of Object.entries(files)) {
   if (!/^data\/[a-z0-9/-]+\.json$/.test(name) || name.includes("..")) throw new Error("Ruta de fixture inválida.");
   const destination = path.join(root, name); await fs.mkdir(path.dirname(destination), { recursive: true });
@@ -36,7 +37,10 @@ await fs.copyFile(path.join(project, "package.json"), path.join(root, "package.j
 for (const name of [".next", "node_modules", "public"]) await fs.symlink(path.join(project, name), path.join(root, name), "dir");
 const hashes = async () => Object.fromEntries(await Promise.all(Object.keys(files).map(async file => [file, createHash("sha256").update(await fs.readFile(path.join(root, file))).digest("hex")])));
 const before = await hashes();
-const child = spawn(process.execPath, [path.join(project, "node_modules/next/dist/bin/next"), "start", root, "-H", "127.0.0.1", "-p", "3185"], { cwd: root, env: fixtureEnvironment(root, path.join(project, "tests/e2e/support/clock.cjs")), stdio: "inherit" });
+const serverArgs = process.env.E2E_STATIC === "1"
+  ? [path.join(project, "scripts/static-fixture-server.ts"), root, path.join(project, "out")]
+  : [path.join(project, "node_modules/next/dist/bin/next"), "start", root, "-H", "127.0.0.1", "-p", "3185"];
+const child = spawn(process.execPath, serverArgs, { cwd: root, env: fixtureEnvironment(root, path.join(project, "tests/e2e/support/clock.cjs")), stdio: "inherit" });
 let stopping = false;
 const stop = () => { if (!stopping) { stopping = true; child.kill("SIGTERM"); } };
 process.on("SIGTERM", stop); process.on("SIGINT", stop);
