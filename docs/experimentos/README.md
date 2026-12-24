@@ -40,3 +40,25 @@ Los informes originales conservan parámetros, presupuestos, cortes, referencias
 - [Selección sin patrones V1](super-kino/seleccion-sin-patrones-v1/README.md). 60,000 sorteos sintéticos, tres pares de carteras de 200 jugadas; no alcanza el criterio de mejora frente a V13.3. Cerrado sin adopción; conserva fuentes, carteras y resultados.
 
 - [V14: ranking histórico, rangos y rotación](super-kino/ranking-rangos-v14/PROTOCOLO.md). Regla de reemplazo solicitada por el usuario, 200 combinaciones dinámicas de 10; inicio prospectivo 08/12/2026, sin superioridad predictiva demostrada ni reconstrucción histórica.
+
+- [Cuotas de concentración V14](super-kino/cuotas-v14/README.md). 70 fechas y diez rotaciones. Diversificar cubrió más días con 6+, concentrar acumuló más jugadas de 6+. Piloto sin activación.
+
+- [Rentabilidad híbrida 100/60/40](super-kino/hibrida-100-60-40/README.md). 70 fechas, diez rotaciones. ROI medio −38,57% frente a −35,45% de V14. Sin adopción.
+
+- [Presupuesto V14](super-kino/presupuesto-v14/README.md). Cinco tamaños, 70 sorteos, diez rotaciones. Menor pérdida absoluta y menor cobertura al recortar, sin mejora porcentual demostrada.
+
+- [Calor 84 V1](super-kino/calor-84-v1/README.md). Dos carteras experimentales por rangos. Tres nueves en rotaciones distintas de la equilibrada y ningún diez. Piloto sin superioridad demostrada ni activación.
+
+- [B1–B4](super-kino/b1-b4-v1/README.md). Siete millones de sorteos uniformes y 70 fechas. B2 lideró sorteos 9+, B3 dieces simulados, B1 nueves históricos. Sin superioridad demostrada ni activación.
+
+- [V14 frente a B1 y B2](super-kino/v14-b1-b2/README.md). Misma secuencia de siete millones de sorteos. B2 encabezó la simulación y B1 los nueves históricos. V14 y B1 prácticamente empatan en ROI histórico. Sin cambio operativo.
+
+- [Límites B2](super-kino/b2-limites-v1/README.md). Límites 3–6 sobre siete millones de sorteos y 70 fechas. Margen máximo de mejora de 9+ frente a cuatro inferior a 0,196 por millón en esperanza uniforme. Sin adopción.
+
+- [Uniformidad y dependencia de Kino 80/84](super-kino/azar-80-84-v1/README.md). 434 sorteos y 28 contrastes. Sin anomalías significativas en frecuencias, parejas, tríos ni secuencia. Sin señal para adopción.
+
+- [B2 con rezago de diez sorteos](super-kino/b2-rezago10-v1/README.md). Dos o tres números del décimo anterior por jugada. ROI medio −51,37%, sin nueves ni dieces en diez rotaciones. Cerrado sin adopción.
+
+- [B2 con exposición reforzada](super-kino/b2-exposicion10-v1/README.md). Un diez retrospectivo en la rotación original del 22/12. Nueve rotaciones deficitarias. Sin adopción ni validación independiente.
+
+- [B2 frente a B2+10](super-kino/b2-duelo-v1/README.md). B2 elegida como referencia, seis sorteos adicionales con 9+ por millón en la simulación. Sin ventaja demostrada ni activación.

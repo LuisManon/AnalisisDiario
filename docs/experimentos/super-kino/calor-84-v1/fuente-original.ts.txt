@@ -1,0 +1,95 @@
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
+import { readFileSync,writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+enterExperimentWorkspace();
+const draws:[string,number[]][]=JSON.parse(readFileSync("draws.json","utf8"));
+assert.equal(draws.length,434);
+const universe=(date:string)=>date<"2026-09-15"?80:84;
+draws.forEach(([date,balls],i)=>{
+  assert.ok(!i||date>draws[i-1][0]);
+  assert.ok(balls.length===20&&new Set(balls).size===20&&balls.every(n=>Number.isInteger(n)&&n>=1&&n<=universe(date)));
+});
+const numbers=Array.from({length:84},(_,i)=>i+1);
+const band=(n:number)=>Math.floor((n-1)/12);
+function heat(date:string){
+  return Array.from({length:7},(_,id)=>{
+    let observed=0,expected=0,variance=0;
+    for(const [day,balls] of draws){
+      if(day>=date) break;
+      const N=universe(day),p=Math.min(12,N-id*12)/N;
+      observed+=balls.filter(n=>band(n)===id).length;
+      expected+=20*p;
+      variance+=20*p*(1-p)*(N-20)/(N-1);
+    }
+    return {id,observed,expected,z:(observed-expected)/Math.sqrt(variance)};
+  }).sort((a,b)=>b.z-a.z||a.id-b.id);
+}
+function randomFor(seed: string) {
+  let state = 2166136261;
+  for (const c of seed) state = Math.imul(state ^ c.charCodeAt(0),16777619);
+  return () => { state = (state + 0x6d2b79f5) >>> 0; let value = Math.imul(state ^ (state >>> 15),state | 1); value ^= value + Math.imul(value ^ (value >>> 7),value | 61); return ((value ^ (value >>> 14)) >>> 0) / 4294967296; };
+}
+function make(date:string,seed:number,balanced:boolean,ranking:ReturnType<typeof heat>){
+  const random=randomFor("calor84/"+date+"/"+seed);
+  function shuffle(pool:number[]){
+    const a=pool.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+  const top=ranking.slice(0,3).map(r=>r.id);
+  const hot=(n:number)=>top.includes(band(n));
+  const order=shuffle(numbers),tickets:number[][]=[];
+  const used=numbers.map(()=>[] as number[]);
+  const counts=new Uint8Array(200);
+  const valid=(ticket:number[])=>{
+    counts.fill(0);
+    for(const n of ticket) for(const i of used[n-1]) if(++counts[i]>4) return false;
+    return true;
+  };
+  for(let block=0;block<(balanced?25:200);block++){
+    const pool=balanced?order.filter((_,i)=>(i-4*block+168)%84>=4):numbers;
+    const h=pool.filter(hot),c=pool.filter(n=>!hot(n));
+    for(let attempt=0;;attempt++){
+      assert.ok(attempt<20000);
+      const a=shuffle(h),b=shuffle(c);
+      const batch=Array.from({length:balanced?4:1},()=>a.splice(0,6).concat(b.splice(0,4)));
+      if(balanced){
+        const rest=shuffle(a.concat(b));
+        while(rest.length) batch.push(rest.splice(0,10));
+        assert.equal(new Set(batch.flat()).size,80);
+      }
+      if(!batch.every(valid)) continue;
+      for(const t of batch){
+        assert.equal(new Set(t).size,10);
+        for(const n of t) used[n-1].push(tickets.length);
+        tickets.push(t.sort((x,y)=>x-y));
+      }
+      break;
+    }
+  }
+  assert.equal(tickets.length,200);
+  if(balanced) assert.ok(used.every(a=>a.length===23||a.length===24));
+  return tickets;
+}
+const hash=(p:string|URL)=>createHash("sha256").update(readFileSync(p)).digest("hex");
+const meta={node:process.version,code:hash(new URL(import.meta.url)),data:hash("draws.json"),protocol:hash("PROTOCOLO.md")};
+const target="2026-12-24",ranking=heat(target);
+assert.equal(draws.at(-1)?.[0],"2026-12-23");
+const save=(name:string,value:unknown)=>writeFileSync("experiments/"+name+".json",JSON.stringify(value),{flag:"wx"});
+save("carteras-241226",{meta,target,ranking,hot:make(target,0,false,ranking),balanced:make(target,0,true,ranking)});
+const results=[];
+for(const [date,balls] of draws.slice(-70)){
+  const ranks=heat(date);
+  for(let seed=0;seed<10;seed++) for(const balanced of [false,true]){
+    const tickets=make(date,seed,balanced,ranks);
+    const hits=Array<number>(11).fill(0);
+    for(const t of tickets) hits[t.filter(n=>balls.includes(n)).length]++;
+    const gross=hits.reduce((sum,count,k)=>sum+count*[80,0,0,0,0,60,300,1000,10000,200000,25000000][k],0);
+    results.push({date,seed,balanced,hits,gross});
+  }
+}
+save("calor-241226",{meta,results});

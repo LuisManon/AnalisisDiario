@@ -1,0 +1,208 @@
+import { rank, build } from "./kino-retro-model.ts";
+import { enterExperimentWorkspace } from "./experiment-workspace.cjs";
+import { readFileSync,writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+enterExperimentWorkspace();
+const draws:[string,number[]][]=JSON.parse(readFileSync("draws.json","utf8"));
+assert.equal(draws.length,434);
+const universe=(date:string)=>date<"2026-09-15"?80:84;
+draws.forEach(([date,balls],i)=>{
+  assert.ok(!i||date>draws[i-1][0]);
+  assert.ok(balls.length===20&&new Set(balls).size===20&&balls.every(n=>Number.isInteger(n)&&n>=1&&n<=universe(date)));
+});
+const numbers=Array.from({length:84},(_,i)=>i+1);
+const band=(n:number)=>Math.floor((n-1)/12);
+function heat(date:string){
+  return Array.from({length:7},(_,id)=>{
+    let observed=0,expected=0,variance=0;
+    for(const [day,balls] of draws){
+      if(day>=date) break;
+      const N=universe(day),p=Math.min(12,N-id*12)/N;
+      observed+=balls.filter(n=>band(n)===id).length;
+      expected+=20*p;
+      variance+=20*p*(1-p)*(N-20)/(N-1);
+    }
+    return {id,observed,expected,z:(observed-expected)/Math.sqrt(variance)};
+  }).sort((a,b)=>b.z-a.z||a.id-b.id);
+}
+function randomFor(seed: string) {
+  let state = 2166136261;
+  for (const c of seed) state = Math.imul(state ^ c.charCodeAt(0),16777619);
+  return () => { state = (state + 0x6d2b79f5) >>> 0; let value = Math.imul(state ^ (state >>> 15),state | 1); value ^= value + Math.imul(value ^ (value >>> 7),value | 61); return ((value ^ (value >>> 14)) >>> 0) / 4294967296; };
+}
+function make(date:string,seed:number,balanced:boolean,ranking:ReturnType<typeof heat>,mode=1,limit=4){
+  const random=randomFor("calor84/"+date+"/"+seed);
+  function shuffle(pool:number[]){
+    const a=pool.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+  const top=ranking.slice(0,3).map(r=>r.id);
+  const hot=(n:number)=>top.includes(band(n));
+  const order=shuffle(numbers),tickets:number[][]=[];
+  const used=numbers.map(()=>[] as number[]);
+  const counts=new Uint8Array(200);
+  let penalty=0;
+  const valid=(ticket:number[])=>{
+    counts.fill(0);
+    for(const n of ticket) for(const i of used[n-1]) {
+      const k=++counts[i];
+      if(k>limit) return false;
+      if(k>=3) penalty+=k===3?1:3;
+    }
+    return true;
+  };
+  function repair(batch:number[][]){
+    function conflicts(t:number[]){
+      counts.fill(0);
+      let bad=0;
+      for(const n of t) for(const i of used[n-1]) if(++counts[i]>limit) bad++;
+      return bad;
+    }
+    const costs=batch.map(conflicts);
+    for(let step=0;step<1600;step++){
+      const i=costs.findIndex(v=>v>0);
+      if(i<0) return true;
+      const j=(i+1+Math.floor(random()*7))%8;
+      const x=Math.floor(random()*10),y=Math.floor(random()*10);
+      const swap=()=>{[batch[i][x],batch[j][y]]=[batch[j][y],batch[i][x]];};
+      swap();
+      const u=conflicts(batch[i]),v=conflicts(batch[j]);
+      if(u+v<=costs[i]+costs[j]){costs[i]=u;costs[j]=v;}
+      else swap();
+    }
+    return false;
+  }
+  for(let block=0;block<(balanced?25:200);block++){
+    const pool=balanced?order.filter((_,i)=>(i-4*block+168)%84>=4):numbers;
+    const h=pool.filter(hot),c=pool.filter(n=>!hot(n));
+    let best:number[][]=[],score=Infinity,validCount=0;
+    for(let attempt=0;;attempt++){
+      assert.ok(attempt<20000);
+      let batch:number[][]=[];
+      if(mode===2||mode===4){
+        const rest=shuffle(pool);
+        while(rest.length) batch.push(rest.splice(0,10));
+      }else{
+        const a=shuffle(h),b=shuffle(c);
+        const quota=mode===3?(ranking[0].z<1?4:ranking[0].z<1.5?5:6):6;
+        batch=Array.from({length:balanced?4:1},()=>a.splice(0,quota).concat(b.splice(0,10-quota)));
+        if(balanced){
+          const rest=shuffle(a.concat(b));
+          while(rest.length) batch.push(rest.splice(0,10));
+        }
+      }
+      if(limit===3&&!repair(batch)) continue;
+      penalty=0;
+      if(!batch.every(valid)) continue;
+      if(penalty<score){best=batch;score=penalty;}
+      if(++validCount<(mode===4?8:1)) continue;
+      if(balanced) assert.equal(new Set(best.flat()).size,80);
+      for(const t of best){
+        assert.equal(new Set(t).size,10);
+        for(const n of t) used[n-1].push(tickets.length);
+        tickets.push(t.sort((x,y)=>x-y));
+      }
+      break;
+    }
+  }
+  assert.equal(tickets.length,200);
+  if(balanced) assert.ok(used.every(a=>a.length===23||a.length===24));
+  return tickets;
+}
+const hash=(p:string|URL)=>createHash("sha256").update(readFileSync(p)).digest("hex");
+const replay=process.argv[2]==="--v14";
+const limits=process.argv[2]==="--limits";
+const compare=limits||replay||process.argv[2]==="--compare";
+const meta={node:process.version,code:hash(new URL(import.meta.url)),data:hash("draws.json"),model:hash(new URL("./kino-retro-model.ts",import.meta.url)),ranking:hash(new URL("../lib/kino-ranked-ranges.ts",import.meta.url)),protocol:hash(limits?"limits.md":replay?"v14b.md":compare?"b14.md":"PROTOCOLO.md")};
+const target="2026-12-24",ranking=heat(target);
+assert.equal(draws.at(-1)?.[0],"2026-12-23");
+const save=(name:string,value:unknown)=>writeFileSync("experiments/"+name+".json",JSON.stringify(value),{flag:"wx"});
+if(!compare){
+save("carteras-241226",{meta,target,ranking,hot:make(target,0,false,ranking),balanced:make(target,0,true,ranking)});
+const results=[];
+for(const [date,balls] of draws.slice(-70)){
+  const ranks=heat(date);
+  for(let seed=0;seed<10;seed++) for(const balanced of [false,true]){
+    const tickets=make(date,seed,balanced,ranks);
+    const hits=Array<number>(11).fill(0);
+    for(const t of tickets) hits[t.filter(n=>balls.includes(n)).length]++;
+    const gross=hits.reduce((sum,count,k)=>sum+count*[80,0,0,0,0,60,300,1000,10000,200000,25000000][k],0);
+    results.push({date,seed,balanced,hits,gross});
+  }
+}
+save("calor-241226",{meta,results});
+}
+if(compare){
+  let a=241226,b=840020,c=104729,d=314159;
+  function next(){
+    const t=(a+b+d)|0;
+    d=(d+1)|0;
+    a=b^(b>>>9);
+    b=(c+(c<<3))|0;
+    c=(((c<<21)|(c>>>11))+t)|0;
+    return t>>>0;
+  }
+  for(let i=0;i<32;i++) next();
+  const deck=Uint8Array.from({length:84},(_,i)=>i);
+  function count(x:number){
+    x-=(x>>>1)&0x55555555;
+    x=(x&0x33333333)+((x>>>2)&0x33333333);
+    return (((x+(x>>>4))&0x0f0f0f0f)*0x01010101)>>>24;
+  }
+  const records=[];
+  for(const [date,balls] of draws.slice(-70)){
+    const ranks=heat(date);
+    const model=replay?rank(draws.filter(([day])=>day>="2026-09-15"&&day<date).reverse().map(([day,numbers])=>({date:day,numbers}))):null;
+    for(let seed=0;seed<10;seed++){
+      const portfolios=limits?[3,4,5,6].map(cap=>make(date,seed,true,ranks,2,cap)):(replay?[1,2]:[1,2,3,4]).map(mode=>make(date,seed,true,ranks,mode));
+      if(model) portfolios.push(build(model,"ranked-ranges-v14/"+date+(seed?"/"+seed:""),6));
+      const codes=new Int32Array(600*portfolios.length);
+      portfolios.flat().forEach((ticket,i)=>{
+        for(const n of ticket) codes[3*i+((n-1)>>>5)]|=1<<((n-1)&31);
+      });
+      const overlaps=limits?portfolios.map((_,m)=>{
+        const bins=Array<number>(11).fill(0);
+        for(let i=m*600;i<(m+1)*600;i+=3) for(let j=m*600;j<i;j+=3){
+          const k=count(codes[i]&codes[j])+count(codes[i+1]&codes[j+1])+count(codes[i+2]&codes[j+2]);
+          assert.ok(k<=m+3);
+          bins[k]++;
+        }
+        return bins;
+      }):undefined;
+      const hist=portfolios.map(tickets=>{
+        const hits=Array<number>(11).fill(0);
+        for(const t of tickets) hits[t.filter(n=>balls.includes(n)).length]++;
+        return hits;
+      });
+      const freq=new Uint32Array(11*portfolios.length),events=new Uint32Array(1<<portfolios.length);
+      for(let run=0;run<10000;run++){
+        let x=0,y=0,z=0;
+        for(let i=0;i<20;i++){
+          const j=i+Math.floor(next()/4294967296*(84-i)),v=deck[j];
+          deck[j]=deck[i];deck[i]=v;
+          if(v<32)x|=1<<v;
+          else if(v<64)y|=1<<(v-32);
+          else z|=1<<(v-64);
+        }
+        let mask=0;
+        for(let m=0;m<portfolios.length;m++){
+          for(let i=m*600;i<(m+1)*600;i+=3){
+            const k=count(x&codes[i])+count(y&codes[i+1])+count(z&codes[i+2]);
+            freq[m*11+k]++;
+            if(k>=9) mask|=1<<m;
+            if(run===0) assert.equal(k,portfolios[m][i/3-m*200].filter(n=>deck.subarray(0,20).includes(n-1)).length);
+          }
+        }
+        events[mask]++;
+      }
+      records.push({date,seed,hist,overlaps,freq:Array.from(freq),events:Array.from(events)});
+    }
+    if(records.length%100===0) console.log(records.length*10000);
+  }
+  save(limits?"limits-241226":replay?"v14b-241226":"b14-241226",{meta,records});
+}
