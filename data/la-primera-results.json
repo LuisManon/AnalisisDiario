@@ -9,6 +9,13 @@
     "provisionalSource": "https://labanca.do/loterias/la-primera/quinielon-dia/2026-12-24/"
   },
   {
+    "date": "2026-12-24",
+    "session": "noche",
+    "number": 31,
+    "source": "https://labanca.do/loterias/la-primera/quinielon-noche/2026-12-24/",
+    "verification": "provisional"
+  },
+  {
     "date": "2026-12-23",
     "session": "dia",
     "number": 96,
