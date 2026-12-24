@@ -436,7 +436,7 @@
       "title": "Carteras, premios y calendario Kino",
       "status": "active",
       "owner": "ingeniero-software",
-      "summary": "Carteras versionadas; V14 prospectiva con ranking, concentración por rangos y rotación dinámica de 200 combinaciones, preservando emisiones y premios históricos.",
+      "summary": "Carteras versionadas; V15 B2 pura desde 24/12/2026, 200 combinaciones sin ranking individual, preservando emisiones y premios históricos.",
       "sources": [
         {
           "path": "lib/super-kino.ts",
@@ -455,6 +455,10 @@
           "anchor": "function download"
         },
         {
+          "path": "lib/kino-b2.ts",
+          "anchor": "buildB2"
+        },
+        {
           "path": "lib/kino-ranked-ranges.ts",
           "anchor": "buildKinoRankedPortfolio"
         },
@@ -468,6 +472,7 @@
         "tests/kino-recorded-result.test.ts",
         "tests/portfolio-index.test.ts",
         "tests/storage-concurrency.test.ts",
+        "tests/kino-b2.test.ts",
         "tests/kino-ranked-ranges.test.ts"
       ],
       "rules": [

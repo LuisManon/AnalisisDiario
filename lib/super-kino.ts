@@ -1,3 +1,4 @@
+import { KINO_V15_START, buildB2, b2Seed } from "./kino-b2.ts";
 import { z } from "zod";
 import { uniqueHistory } from "./validation.ts";
 import { buildKinoV133Numbers } from "./super-kino-v133.ts";
@@ -20,6 +21,7 @@ export function kinoStrategyVersionForDate(targetDate:string) {
   return targetDate>=KINO_STRATEGIC_EXCLUSION_START&&targetDate<KINO_V12_START?KINO_STRATEGY_VERSION:undefined;
 }
 export function kinoAlgorithmForDate(targetDate: string) {
+  if (targetDate >= KINO_V15_START) return "kino-v15" as const;
   if (targetDate >= KINO_V14_START) return "kino-v14" as const;
   if (targetDate >= KINO_V133_START) return "kino-v13.3" as const;
   if (targetDate >= KINO_V12_START) return "kino-v12" as const;
@@ -923,7 +925,8 @@ type KinoAwardPortfolio = { targetDate: string; plays: KinoPlay[]; prizes: { hit
 export const kinoSnapshotSchema = z.object({
   targetDate: z.iso.date(), generatedAt: z.iso.datetime(),
   analysisFrom: z.iso.date(), analysisTo: z.iso.date(), sampleSize: z.number().int().positive(),
-  algorithm: z.enum(["kino-v2", "kino-v3", "kino-v4", "kino-v5", "kino-v7", "kino-v8", "kino-v9", "kino-v9.1", "kino-v9.3", "kino-v9.4", "kino-v10", "kino-v12", "kino-v13.3", "kino-v14"]),
+  algorithm: z.enum(["kino-v2", "kino-v3", "kino-v4", "kino-v5", "kino-v7", "kino-v8", "kino-v9", "kino-v9.1", "kino-v9.3", "kino-v9.4", "kino-v10", "kino-v12", "kino-v13.3", "kino-v14", "kino-v15"]),
+  b2Seed: z.string().optional(),
   rankingModel: kinoRankedModelSchema.optional(),
   strategyVersion:z.literal(KINO_STRATEGY_VERSION).optional(),
   delayCutoff: z.iso.date().optional(),
@@ -960,7 +963,17 @@ export const kinoSnapshotSchema = z.object({
   const deadline = new Date(`${snapshot.targetDate}T${new Date(`${snapshot.targetDate}T12:00:00Z`).getUTCDay() === 0 ? "15" : "20"}:55:00-04:00`);
   if (new Date(snapshot.generatedAt) >= deadline) ctx.addIssue({code: "custom", message: "No se admiten jugadas creadas después del cierre."});
   if (snapshot.algorithm !== "kino-v14" && snapshot.rankingModel) ctx.addIssue({ code: "custom", message: "El ranking V14 no puede atribuirse a una cartera histórica." });
-  if (snapshot.algorithm === "kino-v14") {
+  if (snapshot.algorithm !== "kino-v15" && snapshot.b2Seed !== undefined) ctx.addIssue({code:"custom",message:"Semilla B2 fuera de V15."});
+  if (snapshot.algorithm === "kino-v15") {
+    const invalid = (message:string)=>ctx.addIssue({code:"custom",message});
+    if (snapshot.targetDate<KINO_V15_START || snapshot.b2Seed!==b2Seed(snapshot.targetDate)) invalid("Fecha o semilla V15 inválida.");
+    if (snapshot.plays.length!==200 || snapshot.plays.some((p,i)=>p.id!==i+1 || p.profile!=="exploratoria" || p.quickHot!==undefined || p.hot!==0 || p.middle!==10 || p.cold!==0)) invalid("V15 requiere 200 jugadas sin clasificación térmica.");
+    if (snapshot.excludedByDelay?.length || snapshot.coverageBlend || snapshot.hybridPlan || snapshot.rangeModel || snapshot.strategyVersion || snapshot.delayCutoff || snapshot.quickHotNumbers || snapshot.persistentTopNumbers || snapshot.portfolioPlan || snapshot.recoveryNumbers || snapshot.recoveryPlayCount!==undefined || snapshot.concentrationPlayCount!==undefined || snapshot.minimumGlobalAppearances!==undefined || snapshot.maximumDaysWithoutAppearance!==undefined) invalid("V15 no admite filtros ni refuerzos.");
+    const exposure=Array<number>(84).fill(0);
+    for(const play of snapshot.plays) for(const number of play.numbers) exposure[number-1]++;
+    if (!snapshot.coverageExposure || exposure.some((count,i)=>(count!==23 && count!==24)||count!==snapshot.coverageExposure?.[i])) invalid("La exposición B2 debe ser de 23 o 24 por número.");
+    if (snapshot.plays.length===200 && snapshot.plays.some((play,i)=>snapshot.plays.slice(i+1).some(other=>overlapKinoPlays(play,other)>4))) invalid("V15 admite como máximo cuatro números compartidos.");
+  } else if (snapshot.algorithm === "kino-v14") {
     const invalid = (message: string) => ctx.addIssue({ code: "custom", message });
     const model = snapshot.rankingModel;
     if (!model) invalid("Falta el ranking guardado de V14.");
@@ -1058,6 +1071,13 @@ export const kinoSnapshotSchema = z.object({
 export type KinoSnapshot = z.infer<typeof kinoSnapshotSchema>;
 
 export function formatKinoPortfolioText(snapshot: KinoSnapshot) {
+  if (snapshot.algorithm==="kino-v15") return [
+    "SUPER KINO TV · 200 JUGADAS EXPLORATORIAS",
+    `Sorteo: ${snapshot.targetDate}`,
+    "V15 · B2 pura · 84 números · 23 o 24 apariciones por número · máximo 4 compartidos",
+    `Semilla: ${snapshot.b2Seed}`, "",
+    ...snapshot.plays.map(p=>String(p.id).padStart(3,"0")+" [V15 B2] "+p.numbers.map(n=>String(n).padStart(2,"0")).join(" "))
+  ].join("\n");
   const quickNumbers = snapshot.quickHotNumbers?.map(item => `${String(item.number).padStart(2,"0")} (${item.averageInterval.toFixed(2)})`).join(", ") ?? "No aplica";
   const persistentAlgorithm = snapshot.algorithm === "kino-v9" || snapshot.algorithm === "kino-v9.1" || snapshot.algorithm === "kino-v9.3" || snapshot.algorithm === "kino-v9.4" || snapshot.algorithm === "kino-v10";
   const composition = snapshot.algorithm === "kino-v14"
@@ -1119,6 +1139,17 @@ export function getKinoStaleNumbers(draws: KinoDraw[], targetDate: string) {
 
 function buildKinoSnapshotForAlgorithm(draws: KinoDraw[], targetDate: string, now:Date, forcedAlgorithm?:"kino-v9.4"|"kino-v10"): KinoSnapshot {
   const algorithm = forcedAlgorithm??kinoAlgorithmForDate(targetDate);
+  if (algorithm === "kino-v15") {
+    const prior=draws.filter(d=>d.date>=KINO_ANALYSIS_START && d.date<targetDate).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!prior.length) throw new Error("Falta la referencia histórica anterior al sorteo.");
+    const {tickets,exposure}=buildB2(targetDate);
+    return kinoSnapshotSchema.parse({
+      algorithm,targetDate,generatedAt:now.toISOString(),analysisFrom:prior[0].date,
+      analysisTo:prior[prior.length-1].date,sampleSize:prior.length,prizes:kinoPrizes,
+      b2Seed:b2Seed(targetDate),coverageExposure:exposure,excludedByDelay:[],
+      plays:tickets.map((numbers,i)=>({id:i+1,profile:"exploratoria",numbers,hot:0,middle:10,cold:0}))
+    });
+  }
   if (algorithm === "kino-v14") return buildKinoRankedSnapshot(draws,targetDate,now);
   const availableSample=draws.filter(d => d.date >= KINO_ANALYSIS_START && d.date < targetDate).sort((a,b) => b.date.localeCompare(a.date));
   const sample = algorithm==="kino-v13.3"?availableSample:availableSample.slice(0,30);

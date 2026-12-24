@@ -5,9 +5,9 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { buildPublicKinoIndex } from "../lib/portfolio-index.ts";
-import { kinoSnapshotSchema, kinoResultsSchema } from "../lib/super-kino.ts";
+import { buildKinoSnapshot, kinoSnapshotSchema, kinoResultsSchema } from "../lib/super-kino.ts";
 import { kinoNeighborSchema } from "../lib/super-kino-neighbor.ts";
-import { kinoV14Fixture } from "../tests/helpers/kino-v14-fixture.ts";
+import { kinoV14Fixture, kinoV14History } from "../tests/helpers/kino-v14-fixture.ts";
 import { lotoFixture } from "../tests/helpers/loto-fixture.ts";
 import { artifactsDirectory, fixtureEnvironment } from "../tests/e2e/support/safety.ts";
 
@@ -20,9 +20,11 @@ const files: Record<string, unknown> = scenario.files;
 const olderLoto = { ...lotoFixture(), targetDate: "2026-11-21", targetDay: "sabado", generatedAt: "2026-11-20T12:37:00.000Z" };
 files["data/portfolio-history.json"] = [lotoFixture(), olderLoto];
 const ranked = kinoV14Fixture();
+const balanced = buildKinoSnapshot(kinoV14History(), "2026-12-24", new Date("2026-12-24T14:00:00Z"));
+files[`data/super-kino-portfolios/${balanced.targetDate}.json`] = balanced;
 files[`data/super-kino-portfolios/${ranked.targetDate}.json`] = ranked;
-files["data/super-kino-portfolios/index.json"] = [ranked.targetDate, ...(files["data/super-kino-portfolios/index.json"] as string[])];
-const kino = [ranked, ...["2026-11-25", "2026-11-24"].map(date => kinoSnapshotSchema.parse(files[`data/super-kino-portfolios/${date}.json`]))];
+files["data/super-kino-portfolios/index.json"] = [balanced.targetDate, ranked.targetDate, ...(files["data/super-kino-portfolios/index.json"] as string[])];
+const kino = [balanced, ranked, ...["2026-11-25", "2026-11-24"].map(date => kinoSnapshotSchema.parse(files[`data/super-kino-portfolios/${date}.json`]))];
 const neighbor = ["2026-11-25", "2026-11-24"].map(date => kinoNeighborSchema.parse(files[`data/super-kino-neighbor-portfolios/${date}.json`]));
 files["data/public-portfolios/kino.json"] = buildPublicKinoIndex(kino, kinoResultsSchema.parse(files["data/super-kino-results.json"]));
 // Archived fixture only; retired indexes are never published by the application.

@@ -41,7 +41,8 @@
     "lib/super-kino-v133.ts",
     "lib/loto-portfolio-view.ts",
     "lib/kino-ranked-ranges.ts",
-    "lib/quinielon-history-advisor.ts"
+    "lib/quinielon-history-advisor.ts",
+    "lib/kino-b2.ts"
   ],
   "protectedAlgorithms": {
     "lib/game.ts": {
@@ -87,7 +88,7 @@
       "function:evaluateVirtualTicket": "36ed453a9258af48affccb1b6452fa7f3d99833a13fc3c30eac9bfe816943f04"
     },
     "lib/super-kino.ts": {
-      "module": "d24ee21bc8c9028a0e23521d3912c7ab22ba46f304b53a7c4b2d920c443c52e1",
+      "module": "df179ec78e14e6eea96af038514e33a9d5be3af0c63cbbdfd1f1f3ce0261c952",
       "constant:KINO_OFFICIAL": "8a4f122238dd189900b3772ff466f06842474cdb4edf06610107a3695b8d6427",
       "constant:KINO_ANALYSIS_START": "918ad75fe37202c6d8e306f4019d5fea852e72fb75aae73cff50f3d1cd6e2e3a",
       "constant:KINO_CANDIDATE_START": "bf253a0ae8de03aa5d8511050196f1032ff74d2010f83e689b41c1bad94fea67",
@@ -100,7 +101,7 @@
       "constant:KINO_STRATEGIC_EXCLUSION_START": "dca4a87c4d36555251e4dfe2b41ed01549438ad85ca19d82e9afe5cbfe411dea",
       "constant:KINO_STRATEGY_VERSION": "082c8e935f18893217ea763c95d5fcc601d4e9bd099b5490a926356142e42ee3",
       "function:kinoStrategyVersionForDate": "0d0dc83b9c7f6ae60889e8630e7b58e6d7befab5e77ed131763c4dbca007a5d5",
-      "function:kinoAlgorithmForDate": "b4a834719151572183ffe6f7faf2b30374cd30560d620efcf4d5940fca6b2818",
+      "function:kinoAlgorithmForDate": "1907c6397e916b782f4931b5021f8ee23537557bf8ef265dad71f37fb64ad310",
       "constant:kinoDrawSchema": "100a180b01c7dfc33fab897278618199602c25241161073a1056350cd6929914",
       "constant:kinoResultsSchema": "d37da652672193ebabb8318e9e75e0130b87ab192af2d55cf194d09a72a13292",
       "constant:kinoPrizes": "d3ed137700c40a7bfc968cbbddc8c37bc753f9d56861a70360367fd6940d466e",
@@ -142,12 +143,12 @@
       "constant:kinoQuickHotSchema": "1394c725b8273c98a1aede31909fef29bdc2f885b62d6d8637f4be7e7019a683",
       "constant:kinoPrizeSummarySchema": "78b93e5c3dc4c8619748bc522670f9d1498b21aa1c0314846f7fd25d17c16c13",
       "constant:overlapKinoPlays": "404b9eb06817fd2c0ff7ebbb983de9517a6fa56188be63355b7e1e7968237e9c",
-      "constant:kinoSnapshotSchema": "65df921d75818a2efab4065442c91b8142c7e38e0551540add5dd057d552defc",
-      "function:formatKinoPortfolioText": "e984c303338bb42e4d9ebad8763a3781cb282701b8bcbd1b41e7577eb2219ba7",
+      "constant:kinoSnapshotSchema": "2782a69844c517e645ddecbca0df07789f5c0be94741ca04ee6ae047b370c2ff",
+      "function:formatKinoPortfolioText": "03ff4f6354fe60fbd26b6501f89c8c3bbf2431c9d7258bfa373d0004a4353add",
       "function:kinoOneMonthCutoff": "5fe7223010342be1f3530dbd96d1fe9f8658e446b7f375196235082756f7f577",
       "function:kinoNineDayCutoff": "31d0fc6e57f4d32c15fae9e82fe6ebc15618a3af25246bbcc56e227d9cab281f",
       "function:getKinoStaleNumbers": "a899ab9203612f3c723d3159d87ef09edc39359bd98bc5690a35a8919205a5cc",
-      "function:buildKinoSnapshotForAlgorithm": "94969a7218702411ffe31104e8bf6b71113f8b0487e4bd56d648408768d98339",
+      "function:buildKinoSnapshotForAlgorithm": "e841c937c0f6e7a8725c51910bb4dc0b86016a53b7412b5ec6099718baaa1114",
       "function:buildKinoSnapshot": "23f02b9e9a84df00e2dd7fcb477e406eb0fcd50bc039b91a480b4c02728c4c25",
       "function:buildKinoV94RetrospectiveSnapshot": "7df9e761f1525bbbccfee3a7eecb7db04d5763f6308a54dface2ad7407f4fd48",
       "function:buildKinoV10RetrospectiveSnapshot": "9f876b6c76f6a48f53c384a5c9071b2cf28fe1c77ea766e79d0f65b9241bb33a",
@@ -279,6 +280,13 @@
       "function:recurrentWindows": "eab64bcae0624e11bf907bb6adba31bdf445d7e1c54b8d94ab544637fbaacb1c",
       "function:crossRepeats": "e5d550ce2af75c94bb16447d0565b29f2dc8349ed3656c430464abb5319ecaab",
       "function:buildQuinielonHistoryAdvisor": "c731deb7cbfcbc010140039f9e882ffa8dab53dee4671e1bb916aba00471791e"
+    },
+    "lib/kino-b2.ts": {
+      "module": "66e8983b1bbc420607f117fa557197f30248928fda09b724b959893472f2be6f",
+      "constant:KINO_V15_START": "2555481c39ab507c460d2dd94ce43839b4aa27481cd0bafeb34db453b4ae9803",
+      "constant:b2Seed": "4da478237648f110ee412a7c2bf302485567d15a5a2de955d44d33d889cc4d45",
+      "function:shuffleFor": "b97605008564041e56918a463039d50c640b048ef75301f5754580ebc570bf86",
+      "function:buildB2": "0ac15e6115ddd5bc20213d85f0ce728cfbe1e841b17798d68ee6492ec85c9f61"
     }
   }
 }

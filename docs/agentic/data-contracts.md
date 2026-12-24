@@ -44,3 +44,9 @@ La cartera y sus índices no forman una transacción global. [check:data](../../
 [Ranking y rangos V14](../experimentos/super-kino/ranking-rangos-v14/PROTOCOLO.md) comienza el 08/12/2026 para nuevas carteras de 200 combinaciones de 10. Conserva ranking, factores, candidatos, rangos y semilla por fecha. No sustituye una emisión ya existente, ni convierte carteras V13.3 a V14. Cada reintento conserva el registro emitido, aunque cambie el historial disponible. Los lectores y premios siguen admitiendo las versiones anteriores y el archivo retirado ±1 conserva su contrato histórico.
 
 Desde el 24/12/2026, ±1 no participa en navegación, APIs ni planificación/publicación automática. Sus archivos e índices se conservan sin escrituras; ver [retirada](retired-kino-neighbor.md).
+
+## Kino V15 · B2 pura
+
+Desde el sorteo del 24/12/2026, 200 jugadas de diez con 68 números usados 24 veces y 16 usados 23 veces. Máximo cuatro coincidencias por pareja. Semilla calor84/AAAA-MM-DD/0, idéntica al control B2 del laboratorio. Se barajan los 84 números y se omiten cuatro de forma circular por bloque de ocho jugadas. Cada bloque se baraja hasta respetar el límite. Sin señal histórica ni refuerzo de diez sorteos. El historial solo identifica el período de referencia. Por compatibilidad los contadores hot/middle/cold guardan 0/10/0 como grupo neutral.
+
+La V14 del 24/12 se retiró antes del cierre por solicitud explícita. El original se conserva sin cambios en data/super-kino-archive/2026-12-24-v14.json, fuera del índice de carteras activas. Solo la V15 se evalúa para esa fecha. No hay reemplazo automático de emisiones existentes. Las versiones anteriores permanecen legibles.

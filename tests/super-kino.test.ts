@@ -31,7 +31,10 @@ test('saved portfolios accept legacy profiles and keep the current hybrid fully 
   assert.equal(snapshots[0].algorithm,kinoAlgorithmForDate(snapshots[0].targetDate));
   assert.equal(snapshots[0].plays.filter(play=>play.profile==='exploratoria').length,snapshots[0].plays.length);
   assert.equal(snapshots[0].plays.filter(play=>play.quickHot).length,0);
-  if(snapshots[0].algorithm==='kino-v14') {
+  if(snapshots[0].algorithm==='kino-v15') {
+    assert.equal(snapshots[0].coverageExposure?.filter(x=>x===24).length,68);
+    assert.equal(snapshots[0].plays.length,200);
+  } else if(snapshots[0].algorithm==='kino-v14') {
     assert.equal(snapshots[0].rankingModel?.targetDate,snapshots[0].targetDate);
     assert.equal(new Set(snapshots[0].rankingModel?.ranking.map(row=>row.number)).size,84);
     assert.equal(snapshots[0].plays.length,200);

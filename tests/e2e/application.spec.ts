@@ -284,3 +284,23 @@ test("unvisited areas make no requests and hidden Reparto stops polling without 
   await page.getByRole("tab", { name: "Reparto", exact: true }).click();
   await expect(number).toHaveAttribute("aria-pressed", "true");
 });
+
+test("V15 displays and downloads all saved B2 tickets without a ranking", async ({page,request})=>{
+  const response=await contractGet(request,"/api/super-kino/portfolio?date=2026-12-24");
+  expect(response.status()).toBe(200);
+  const snapshot=(await response.json()).current;
+  expect(snapshot.algorithm).toBe("kino-v15");
+  expect(snapshot.plays).toHaveLength(200);
+  if(staticMode) await page.clock.setFixedTime(new Date("2026-12-25T01:00:00Z"));
+  else await page.route("**/api/super-kino/portfolio?view=compact",route=>route.fulfill({json:{current:snapshot,latest:null,snapshots:[],waitingForResult:false}}));
+  await page.goto("/");
+  await page.getByRole("tab",{name:"Jugadas",exact:true}).click();
+  await expect(page.getByText(/V15 distribuye los 84 números/)).toBeVisible();
+  await expect(page.getByRole("region",{name:"Ranking guardado de Kino V14"})).toHaveCount(0);
+  const event=page.waitForEvent("download");
+  await page.getByRole("button",{name:/Descargar cartera/}).click();
+  const text=await fs.readFile((await (await event).path())!,"utf8");
+  expect(text.split("[V15 B2]")).toHaveLength(201);
+  for(const play of snapshot.plays) expect(text).toContain(play.numbers.map((n:number)=>String(n).padStart(2,"0")).join(" "));
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
+});
