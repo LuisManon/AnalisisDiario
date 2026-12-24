@@ -34,7 +34,7 @@ export function auditFeatureMap(input: unknown, repo: RepositoryView) {
     const text = repo.files.get(name); if (text === undefined) issues.push(`Archivo ausente: ${name}`); return text;
   };
   const source = (ref: z.infer<typeof reference>) => { const text = file(ref.path); if (text !== undefined && !text.includes(ref.anchor)) issues.push(`Ancla ausente: ${ref.path} :: ${ref.anchor}`); };
-  const test = (name: string) => { if (!/^tests\/.+\.test\.ts$/.test(name)) issues.push(`Referencia de prueba inválida: ${name}`); file(name); };
+  const test = (name: string) => { if (!/^tests\/(?:.+\.test\.ts|test_\w+\.py)$/.test(name)) issues.push(`Referencia de prueba inválida: ${name}`); file(name); };
   for (const skill of map.skills) { const text = file(skill.path); if (text !== undefined && !text.includes(`name: ${skill.id}\n`)) issues.push(`Skill no coincide: ${skill.id}`); }
   for (const skill of repo.skills) if (!map.skills.some(s => s.path === skill)) issues.push(`Skill sin revisar: ${skill}`);
   for (const skill of map.skills) if (!repo.skills.includes(skill.path)) issues.push(`Skill no inventariada: ${skill.path}`);
@@ -85,7 +85,7 @@ export async function checkFeatureMap(root = process.cwd()) {
   const manifest = JSON.parse(await fs.readFile(path.join(root, "docs/agentic/feature-map.json"), "utf8"));
   // Inventory file names without reading data payloads or environment/credential files.
   const paths = ["render.yaml", "vercel.json", "playwright.config.ts", ".nvmrc", "package-lock.json", "README.md", "AGENTS.md", "package.json", ...await list("docs"), ...await list("config"), ...routes, ...skillFiles, ...await list("lib"), ...await list("components"), ...await list("tests"), ...await list("scripts"), ...await list("public"), ...await list(".github/workflows"), "app/page.tsx", "eslint.config.mjs"];
-  for (const name of paths) if (/\.(?:md|jsonc?|ts|tsx|js|mjs|cjs|cts|yml|yaml|webmanifest)$/.test(name)) files.set(name, await fs.readFile(path.join(root, name), "utf8")); else files.set(name, "");
+  for (const name of paths) if (/\.(?:md|jsonc?|ts|tsx|js|mjs|cjs|cts|py|yml|yaml|webmanifest)$/.test(name)) files.set(name, await fs.readFile(path.join(root, name), "utf8")); else files.set(name, "");
   return auditFeatureMap(manifest, { files, routes, skills, documents: ["README.md", "AGENTS.md", ...managedDocs] });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

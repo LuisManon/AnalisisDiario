@@ -1,0 +1,71 @@
+name: Vercel Hobby monitor
+on:
+  schedule:
+    - cron: "17 3,9,15,21 * * *"
+  workflow_dispatch:
+    inputs:
+      test_mail:
+        type: boolean
+        description: Enviar un correo de prueba con los seis recursos
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: vercel-hobby-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main' && github.repository == 'LuisManon/AnalisisDiario'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/vercel_usage.py
+            tests/test_vercel_usage.py
+            .nvmrc
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+      - run: python3 -m unittest discover -s tests -p test_vercel_usage.py
+      - name: Check configuration
+        id: config
+        env:
+          READY: ${{ secrets.VERCEL_TOKEN != '' && secrets.GMAIL_USER != '' && secrets.GMAIL_APP_PASSWORD != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then
+            echo "::warning::Monitor inactivo. Configura VERCEL_TOKEN, GMAIL_USER y GMAIL_APP_PASSWORD en Actions."
+            if [ "${{ inputs.test_mail || false }}" = true ]; then exit 1; fi
+          fi
+      - name: Install pinned Vercel CLI
+        if: steps.config.outputs.ready == 'true'
+        working-directory: ${{ runner.temp }}
+        run: npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund vercel@69.10.0
+      - name: Read team usage
+        if: steps.config.outputs.ready == 'true'
+        working-directory: ${{ runner.temp }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TELEMETRY_DISABLED: "1"
+        run: |
+          umask 077
+          "$RUNNER_TEMP/cli/node_modules/.bin/vercel" billing usage --scope manonluis23-8867s-projects --token "$VERCEL_TOKEN" --json > usage.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          path: ${{ runner.temp }}/vercel-state.json
+          key: usage-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: usage-v1-
+      - name: Evaluate thresholds and deliver private alerts
+        if: steps.config.outputs.ready == 'true'
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          TEST_MAIL: ${{ inputs.test_mail || false }}
+        run: python3 scripts/vercel_usage.py

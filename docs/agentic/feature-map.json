@@ -1294,6 +1294,14 @@
           "anchor": "checkStaticOutput"
         },
         {
+          "path": ".github/workflows/vercel-usage.yml",
+          "anchor": "Vercel Hobby monitor"
+        },
+        {
+          "path": "scripts/vercel_usage.py",
+          "anchor": "def evaluate"
+        },
+        {
           "path": "vercel.json",
           "anchor": "outputDirectory"
         },
@@ -1307,6 +1315,7 @@
         "tests/client-resource-cache.test.ts",
         "tests/portfolio-index.test.ts",
         "tests/static-output.test.ts",
+        "tests/test_vercel_usage.py",
         "tests/ignore-data-deployment.test.ts"
       ],
       "rules": [

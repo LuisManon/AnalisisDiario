@@ -48,3 +48,11 @@ JS gzip inicial −14.4%. El intercambio por carga diferida es tres solicitudes 
 La fuente pública respondió a una consulta HEAD de solo lectura con `Access-Control-Allow-Origin: *`, ETag y `Cache-Control: max-age=300`. Esto confirma acceso cruzado, no puntualidad de cada publicación; se conservan los posibles retrasos de CDN/polling. No se consultó Usage autenticado ni se creó un despliegue de Vercel: no se afirma consumo mensual medido, reapertura de cuota o publicación remota.
 
 Referencias vigentes consultadas: [configuración Other y outputDirectory](https://vercel.com/docs/project-configuration/vercel-json), [caché de Vercel](https://vercel.com/docs/caching/cache-control-headers) y [límites de Hobby](https://vercel.com/docs/plans/hobby).
+
+## Alertas privadas de consumo
+
+El workflow vercel-usage.yml revisa el equipo Hobby cada seis horas a los 17 minutos de las 03, 09, 15 y 21 UTC. GitHub puede retrasarlo. Configurar VERCEL_TOKEN limitado al equipo, GMAIL_USER y GMAIL_APP_PASSWORD como secretos de Actions. Usar una contraseña de aplicación revocable y una cuenta dedicada si se desea aislar el acceso al buzón. El correo sale por SMTP con TLS hacia la misma cuenta. Probar en main con Run workflow y test_mail activado. Verificar recepción antes de retirar otro monitor.
+
+La CLI consulta los últimos 30 días. Cada recurso se rearma al bajar de 50, 70 u 85 por ciento. Los cruces se agrupan por ejecución. El caché de Actions solo guarda etiquetas HMAC, nunca el informe ni credenciales. La expulsión del caché, una rotación de contraseña o un fallo tras entregar pueden repetir avisos. Si falta una métrica o falla SMTP, la ejecución falla sin guardar el nuevo estado. Revisar las notificaciones de ejecuciones fallidas en GitHub. Las tareas programadas de repositorios públicos pueden deshabilitarse tras 60 días de inactividad.
+
+Pruebas locales sin red con `python3 -B -m unittest discover -s tests -p test_vercel_usage.py`.
