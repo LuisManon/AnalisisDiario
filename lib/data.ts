@@ -28,6 +28,7 @@ export async function readStoredResultsText(product: "kino" | "loto" | "quinielo
 }
 export const readResults = (): Promise<DrawResult[]> => readResultsFile(loto, lotoResultsSchema);
 export const writeResults = (incoming: DrawResult[]) => mergeResults(loto, incoming, drawSchema.array());
+export const readStoredLaPrimeraResults = (): Promise<LaPrimeraDraw[]> => readResultsFile(quinielon, storedQuinielonSchema);
 export const readLaPrimeraResults = (): Promise<LaPrimeraDraw[]> => readResultsFile(quinielon, quinielonResultsSchema);
 export function writeLaPrimeraResults(incoming: LaPrimeraDraw[]) {
   const valid = quinielonResultsSchema.parse(incoming);

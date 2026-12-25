@@ -137,3 +137,13 @@ test("unchanged static results respond without a JSON body and changed files inv
   const changed = await read("/api/results?product=kino", { headers: { "If-None-Match": etag } });
   assert.equal(changed.status, 200); assert.notEqual(changed.headers.get("etag"), etag);
 });
+
+test("static Quinielón results ignore a secondary winner even before a cancellation is known", async () => {
+  const { files, read } = fixture();
+  const key = "data/la-primera-results.json";
+  const original = files[key] as unknown[];
+  files[key] = [{ date: "2026-11-25", session: "noche", number: 31, verification: "provisional" }, ...original];
+  const response = await read("/api/results?product=quinielon");
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).results, original);
+});

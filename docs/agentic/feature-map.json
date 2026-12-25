@@ -736,6 +736,10 @@
           "anchor": "fetchLaPrimeraResultsSince"
         },
         {
+          "path": "lib/la-primera.ts",
+          "anchor": "isQuinielonHistoricalDraw"
+        },
+        {
           "path": "lib/la-primera-result-sources.ts",
           "anchor": "mergeLaPrimeraResults"
         }

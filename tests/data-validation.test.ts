@@ -39,3 +39,15 @@ test("assignment validation rejects a normalized nonexistent date before conside
   assert.equal(validateAssignment(assignment), null);
   assert.ok(validateAssignment({ ...assignment, date: "2026-02-30" }));
 });
+
+test("Quinielón keeps provisional and cancelled sessions out of history and frequency rankings", async () => {
+  const { buildLaPrimeraFrequencyRanking } = await import("../lib/la-primera.ts");
+  const day = { date: "2026-12-24", session: "dia" as const, number: 46 };
+  const cancelled = { ...day, session: "noche" as const, number: 31 };
+  const pending = { ...cancelled, date: "2026-12-31", verification: "provisional" as const };
+  const raw = [day, cancelled, pending];
+  assert.deepEqual(quinielonResultsSchema.parse(raw), [day]);
+  assert.deepEqual(buildLaPrimeraFrequencyRanking(raw), buildLaPrimeraFrequencyRanking([day]));
+  const official = { ...pending, number: 0, verification: "confirmed" as const };
+  assert.deepEqual(quinielonResultsSchema.parse([day, cancelled, official]), [day, official]);
+});

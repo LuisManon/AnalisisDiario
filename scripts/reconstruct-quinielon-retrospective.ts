@@ -15,7 +15,8 @@ import {
   type Assignment,
   type AssignmentNumber,
 } from "../lib/quinielon-distributor.ts";
-import type { LaPrimeraDraw, LaPrimeraSession } from "../lib/types.ts";
+import { quinielonResultsSchema } from "../lib/validation.ts";
+import type { LaPrimeraSession } from "../lib/types.ts";
 
 const [date, ...winnerArgs] = process.argv.slice(2);
 if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? "") || winnerArgs.length === 0) {
@@ -29,7 +30,7 @@ const requested = winnerArgs.map(value => {
 });
 const sourceResultsThrough = shiftDate(date, -1);
 enterExperimentWorkspace();
-const results = (JSON.parse(fs.readFileSync("data/la-primera-results.json", "utf8")) as LaPrimeraDraw[])
+const results = quinielonResultsSchema.parse(JSON.parse(fs.readFileSync("data/la-primera-results.json", "utf8")))
   .filter(draw => draw.date <= sourceResultsThrough);
 
 function rankingsFor(session: LaPrimeraSession) {

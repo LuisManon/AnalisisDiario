@@ -1,3 +1,4 @@
+import { quinielonResultsSchema } from "../lib/validation.ts";
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { recoveryPlan } from "../lib/automation-recovery.ts";
@@ -11,7 +12,7 @@ function complete() {
   if (plan.expired) return false;
   const kino = read("super-kino-results");
   const loto = read("results");
-  const quinielon = read("la-primera-results");
+  const quinielon = quinielonResultsSchema.parse(read("la-primera-results"));
   for (const op of plan.operations) {
     if (op.expect === "saved-state") return false;
     const value = op.expect === "kino-result" ? kino : op.expect === "loto-result" ? loto :
