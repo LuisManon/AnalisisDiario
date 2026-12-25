@@ -1,3 +1,4 @@
+import { isQuinielonNoDraw } from "./draw-schedule.ts";
 import type { LaPrimeraDraw, LaPrimeraSession } from "./types";
 export type DelayBadge = "" | "🥶" | "❄️" | "🧊";
 export type AssignmentTier = "hot" | "intermediate" | "remaining";
@@ -30,18 +31,33 @@ export function nextAssignmentSlot(now = new Date()) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santo_Domingo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now).map(p => [p.type, p.value]));
   const date = `${parts.year}-${parts.month}-${parts.day}`;
   const minutes = Number(parts.hour) * 60 + Number(parts.minute);
-  return { date: minutes >= 1140 ? shiftDate(date, 1) : date, session: (minutes < 720 || minutes >= 1140 ? "dia" : "noche") as LaPrimeraSession };
+  const slot = { date: minutes >= 1140 ? shiftDate(date, 1) : date, session: (minutes < 720 || minutes >= 1140 ? "dia" : "noche") as LaPrimeraSession };
+  return isQuinielonNoDraw(slot.date, slot.session) ? followingSlot(slot) : slot;
 }
 export type AssignmentSessionChoice = "auto" | LaPrimeraSession;
 export function selectedAssignmentSlot(choice: AssignmentSessionChoice = "auto", now = new Date()) {
   const next = nextAssignmentSlot(now);
   if (choice === "auto" || choice === next.session) return next;
-  return { date: next.session === "noche" ? shiftDate(next.date, 1) : next.date, session: choice };
+  let date = next.session === "noche" ? shiftDate(next.date, 1) : next.date;
+  while (isQuinielonNoDraw(date, choice)) date = shiftDate(date, 1);
+  return { date, session: choice };
 }
 export function followingSlot(slot: { date: string; session: LaPrimeraSession }) {
-  return { date: slot.session === "noche" ? shiftDate(slot.date, 1) : slot.date, session: (slot.session === "dia" ? "noche" : "dia") as LaPrimeraSession };
+  let {date, session} = slot;
+  do {
+    if (session === "noche") date = shiftDate(date, 1);
+    session = session === "dia" ? "noche" : "dia";
+  } while (isQuinielonNoDraw(date, session));
+  return {date, session};
 }
-export function previousSlot(slot: { date: string; session: LaPrimeraSession }) { return { date: slot.session === "dia" ? shiftDate(slot.date, -1) : slot.date, session: (slot.session === "dia" ? "noche" : "dia") as LaPrimeraSession }; }
+export function previousSlot(slot: { date: string; session: LaPrimeraSession }) {
+  let {date, session} = slot;
+  do {
+    if (session === "dia") date = shiftDate(date, -1);
+    session = session === "dia" ? "noche" : "dia";
+  } while (isQuinielonNoDraw(date, session));
+  return {date, session};
+}
 export const blockRotationVersion = "blocks-v1";
 export function rotateBlocks(pool: AssignmentNumber[], slot: { date: string; session: LaPrimeraSession }) {
   if (pool.length !== 80 || new Set(pool.map(n => n.number)).size !== 80) throw new Error("Se necesitan 80 números distintos para repartir cuatro bloques de 20.");

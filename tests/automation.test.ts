@@ -295,3 +295,36 @@ test("recuperación respeta 48 horas, publicación dominical y retrasos al cambi
   assert.equal(late.delayMinutes,389);
   assert.ok(late.expired && late.operations.every(o=>o.expect==="saved-state"));
 });
+
+test("Christmas closures skip only canceled slots including late retries and resume on the 26th",async()=>{
+  const {kinoExpectedDate,kinoTargetDate}=await import("../lib/super-kino-clock.ts");
+  const {previousSlot,followingSlot,selectedAssignmentSlot}=await import("../lib/quinielon-distributor.ts");
+  const {quinielonResultsSchema,storedQuinielonSchema}=await import("../lib/validation.ts");
+  const day={date:"2026-12-24",session:"dia" as const};
+  const next={date:"2026-12-25",session:"dia" as const};
+  assert.deepEqual(followingSlot(day),next);
+  assert.deepEqual(previousSlot(next),day);
+  assert.deepEqual(selectedAssignmentSlot("auto",local(day.date,"12:30")),next);
+  assert.deepEqual(selectedAssignmentSlot("noche",local(day.date,"09:00")),{...next,session:"noche"});
+  const rows=[{...day,number:46,verification:"confirmed"},{...day,session:"noche",number:31,verification:"provisional"}];
+  assert.equal(storedQuinielonSchema.parse(rows).length,2);
+  assert.deepEqual(quinielonResultsSchema.parse(rows),[rows[0]]);
+  for(const date of [day.date,next.date]){
+    const now=local(date,"22:17");
+    assert.equal(kinoExpectedDate(now),"2026-12-23");
+    assert.equal(kinoTargetDate(now),"2026-12-26");
+    assert.equal(automationPlan("17 2 * * 0,2-6",now).operations.length,0);
+    for(const op of recoveryPlan("17 2 * * 0,2-6",now).operations){
+      assert.ok(!(op.expect==="kino-result" && op.date>=day.date));
+      assert.ok(!(op.date===day.date && op.session==="noche"));
+    }
+  }
+  assert.equal(automationPlan("17 0 * * *",local(day.date,"20:17")).operations.length,0);
+  assert.equal(automationPlan("37 17 * * *",local(day.date,"13:37")).operations.length,0);
+  const morning=recoveryPlan("37 12 * * *",local(next.date,"08:37")).operations;
+  assert.ok(morning.some(op=>op.date===day.date&&op.session==="dia"));
+  assert.ok(morning.some(op=>op.date===next.date&&op.expect==="assignment"));
+  assert.ok(!morning.some(op=>op.date===day.date&&op.session==="noche"));
+  assert.ok(automationPlan("37 12 * * *",local("2026-12-26","08:37")).operations.some(op=>op.expect==="portfolio"&&op.date==="2026-12-26"));
+  for(const date of ["2026-12-31","2027-01-01"]) assert.equal(kinoTargetDate(local(date,"08:00")),date);
+});

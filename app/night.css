@@ -1,0 +1,107 @@
+/* Dominican night palette. Keep draw colors and the printed ticket unchanged. */
+@media screen {
+  html[data-theme="night"] {
+    color-scheme: dark;
+    --app-background: #0c1423;
+    --surface: #142137;
+    --raised: #1c2d46;
+    --stroke: #33465f;
+    --bright: #eef4ff;
+    --soft: #b4c5dc;
+    --accent: #99c7ff;
+    background: var(--app-background);
+  }
+  html[data-theme="night"] .appShell {
+    --text: var(--bright);
+    --ink: var(--bright);
+    --muted: var(--soft);
+    --line: var(--stroke);
+    --panel: var(--surface);
+    color: var(--bright);
+  }
+  html[data-theme="night"] .appShell .analysisDashboard {
+    --text: var(--bright);
+    --muted: var(--soft);
+    --line: var(--stroke);
+    --panel: var(--surface);
+    --workspace-muted: var(--soft);
+    --workspace-ink: var(--bright);
+    --workspace-accent: var(--accent);
+    background: transparent;
+    color: var(--bright);
+  }
+  html[data-theme="night"] .appShell :is(.appTabs,.mobileAppHeader,.analysisWorkspaceTabs,
+    .hero,.card,.metric,.quinielonRosterSection,.topPositionsAccordion,.topPositionsAccordion > summary,
+    .bankSection,.investorSection,.lotoPrizePopover,.infoTooltipContent,.portfolioSnapshots,
+    .thirtyPortfolioBody,.weeklyDayCard,.analysisPanelHeading,.kinoWeekGrid article,.lotoPortfolioCalendarGrid article,
+    .kinoPlayColumn,.portfolioColumn,.kinoPlayRow,.portfolioPlay,.weeklyTanda,.v2RosterColumn,.primeraCard,
+    .numberTableWrap,.tableWrap,.numberTable,.weeklyTable,.kinoCalendar article,.distributorGrid article,
+    .quinielonCalendarOverview,.kinoWeekPrizeGroups,.historyRow,.kinoHistory article,.numberHistory > div) {
+    background: var(--surface) !important;
+    color: var(--bright) !important;
+    border-color: var(--stroke) !important;
+    box-shadow: none !important;
+  }
+  html[data-theme="night"] .appShell :is(.heroPanel,.v2LatestCard,.numberMainMetric,.numberInterpretation,
+    .kinoPlayColumn > header,.portfolioColumn > header,.portfolioTarget,.numberSearchPanel,.numberMetricGrid > div,
+    .additionalMetrics > div,.segmented,.kinoAward,.kinoMetrics > div,.kinoDelayFilter,.lotoSearchEmpty,
+    .kinoPreviewStatus,.kinoSaved,.kinoPolling,.weeklyHistoryNavigation,.kinoSectionHead,.historyCardHeader,
+    .kinoWeekGrid article > header,.lotoPortfolioCalendarGrid article > header,.weeklyDayCard > header,
+    th,tbody tr:nth-child(even),input:not([type=checkbox]):not([type=radio]),select,textarea) {
+    background: var(--raised) !important;
+    color: var(--bright) !important;
+    border-color: var(--stroke) !important;
+  }
+  html[data-theme="night"] .appShell :is(h1,h2,h3,h4,.metric strong,.hero > div > strong,
+    .kinoWeekPrizeGroups strong,.analysisPanelHeading > span,.v2LatestCard strong,
+    .analysisWorkspaceTabLabel,.weeklyDayCard header strong,td,summary) { color: var(--bright) !important; }
+  html[data-theme="night"] .appShell :is(.eyebrow,.panelLabel,.muted,.metric > span,.analysisPanelDescription,
+    .analysisWorkspaceIntro,.analysisWorkspaceIntro small,.analysisWorkspaceTabLabel small,
+    .kinoWeekStatus,.lotoPortfolioCalendarStatus,.hero p,.heroPanel small,.v2LatestCard small,
+    .sectionHeader p,.kinoSectionHead p,.historyCardHeader p,.card > p,.weeklyTopHeader p,
+    .kinoWeekPrizeGroups span,.topPositionsAccordion > summary small,.weeklyTanda small) { color: var(--soft) !important; }
+  html[data-theme="night"] .appShell :is(a,.kinoAlgorithmLabel,.kinoAward strong,.kinoNoDraws span) {
+    color: var(--accent);
+  }
+  html[data-theme="night"] .appShell :is(.appTabs,.analysisWorkspaceTabs,.segmented) button {
+    background: transparent !important;
+    color: var(--soft) !important;
+    border-color: transparent !important;
+  }
+  html[data-theme="night"] .appShell :is(.appTabs,.analysisWorkspaceTabs,.segmented) button:is(.active,[aria-selected=true]),
+  html[data-theme="night"] .appShell :is(.primaryButton,.downloadButton,.miniButton) {
+    background: #28548c !important;
+    color: #fff !important;
+    border-color: #4775af !important;
+  }
+  html[data-theme="night"] .appShell :is(.secondaryButton,.kinoWeekNavigation button,.weeklyHistoryNavigation button,.infoTooltip > summary,.lotoPrizeInfo > summary) {
+    background: #223753 !important;
+    color: var(--bright) !important;
+    border-color: #496588 !important;
+  }
+  html[data-theme="night"] .appShell :is(td,th,.mobileWorkspaceNavigation,.kinoWeekGrid footer,.kinoSectionHead,.sectionHeader) { border-color: var(--stroke) !important; }
+  html[data-theme="night"] .appShell :is(.kinoWeekGrid,.lotoPortfolioCalendarGrid,.weeklyDayGrid) article.today {
+    border-color: #79aeff !important;
+  }
+  html[data-theme="night"] .appShell :is(.kinoWeekGrid,.lotoPortfolioCalendarGrid) footer {
+    background: #143a35 !important;
+    color: #b5f3db !important;
+  }
+  html[data-theme="night"] .appShell :is(.kinoWeekGrid,.lotoPortfolioCalendarGrid) footer strong { color: #96edc5 !important; }
+  html[data-theme="night"] .appShell .drawPublicationStatus {
+    background: #352b1b;
+    color: #ffdb92;
+    border-color: #73572a;
+  }
+  html[data-theme="night"] :focus-visible { outline: 3px solid #fbd172; outline-offset: 3px; }
+  html[data-theme="night"] .appShell .appTabs button:not(.active):not([aria-selected=true]) {
+    color: #c5d4e9 !important;
+    opacity: 1;
+  }
+  html[data-theme="night"] .appShell .hero :is(.eyebrow,.kinoAlgorithmLabel,.kinoInfoIcon) {
+    background: #203756 !important;
+    border-color: #405a7b !important;
+    color: #c3ddff !important;
+    text-shadow: none;
+  }
+}

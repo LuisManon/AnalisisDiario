@@ -6,6 +6,7 @@ import "./loto-analysis-maps.css";
 import "./dashboard-refinement.css";
 import "./product-details.css";
 import "./pwa.css";
+import "./night.css";
 
 export const metadata: Metadata = {
   title: "Análisis Diario",
@@ -26,7 +27,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html className="notranslate" lang="es" translate="no">
+    <html className="notranslate" lang="es" translate="no" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{__html: `(() => {
+          const hour = Number(new Intl.DateTimeFormat("en-GB", {timeZone:"America/Santo_Domingo",hour:"2-digit",hourCycle:"h23"}).format(new Date()));
+          document.documentElement.dataset.theme = hour >= 19 || hour < 7 ? "night" : "day";
+        })()`}} />
+      </head>
       <body>{children}</body>
     </html>
   );

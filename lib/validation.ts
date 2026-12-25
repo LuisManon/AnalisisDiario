@@ -1,3 +1,4 @@
+import { isQuinielonNoDraw } from "./draw-schedule.ts";
 import { z } from "zod";
 
 const lotoNumbers = z.array(z.number().int().min(1).max(40)).length(6)
@@ -42,4 +43,7 @@ export const laPrimeraDrawSchema = z.object({
 });
 
 export const lotoResultsSchema = uniqueHistory(drawSchema, draw => draw.date);
-export const quinielonResultsSchema = uniqueHistory(laPrimeraDrawSchema, draw => `${draw.date}-${draw.session}`);
+export const storedQuinielonSchema = uniqueHistory(laPrimeraDrawSchema, draw => `${draw.date}-${draw.session}`);
+// Retain the raw provisional record for audit, but never count it as a winner.
+export const quinielonResultsSchema = storedQuinielonSchema.transform(rows =>
+  rows.filter(draw => draw.verification !== "provisional" || !isQuinielonNoDraw(draw.date, draw.session)));

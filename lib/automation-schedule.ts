@@ -47,7 +47,8 @@ export function automationPlan(cron: string, now = new Date()): AutomationPlan {
   };
   const prepare = (product: "kino" | "loto" | "quinielon", session?: "dia" | "noche") => {
     if (product === "quinielon") {
-      const slot = drawSlots(product, date).find(slot => slot.session === session)!;
+      const slot = drawSlots(product, date).find(slot => slot.session === session);
+      if (!slot) return;
       add({ label: `Reparto ${session}`, path: "/api/quinielon/distributor", body: { session: session! }, expect: "assignment", date, session, verifyFirst: true, deadline: drawTimestamp(slot) });
     } else if (product === "kino") {
       const slot = drawSlots(product, date)[0];
@@ -62,13 +63,14 @@ export function automationPlan(cron: string, now = new Date()): AutomationPlan {
   };
   if (window.kind === "prepare") {
     add({ label: "Recuperar últimos resultados Kino", path: "/api/super-kino/update", expect: "kino-result", date: latestPublishedSlot("kino", now).date });
-    add({ label: "Recuperar ganador Quinielón", path: "/api/la-primera/update", expect: "quinielon-result", date: shiftDrawDate(date, -1), session: "noche" });
+    const previous = latestPublishedSlot("quinielon", new Date(due));
+    add({ label: "Recuperar ganador Quinielón", path: "/api/la-primera/update", expect: "quinielon-result", date: previous.date, session: previous.session });
     add({ label: "Recuperar ganador Loto Más", path: "/api/update", expect: "loto-result", date: latestPublishedSlot("loto", now).date });
     prepare("kino"); prepare("loto"); prepare("quinielon", "dia");
   } else if (window.kind === "prepare-night") prepare("quinielon", "noche");
   else if (window.kind === "dia" || window.kind === "noche") {
-    add({ label: `Ganador Quinielón ${window.kind}`, path: `/api/la-primera/update?date=${date}`, expect: "quinielon-result", date, session: window.kind });
-  } else {
+    if (drawSlots("quinielon", date).some(slot => slot.session === window.kind)) add({ label: `Ganador Quinielón ${window.kind}`, path: `/api/la-primera/update?date=${date}`, expect: "quinielon-result", date, session: window.kind });
+  } else if (drawSlots("kino", date).length || drawSlots("loto", date).length) {
     if (drawSlots("kino", date).length) add({ label: "Ganadores Super Kino", path: "/api/super-kino/update", expect: "kino-result", date });
     if (drawSlots("loto", date).length) add({ label: "Ganadores Loto Más", path: "/api/update", expect: "loto-result", date });
     // Evaluate/freeze the saved Kino prizes independently of future generation.

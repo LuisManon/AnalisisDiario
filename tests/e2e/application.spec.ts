@@ -286,12 +286,12 @@ test("unvisited areas make no requests and hidden Reparto stops polling without 
 });
 
 test("V15 displays and downloads all saved B2 tickets without a ranking", async ({page,request})=>{
-  const response=await contractGet(request,"/api/super-kino/portfolio?date=2026-12-24");
+  const response=await contractGet(request,"/api/super-kino/portfolio?date=2026-12-26");
   expect(response.status()).toBe(200);
   const snapshot=(await response.json()).current;
   expect(snapshot.algorithm).toBe("kino-v15");
   expect(snapshot.plays).toHaveLength(200);
-  if(staticMode) await page.clock.setFixedTime(new Date("2026-12-25T01:00:00Z"));
+  if(staticMode) await page.clock.setFixedTime(new Date("2026-12-27T01:00:00Z"));
   else await page.route("**/api/super-kino/portfolio?view=compact",route=>route.fulfill({json:{current:snapshot,latest:null,snapshots:[],waitingForResult:false}}));
   await page.goto("/");
   await page.getByRole("tab",{name:"Jugadas",exact:true}).click();
@@ -303,4 +303,22 @@ test("V15 displays and downloads all saved B2 tickets without a ranking", async 
   expect(text.split("[V15 B2]")).toHaveLength(201);
   for(const play of snapshot.plays) expect(text).toContain(play.numbers.map((n:number)=>String(n).padStart(2,"0")).join(" "));
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
+});
+
+test("Dominican night mode switches while open and restores daytime after sleep",async({page},info)=>{
+  await page.clock.setFixedTime(new Date("2026-12-24T22:59:59Z"));
+  await page.goto("/");
+  const root=page.locator("html");
+  await expect(root).toHaveAttribute("data-theme","day");
+  await expect(page.getByText(/Hoy no hay sorteo de Super Kino TV/)).toBeVisible();
+  await page.clock.setFixedTime(new Date("2026-12-24T23:00:00Z"));
+  await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+  await expect(root).toHaveAttribute("data-theme","night");
+  await expect(page.locator(".appShell")).toHaveCSS("background-color","rgb(12, 20, 35)");
+  await info.attach("night-kino",{body:await page.screenshot(),contentType:"image/png"});
+  await page.getByRole("tab",{name:"Resultados",exact:true}).click();
+  await expect(page.locator(".kinoWeekStatus").filter({hasText:"Sin sorteo"})).toHaveCount(2);
+  await page.clock.setFixedTime(new Date("2026-12-25T11:00:00Z"));
+  await page.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
+  await expect(root).toHaveAttribute("data-theme","day");
 });

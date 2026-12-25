@@ -1,6 +1,6 @@
 import { readDataFile, updateDataFile } from "./data-file-store.ts";
 import { mergeLaPrimeraResults } from "./la-primera-result-sources";
-import { drawSchema, laPrimeraDrawSchema, lotoResultsSchema, quinielonResultsSchema } from "./validation";
+import { drawSchema, lotoResultsSchema, quinielonResultsSchema, storedQuinielonSchema } from "./validation";
 import type { DrawResult, LaPrimeraDraw } from "./types";
 
 type Parser<T> = { parse: (input: unknown) => T[] };
@@ -30,6 +30,6 @@ export const readResults = (): Promise<DrawResult[]> => readResultsFile(loto, lo
 export const writeResults = (incoming: DrawResult[]) => mergeResults(loto, incoming, drawSchema.array());
 export const readLaPrimeraResults = (): Promise<LaPrimeraDraw[]> => readResultsFile(quinielon, quinielonResultsSchema);
 export function writeLaPrimeraResults(incoming: LaPrimeraDraw[]) {
-  const valid = laPrimeraDrawSchema.array().parse(incoming);
-  return updateDataFile(quinielon, raw => quinielonResultsSchema.parse(JSON.parse(raw ?? "[]")), previous => mergeLaPrimeraResults([...previous, ...valid]), "Update La Primera results");
+  const valid = quinielonResultsSchema.parse(incoming);
+  return updateDataFile(quinielon, raw => storedQuinielonSchema.parse(JSON.parse(raw ?? "[]")), previous => mergeLaPrimeraResults([...previous, ...valid]), "Update La Primera results").then(rows => quinielonResultsSchema.parse(rows));
 }

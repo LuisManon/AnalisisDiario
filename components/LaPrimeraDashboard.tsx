@@ -1,4 +1,5 @@
 "use client";
+import { isQuinielonNoDraw } from "../lib/draw-schedule";
 import { appFetch } from "../lib/app-fetch";
 import { quinielonOutcomeTone,summarizeQuinielonOutcomes } from "../lib/quinielon-outcome-tone";
 
@@ -320,7 +321,7 @@ function QuinielonV2WeeklyChallenge({ results }: { results: LaPrimeraDraw[] }) {
   const weekDates = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
   const days = weekDates.map((date) => ({
     date,
-    tandas: (["dia", "noche"] as const).map((session) => {
+    tandas: (["dia", "noche"] as const).filter(session => !isQuinielonNoDraw(date,session)).map((session) => {
       const draw = results.find((item) => item.date === date && item.session === session);
       const winner = investorWinners.week === monday ? investorWinners.data[`${date}-${session}`] : undefined;
       let status: QuinielonV2Group | "pendiente" = draw ? quinielonV2GroupForNumber(rankings, session, draw.number) : "pendiente";
@@ -332,6 +333,7 @@ function QuinielonV2WeeklyChallenge({ results }: { results: LaPrimeraDraw[] }) {
       return { session, draw, status, delayBadge, outcomeTone: (quinielonOutcomeTone(draw, winner)) };
     })
   }));
+  const scheduledCount = days.reduce((n,day) => n + day.tandas.length,0);
   const resolved = days.flatMap((day) => day.tandas).filter((tanda) => tanda.status !== "pendiente");
   const outcomeSummary = summarizeQuinielonOutcomes(days.flatMap(day=>day.tandas.map(tanda=>tanda.outcomeTone)));
   const pending = days.flatMap(day=>day.tandas).filter(tanda=>!tanda.draw).length;
@@ -342,13 +344,13 @@ function QuinielonV2WeeklyChallenge({ results }: { results: LaPrimeraDraw[] }) {
       <WeeklyHistoryNavigation history={history} label={("Historial del calendario de sorteos")} />
       <AnimatedWeek monday={monday}>
       <header className="weeklyTopHeader">
-        <div><span className="panelLabel primeraLabel">{("Calendario de sorteos")} · 14 tandas</span><h2>La Casa contra Inversionistas y Banca</h2><p>{("Desde el 29 de septiembre, el grupo y el ganador corresponden al reparto guardado de cada tanda. Las tandas sin un reparto validado quedan pendientes de revisión.")}</p></div>
+        <div><span className="panelLabel primeraLabel">{("Calendario de sorteos")} · {scheduledCount} tandas</span><h2>La Casa contra Inversionistas y Banca</h2><p>{("Desde el 29 de septiembre, el grupo y el ganador corresponden al reparto guardado de cada tanda. Las tandas sin un reparto validado quedan pendientes de revisión.")}</p></div>
         </header>
-      <div className="quinielonCalendarOverview"><div><strong>{resolved.length}<small>/14</small></strong><span>Tandas resueltas</span></div><div><strong>{awaitingValidation}</strong><span>Por validar</span></div><div><strong>{pending}</strong><span>Sin resultado</span></div><p><span className="casa">Ganador · La Casa</span><span className="inversionistas">Ganador · Inversionistas</span><span className="banca">Banca / sin ganador</span><span className="neutral">Por validar</span></p></div>
+      <div className="quinielonCalendarOverview"><div><strong>{resolved.length}<small>/{scheduledCount}</small></strong><span>Tandas resueltas</span></div><div><strong>{awaitingValidation}</strong><span>Por validar</span></div><div><strong>{pending}</strong><span>Sin resultado</span></div><p><span className="casa">Ganador · La Casa</span><span className="inversionistas">Ganador · Inversionistas</span><span className="banca">Banca / sin ganador</span><span className="neutral">Por validar</span></p></div>
       <div className="weeklyDayGrid">
         {days.map((day) => <article className={`weeklyDayCard ${day.date === today ? "today" : ""}`} key={day.date}>
           <header><div><strong>{new Intl.DateTimeFormat("es-DO", { weekday: "short", timeZone: "UTC" }).format(new Date(`${day.date}T00:00:00Z`))}</strong><span>{formatShortDate(day.date)}</span></div></header>
-          <div className="weeklyTandas">{day.tandas.map((tanda) => <div className={`weeklyTanda ${tanda.status} outcome-${tanda.outcomeTone}`} key={tanda.session}>
+          <div className="weeklyTandas">{isQuinielonNoDraw(day.date,"noche") && <div className="weeklyTanda" style={{order:2}}><span>Noche</span><strong>Sin sorteo</strong></div>}{day.tandas.map((tanda) => <div className={`weeklyTanda ${tanda.status} outcome-${tanda.outcomeTone}`} key={tanda.session}>
             <span>{formatSession(tanda.session)}</span>
             <strong>{tanda.status === "pendiente" ? (tanda.draw ? "Por validar" : "Pendiente") : quinielonV2GroupLabels[tanda.status]}</strong>
             {tanda.draw ? <div className="weeklyDrawResult"><b>{formatQuinielonNumber(tanda.draw.number)}</b><small>{tanda.draw.verification==="provisional"?"Provisional · La Banca":"Quinielón confirmado"}</small></div> : <small>Esperando resultado</small>}

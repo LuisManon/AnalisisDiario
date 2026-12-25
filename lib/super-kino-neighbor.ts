@@ -30,7 +30,10 @@ export function evaluateNeighbor(snapshot: KinoNeighborSnapshot, winning: number
 }
 export const kinoNeighborSchema = baseSchema.superRefine((s, ctx) => {
   const invalid = (message: string) => ctx.addIssue({ code: "custom", message });
-  if (!neighborScheduled(s.targetDate)) invalid("Fecha anterior al inicio de Super Kino TV ±1 o sin sorteo.");
+  // The retired companion was already issued before the cancellation was reported.
+  const archivedChristmas = s.targetDate === "2026-12-24" && s.generatedAt === "2026-12-24T01:17:56.640Z"
+    && s.source.sha256 === "1b462ea713354dbaa47a8a22888e3763ed0cbd0cce19f986100d383a3cd4bbe9" && !s.prizeSummary;
+  if (!neighborScheduled(s.targetDate) && !archivedChristmas) invalid("Fecha anterior al inicio de Super Kino TV ±1 o sin sorteo.");
   if (Date.parse(s.generatedAt) >= neighborClose(s.targetDate) || Date.parse(s.source.generatedAt) >= neighborClose(s.targetDate)) invalid("La cartera y su origen deben guardarse antes del cierre.");
   if (Date.parse(s.generatedAt) < Date.parse(s.source.generatedAt)) invalid("La variante no puede preceder a su origen.");
   if (new Set(s.plays.map(p => p.id)).size !== 200 || new Set(s.plays.map(p => [...p.numbers].sort((a, b) => a - b).join(","))).size !== 200) invalid("Se requieren 200 jugadas únicas y sus identificadores originales.");

@@ -1,8 +1,30 @@
 "use client";
 
 import { useEffect } from "react";
+import { dominicanClock } from "../lib/draw-schedule";
 
 export function PwaRuntime() {
+  useEffect(() => {
+    let timer: number;
+    const sync = () => {
+      window.clearTimeout(timer);
+      const now = new Date();
+      const { minutes } = dominicanClock(now);
+      const night = minutes >= 19 * 60 || minutes < 7 * 60;
+      document.documentElement.dataset.theme = night ? "night" : "day";
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", night ? "#0c1423" : "#243650");
+      const next = minutes < 420 ? 420 : minutes < 1140 ? 1140 : 1860;
+      timer = window.setTimeout(sync, (next - minutes) * 60000 - now.getSeconds() * 1000 - now.getMilliseconds());
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("pageshow", sync);
+    };
+  }, []);
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
       navigator.serviceWorker.register("/sw.js").catch(() => {

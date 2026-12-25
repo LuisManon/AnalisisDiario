@@ -164,16 +164,16 @@
       "function:buildKinoRankedSnapshot": "35f29fc74b60dd72235dd4ec69061bbff59abc547c6c83ac032527031221ad1b"
     },
     "lib/quinielon-distributor.ts": {
-      "module": "afb0053ccc079f066bb19ca0249401cc2f7331d82f2ade603995e966a6a598f4",
+      "module": "75493db34ec12e765bc7ac4c6ad0c1ec85bdbad728fff90c725ffa9a8aeaa648",
       "constant:tierLabels": "d5af809c9998fcf01c3350a7a9bde7479018cf71ecbff40e6ba98994c6cf5d60",
       "constant:formatInvestment": "a51f00a7fc4c622ebdeb43fb5361428e91727997696bec8c8d3703c13c85f58b",
       "function:subtractMonths": "81ce0e6b440737e72ddea96a65f8b84c92d74c9249f45879bbebb36befe642d9",
       "function:numberDelayBadge": "7e72f29fe7dd8efb53c8a217d2f664651def2cfd4194f121f4727b1bdde7c342",
       "function:shiftDate": "16ce71bf19bd1f916a1664136cfc8f18532ce141ebeef78386c4ce625c11b217",
-      "function:nextAssignmentSlot": "77ea0289a0504bd36bd29316b40b282caac02d6eb1ae2af5994c2f9503e555fa",
-      "function:selectedAssignmentSlot": "32b585d47b5697b93d64426687426641a357840e2ee7b1f3c103056947700f1a",
-      "function:followingSlot": "8a4ebb99b6fa8debfe71c68c4e42a0ccf99f436c0b1d2898d8d65926e8c658dd",
-      "function:previousSlot": "4966b70db6b7f5059f21a6f34ff52f2996bec83782148b28291dbc6eca0fa9c6",
+      "function:nextAssignmentSlot": "67227e1db8a05e59003dc29b841cac6243fff18aaa422fd072e02851c54f2b06",
+      "function:selectedAssignmentSlot": "a0e3bcc702627ae8fbd58d7e9fe58dfe7f65473ee3d7afd4901d1bb2e13f1045",
+      "function:followingSlot": "efe695c0cdd72db4482585857471a902db8abec06cbfd03f8e7a2fbb5672a158",
+      "function:previousSlot": "d4f2eae06d1920822f54351d92556caaf92cad5e259f5199f05225f9e77e842c",
       "constant:blockRotationVersion": "491a92feca4fa093a8998f903c8c12e3910a3ee9380ba7032dd208e0e9665e5a",
       "function:rotateBlocks": "3c522bafcd96712918da133f7d58f76e15d2407f9fc05063dac1a2e42061a6df",
       "constant:smartDistributionVersion": "d6f83aa4301f9f249dcb4d54be90658f9e02c01c2257539d5e721dea139dcfb9",
@@ -232,15 +232,16 @@
       "function:buildKinoV133Numbers": "53966105172a239c17829bc9411570fc727aa3744857508c260b826e593197fd"
     },
     "lib/draw-schedule.ts": {
-      "module": "9dbaa2588f9b9306c9d4e016e3fd02b13486e6e399363a3f58d5282a57f68c89",
+      "module": "a945e6cfc394a8e7b93c0b1081a324be45e1443cd850b1ff6ad27edcd5df6450",
       "constant:PUBLICATION_DELAY_MINUTES": "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb",
       "function:dominicanClock": "0dc9067c71ae28fe391ef153735d4bb03d0cb1b08b6143caf94e09336f20aba2",
       "function:shiftDrawDate": "308ae716dd2eee22ecd3418a5b52d60ee6b432e38f35779234882a292e695e80",
-      "function:drawSlots": "3e2c83f9ea860eecf4123ec19754ffcabeed8ccf48f562ab01bd2411a2548ddf",
+      "function:drawSlots": "832542ecc7b1630f6fec36f5f91bba3f296bc7b580af1cb5b1f9b93bff8827bb",
       "function:drawTimestamp": "864d849a501a7178009ede0c3fea864cde5f1c8e74c74e5fd6a7f7132bfbae4e",
       "function:publicationWindow": "1828fe08d054528589580e41cd037912cf9f7c783163938f0ae8d9462280cf44",
       "function:latestPublishedSlot": "c304190898129b601cd25136ef349ea073e2b099ebd87d77de4319650d8a3e5d",
-      "function:canGenerateLotoPortfolio": "0a829db78877516516bbb5bf23eeda41443ab3a9e3921e666852743906a71cef"
+      "function:canGenerateLotoPortfolio": "0a829db78877516516bbb5bf23eeda41443ab3a9e3921e666852743906a71cef",
+      "function:isQuinielonNoDraw": "dce576aa058d070d55d50bf2812633045f38578be5dc679bbff9e367443054cd"
     },
     "lib/kino-ranked-ranges.ts": {
       "module": "4d56a503babbde517fc879751090fe385ebabecc0534e346f2c3e97598d4273f",

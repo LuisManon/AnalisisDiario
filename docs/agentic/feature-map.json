@@ -288,6 +288,14 @@
           "anchor": "AppShell"
         },
         {
+          "path": "app/night.css",
+          "anchor": "night"
+        },
+        {
+          "path": "components/PwaRuntime.tsx",
+          "anchor": "dominicanClock"
+        },
+        {
           "path": "components/AppShell.tsx",
           "anchor": "SuperKinoDashboard"
         },
@@ -844,6 +852,10 @@
         {
           "path": "scripts/automate-portfolios.ts",
           "anchor": "runAutomation"
+        },
+        {
+          "path": "data/super-kino-no-draws.json",
+          "anchor": "2026-12-24"
         },
         {
           "path": ".github/workflows/prepare-portfolios.yml",

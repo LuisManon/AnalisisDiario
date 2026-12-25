@@ -14,10 +14,16 @@ export function shiftDrawDate(date: string, days: number) {
   value.setUTCDate(value.getUTCDate() + days);
   return value.toISOString().slice(0, 10);
 }
+export function isQuinielonNoDraw(date: string, session: "dia" | "noche") {
+  return date === "2026-12-24" && session === "noche";
+}
 export function drawSlots(product: ScheduledProduct, date: string): DrawSlot[] {
   const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
   if (product === "kino" && kinoNoDraws.some(draw => draw.date === date)) return [];
-  if (product === "quinielon") return [{ date, session: "dia", minutes: 720 }, { date, session: "noche", minutes: 1140 }];
+  if (product === "quinielon") {
+    const slots = [{ date, session: "dia", minutes: 720 }, { date, session: "noche", minutes: 1140 }] as const;
+    return slots.filter(slot => !isQuinielonNoDraw(date, slot.session));
+  }
   if (product === "loto" && weekday !== 3 && weekday !== 6) return [];
   return [{ date, minutes: product === "kino" && weekday === 0 ? 955 : 1255 }];
 }

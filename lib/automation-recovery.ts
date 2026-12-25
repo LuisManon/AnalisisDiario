@@ -27,7 +27,7 @@ export function recoveryPlan(cron: string, now: Date) {
     if (op.expect.endsWith("-result") && !results.some(r => r.expect === op.expect && r.date === op.date && r.session === op.session))
       results.push({ ...op, verifyFirst: true });
   }
-  if (clock.minutes >= 735 && clock.minutes < 1140 && !work.some(op => op.expect === "assignment")) {
+  if (clock.minutes >= 735 && clock.minutes < 1140 && drawSlots("quinielon", clock.date).some(slot => slot.session === "noche") && !work.some(op => op.expect === "assignment")) {
     work.push({ label:"Reparto noche", path:"/api/quinielon/distributor", body:{session:"noche"},
       expect:"assignment", date:clock.date, session:"noche", verifyFirst:true,
       deadline:drawTimestamp({date:clock.date,minutes:1140}), finalAttempt:clock.minutes >= 1057 });

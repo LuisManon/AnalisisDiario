@@ -21,7 +21,7 @@ async function fetchHtml(url: string) {
 }
 export async function fetchKinoAnchor(date: string) {
   const url = `https://enloteria.com/resultados-super-kino-tv-${date}`;
-  return parseEnloteriaKino(await fetchHtml(url), url).filter(d => d.date <= date);
+  return parseEnloteriaKino(await fetchHtml(url), url).filter(d => d.date <= date && !isKinoNoDraw(d.date));
 }
 export async function fetchLatestKinoResults(expected = kinoExpectedDate()) {
   const source = `https://numeros.medios.com.do/leidsa/super-kino-tv/historial/${expected.slice(0,7)}/`;
@@ -32,7 +32,7 @@ export async function fetchLatestKinoResults(expected = kinoExpectedDate()) {
   const merged = new Map<string, KinoDraw>();
   // Monthly archive is preferred if both sources publish the same date.
   for (const attempt of [...attempts].reverse()) if (attempt.status === "fulfilled") {
-    for (const draw of attempt.value) if (draw.date <= expected) merged.set(draw.date, draw);
+    for (const draw of attempt.value) if (draw.date <= expected && !isKinoNoDraw(draw.date)) merged.set(draw.date, draw);
   }
   if (!merged.size) throw new Error("Las fuentes todavía no responden con resultados válidos.");
   return [...merged.values()].sort((a,b) => b.date.localeCompare(a.date));

@@ -1,3 +1,4 @@
+import { isQuinielonNoDraw } from "./draw-schedule.ts";
 import { laPrimeraDrawSchema } from "./validation.ts";
 import type { LaPrimeraDraw } from "./types.ts";
 import { parseLaBancaQuinielon } from "./la-primera-result-sources.ts";
@@ -130,7 +131,7 @@ export async function fetchLaPrimeraResultsSince(startDate: string, endDate?: st
     })(),
     (async () => {
       const attempts = await Promise.allSettled(
-        dates.flatMap((date) => (["dia", "noche"] as const).map((session) => fetchLaBancaQuinielonForDate(date, session)))
+        dates.flatMap((date) => (["dia", "noche"] as const).filter(session => !isQuinielonNoDraw(date,session)).map((session) => fetchLaBancaQuinielonForDate(date, session)))
       );
       return attempts.flatMap((attempt) => attempt.status === "fulfilled" && attempt.value ? [attempt.value] : []);
     })()
