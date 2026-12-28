@@ -5,7 +5,17 @@
     "number": 63,
     "drawId": 951,
     "source": "https://laprimera.do/resultados/",
-    "verification": "confirmed"
+    "verification": "confirmed",
+    "provisionalSource": "https://labanca.do/loterias/la-primera/quinielon-dia/2026-12-28/"
+  },
+  {
+    "date": "2026-12-28",
+    "session": "noche",
+    "number": 28,
+    "drawId": 945,
+    "source": "https://laprimera.do/resultados/",
+    "verification": "confirmed",
+    "provisionalSource": "https://labanca.do/loterias/la-primera/quinielon-noche/2026-12-28/"
   },
   {
     "date": "2026-12-27",
