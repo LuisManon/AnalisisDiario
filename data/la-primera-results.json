@@ -5,6 +5,15 @@
     "number": 48,
     "drawId": 953,
     "source": "https://laprimera.do/resultados/",
+    "verification": "confirmed",
+    "provisionalSource": "https://labanca.do/loterias/la-primera/quinielon-dia/2026-12-30/"
+  },
+  {
+    "date": "2026-12-30",
+    "session": "noche",
+    "number": 87,
+    "drawId": 947,
+    "source": "https://laprimera.do/resultados/",
     "verification": "confirmed"
   },
   {
