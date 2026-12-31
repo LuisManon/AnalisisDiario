@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-31",
+    "session": "dia",
+    "number": 66,
+    "drawId": 954,
+    "source": "https://laprimera.do/resultados/",
+    "verification": "confirmed"
+  },
+  {
     "date": "2026-12-30",
     "session": "dia",
     "number": 48,
