@@ -884,7 +884,38 @@
         "amount": 100,
         "label": "3 aciertos"
       }
-    ]
+    ],
+    "prizeRecord": {
+      "recordedAt": "2026-12-31T01:17:48.331Z",
+      "draw": {
+        "date": "2026-12-30",
+        "day": "miercoles",
+        "numbers": [
+          8,
+          16,
+          22,
+          25,
+          31,
+          34
+        ],
+        "plus": 3,
+        "source": "https://www.loteriasdominicanas.com.do/loteria-leidsa/loto-mas"
+      },
+      "summary": {
+        "groups": [
+          {
+            "matches": 3,
+            "plusMatched": false,
+            "amount": 100,
+            "label": "3 aciertos",
+            "count": 1,
+            "total": 100
+          }
+        ],
+        "winningPlays": 1,
+        "total": 100
+      }
+    }
   },
   {
     "targetDate": "2026-12-26",
