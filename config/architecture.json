@@ -164,7 +164,7 @@
       "function:buildKinoRankedSnapshot": "35f29fc74b60dd72235dd4ec69061bbff59abc547c6c83ac032527031221ad1b"
     },
     "lib/quinielon-distributor.ts": {
-      "module": "75493db34ec12e765bc7ac4c6ad0c1ec85bdbad728fff90c725ffa9a8aeaa648",
+      "module": "d2beacb63a52d4b256abeb555cc562b9e52728a628432459c523e9f40a9014bd",
       "constant:tierLabels": "d5af809c9998fcf01c3350a7a9bde7479018cf71ecbff40e6ba98994c6cf5d60",
       "constant:formatInvestment": "a51f00a7fc4c622ebdeb43fb5361428e91727997696bec8c8d3703c13c85f58b",
       "function:subtractMonths": "81ce0e6b440737e72ddea96a65f8b84c92d74c9249f45879bbebb36befe642d9",
@@ -175,22 +175,23 @@
       "function:followingSlot": "efe695c0cdd72db4482585857471a902db8abec06cbfd03f8e7a2fbb5672a158",
       "function:previousSlot": "d4f2eae06d1920822f54351d92556caaf92cad5e259f5199f05225f9e77e842c",
       "constant:blockRotationVersion": "491a92feca4fa093a8998f903c8c12e3910a3ee9380ba7032dd208e0e9665e5a",
-      "function:rotateBlocks": "3c522bafcd96712918da133f7d58f76e15d2407f9fc05063dac1a2e42061a6df",
+      "function:rotateBlocks": "e89744dd132446f21d31c57d59d6195861b8da3c4803a279cbce3d1dc844032f",
       "constant:smartDistributionVersion": "d6f83aa4301f9f249dcb4d54be90658f9e02c01c2257539d5e721dea139dcfb9",
       "function:hash": "22c463e0f1117d4d7e5ce8c60011c99a88e58903d1debeb93994be9bbc2ea6a2",
       "function:projectedAssignmentTier": "ac2836b1f163e7ee3a0c42981b16cb1c560c1dd1627ce0e7dadbc2dc473aa866",
-      "function:winnerRotationContext": "366d691453e44ebb2992e2b47af3287ea9d4f0c19e875e4ac9bf186797c1c870",
-      "function:rotationPlan": "14cdeed72f2bdd7acf8c4259ac68ccf5d0cd2cfb40d1a1f895feadb617c737ad",
+      "function:winnerRotationContext": "5a64d9ef28ea7a28940e509ee1ba3773db90762573e55ecced52da0a993d7fcd",
+      "function:rotationPlan": "101fe8b4d095867bc1480bab2a808f117a9a6b363f254de873dba65efc3fcd3b",
       "function:distribute": "29f48745b53b26c14b42aba965fbe3d6f7bc7524b95506ff4c327d535dbfb006",
       "function:historicalWager": "f6d2c8e149b81136d8efadb260261e556c5a53f3aed4816543f611195c502c81",
       "function:assignmentInvestment": "3605b76db471dc5b674160264882e47e213e85c286b583604b388c2705cb8ba4",
       "function:assignmentDeadline": "d62e2e34b4c98cab34666f93ceffbae0806af2afeee0d94ab1a26f775cfe19f5",
-      "function:validateAssignment": "7d47364d2d00dbc091816595ff7ed6d937d34f4254349f2ed551aabbcd46585f",
+      "function:validateAssignment": "0d5570a50a3ff1da9da38d82fb8277b39de963a2b1ea0296a64397987d3c6eaf",
       "constant:investorNames": "c8e0ecbd0ecc572b5bf8d32139141962758d64f2552585614fd08aa67becb1b4",
       "constant:investorWinnerStartDate": "7ed41c8bf8d9480f07ecc7d1dfb02f04463e6b3ce7986a59957cfd0f171c2050",
       "constant:investorPrizeStartDate": "7d70432a4276451c06b93a93a2bed457ba2a09f3d81df9a8cbb0d74bbdd294bb",
       "constant:calendarDelayBadgeStartDate": "7d70432a4276451c06b93a93a2bed457ba2a09f3d81df9a8cbb0d74bbdd294bb",
-      "function:resolveInvestorWinner": "00002b65fd2c97bb7a6ca6a3379788e6352f07fddd7b06bc8f200f30afce1569"
+      "function:resolveInvestorWinner": "00002b65fd2c97bb7a6ca6a3379788e6352f07fddd7b06bc8f200f30afce1569",
+      "function:previousSessionDate": "061dac630b3972309a76ca25cca965ac15162a43b0729b5d9f77e1a60020fef1"
     },
     "lib/quinielon-rankings.ts": {
       "module": "6036922539ddf22399dc5f20e7dbd5d3d897782d26781a1903b5f136b7486c17",

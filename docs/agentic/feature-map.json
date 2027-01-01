@@ -585,6 +585,10 @@
       "summary": "Consulta guardada, preparación del trabajador, cuotas, propietarios y consulta semanal de ganadores.",
       "sources": [
         {
+          "path": "lib/calendar-absence.ts",
+          "anchor": "quinielonHistorySlots"
+        },
+        {
           "path": "lib/server/quinielon-service.ts",
           "anchor": "async function prepare"
         },

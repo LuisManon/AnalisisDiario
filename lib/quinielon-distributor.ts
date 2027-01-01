@@ -6,10 +6,11 @@ export const tierLabels: Record<AssignmentTier, string> = { hot: "🔥 Caliente"
 export const formatInvestment = (amount: number) => `RD$${amount.toLocaleString("en-US")}`;
 export type AssignmentNumber = { number: number; source: "casa" | "respaldo"; badge: string; winner: boolean; tier?: AssignmentTier; betAmount?: number };
 export type WinnerRotation = {
+  skippedDates?: string[];
   sourceDate: string; session: LaPrimeraSession; winner: number; winnerTier: "hot" | "intermediate";
   changes: Array<{number: number; from: AssignmentTier; to: AssignmentTier}>;
 };
-export type WinnerRotationContext = {target: {date: string; session: LaPrimeraSession}; source: Assignment; draw: LaPrimeraDraw; winnerTier: "hot" | "intermediate"};
+export type WinnerRotationContext = {skippedDates?:string[]; target: {date: string; session: LaPrimeraSession}; source: Assignment; draw: LaPrimeraDraw; winnerTier: "hot" | "intermediate"};
 export type AssignmentSimulation = { kind: "retrospective"; requestedWinningNumber: number; sourceResultsThrough: string; reason: string };
 export type Assignment = {winnerRotation?: WinnerRotation; simulation?: AssignmentSimulation; date: string; session: LaPrimeraSession; smart: boolean; investors: AssignmentNumber[][]; excluded: number; priorCount: number; mixed: boolean; createdAt: string; roster?: Array<{number:number; group: "nosotros" | "inversionistas" | "banca"; badge?: DelayBadge}>; blockStarts?: number[]; algorithmVersion?: string; prizeMultiplier?: number; allocationWarning?: string };
 export function subtractMonths(date: string, months: number) {
@@ -59,12 +60,12 @@ export function previousSlot(slot: { date: string; session: LaPrimeraSession }) 
   return {date, session};
 }
 export const blockRotationVersion = "blocks-v1";
-export function rotateBlocks(pool: AssignmentNumber[], slot: { date: string; session: LaPrimeraSession }) {
+export function rotateBlocks(pool: AssignmentNumber[], slot: { date: string; session: LaPrimeraSession }, omittedTurns = 0) {
   if (pool.length !== 80 || new Set(pool.map(n => n.number)).size !== 80) throw new Error("Se necesitan 80 números distintos para repartir cuatro bloques de 20.");
   const cycle = [0, 2, 1, 3]; // 1–20 → 41–60 → 21–40 → 61–80
   const days = Math.round((Date.parse(`${slot.date}T00:00:00Z`) - Date.parse("2026-09-29T00:00:00Z")) / 86_400_000);
   if (!Number.isFinite(days)) throw new Error("Fecha de reparto inválida.");
-  const turn = days * 2 + (slot.session === "noche" ? 1 : 0);
+  const turn = days * 2 - omittedTurns + (slot.session === "noche" ? 1 : 0);
   const blockIndexes = [0,1,2,3].map(initial => cycle[((cycle.indexOf(initial) + turn) % 4 + 4) % 4]);
   return { investors: blockIndexes.map(block => pool.slice(block * 20, block * 20 + 20)), mixed: false,
     blockStarts: blockIndexes.map(block => block * 20 + 1), algorithmVersion: blockRotationVersion };
@@ -78,23 +79,28 @@ export function projectedAssignmentTier(pool: AssignmentNumber[], number: number
   const intermediate = new Set(pool.filter(item => !hot.has(item.number)).slice(0,pool.length === 48 ? 16 : 20).map(item => item.number));
   return intermediate.has(number) ? "intermediate" : "remaining";
 }
+// Store the exact skipped dates so archived rotations remain verifiable after late publications.
+function previousSessionDate(target:string, skippedDates: string[] = []) {
+  if (!Array.isArray(skippedDates) || !skippedDates.every((date,i)=>date===shiftDate(target,-1-i))) return null;
+  return shiftDate(target,-1-skippedDates.length);
+}
 // Only a validated, saved tier from the immediately preceding draw of the SAME
 // session can trigger the rotation. If an ice badge kept the winner unassigned,
 // use the tier it would occupy when it becomes eligible again.
-export function winnerRotationContext(target: {date: string; session: LaPrimeraSession}, source: Assignment | null, draw: LaPrimeraDraw | undefined, projectedTier?: AssignmentTier): WinnerRotationContext | undefined {
+export function winnerRotationContext(target: {date: string; session: LaPrimeraSession}, source: Assignment | null, draw: LaPrimeraDraw | undefined, projectedTier?: AssignmentTier, skippedDates:string[] = []): WinnerRotationContext | undefined {
   if (!source || !draw || !source.smart || source.session !== target.session || draw.session !== target.session ||
-      source.date !== shiftDate(target.date, -1) || draw.date !== source.date) return undefined;
+      draw.verification === "provisional" || source.date !== previousSessionDate(target.date, skippedDates) || draw.date !== source.date) return undefined;
   const error = validateAssignment(source);
   if (error) throw new Error(`No se puede rotar un reparto anterior inválido: ${error}.`);
   const winner = source.investors.flat().find(n => n.number === draw.number);
-  if (winner?.tier === "hot" || winner?.tier === "intermediate") return {target, source, draw, winnerTier:winner.tier};
+  if (winner?.tier === "hot" || winner?.tier === "intermediate") return {target, source, draw, ...(skippedDates.length ? {skippedDates} : {}), winnerTier:winner.tier};
   const excludedWinner = source.roster?.find(item => item.number === draw.number && Boolean(item.badge));
   if (!excludedWinner || (projectedTier !== "hot" && projectedTier !== "intermediate")) return undefined;
-  return {target, source, draw, winnerTier:projectedTier};
+  return {target, source, draw, ...(skippedDates.length ? {skippedDates} : {}), winnerTier:projectedTier};
 }
 function rotationPlan(pool: AssignmentNumber[], context?: WinnerRotationContext): WinnerRotation | undefined {
   if (!context) return undefined;
-  const valid = winnerRotationContext(context.target, context.source, context.draw, context.winnerTier);
+  const valid = winnerRotationContext(context.target, context.source, context.draw, context.winnerTier, context.skippedDates);
   if (!valid) return undefined;
   const prior = context.source.investors.flat();
   const winner = pool.find(n => n.number === context.draw.number);
@@ -108,7 +114,7 @@ function rotationPlan(pool: AssignmentNumber[], context?: WinnerRotationContext)
   const promoted = pool.find(n => prior.some(p => p.number === n.number && p.tier === "remaining"));
   if (!promoted) throw new Error("No hay un restante disponible para subir a intermedio.");
   changes.push({number: promoted.number, from: "remaining", to: "intermediate"});
-  return {sourceDate: context.draw.date, session: context.draw.session, winner: winner.number, winnerTier: context.winnerTier, changes};
+  return {...(valid.skippedDates ? {skippedDates:valid.skippedDates} : {}), sourceDate: context.draw.date, session: context.draw.session, winner: winner.number, winnerTier: context.winnerTier, changes};
 }
 // The caller supplies the eligible pool in global ranking order. Hashes only break
 // ownership ties; they never determine a number's category or strength.
@@ -241,7 +247,7 @@ export function validateAssignment(assignment: Assignment): string | null {
   }
   if (assignment.winnerRotation) {
     const rotation = assignment.winnerRotation;
-    if (!assignment.smart || !["tiers-v3","tiers-v4",smartDistributionVersion].includes(assignment.algorithmVersion ?? "") || rotation.session !== assignment.session || rotation.sourceDate !== shiftDate(assignment.date,-1) || !["hot","intermediate"].includes(rotation.winnerTier) || !Array.isArray(rotation.changes)) return "Rotación de ganador fuera de la tanda";
+    if (!assignment.smart || !["tiers-v3","tiers-v4",smartDistributionVersion].includes(assignment.algorithmVersion ?? "") || rotation.session !== assignment.session || rotation.sourceDate !== previousSessionDate(assignment.date,rotation.skippedDates) || !["hot","intermediate"].includes(rotation.winnerTier) || !Array.isArray(rotation.changes)) return "Rotación de ganador fuera de la tanda";
     const expected = rotation.winnerTier === "hot" ? ["hot:remaining", "intermediate:hot", "remaining:intermediate"] : ["intermediate:remaining", "remaining:intermediate"];
     if (rotation.changes.length !== expected.length || new Set(rotation.changes.map(c => c.number)).size !== expected.length || rotation.changes.some((c,i) => `${c.from}:${c.to}` !== expected[i]) || rotation.changes[0].number !== rotation.winner) return "Cadena de rotación de ganador inválida";
     if (rotation.changes.some(c => items.find(n => n.number === c.number)?.tier !== c.to)) return "La rotación no coincide con los niveles guardados";

@@ -437,3 +437,37 @@ test('winner demotion and promotions survive the relaxed allocation fallback',as
     assert.equal(assignmentInvestment(items),10150);
   }
 });
+
+test("cancelled sessions consume neither a block turn nor one of the two prior allocations",async()=>{
+  const {quinielonHistorySlots}=await import("../lib/calendar-absence.ts");
+  const target={date:"2027-01-01",session:"noche" as const};
+  const missing={"quinielon-2026-12-31-noche":"official" as const};
+  const prior=quinielonHistorySlots(target,[],missing);
+  assert.deepEqual(prior.first,{date:target.date,session:"dia"});
+  assert.deepEqual(prior.second,{date:"2026-12-31",session:"dia"});
+  assert.deepEqual(prior.source,{date:"2026-12-30",session:"noche"});
+  assert.equal(prior.omittedTurns,2); // Christmas Eve and New Year's Eve, nights only.
+  assert.deepEqual(rotateBlocks(pool,target,prior.omittedTurns),rotateBlocks(pool,{date:"2026-12-31",session:"noche"}));
+  const late={date:"2026-12-31",session:"noche" as const,number:0};
+  assert.deepEqual(quinielonHistorySlots(target,[{...late,verification:"provisional"}],missing),prior);
+  const corrected=quinielonHistorySlots(target,[{...late,verification:"confirmed"}],missing);
+  assert.equal(corrected.source.date,late.date);
+  assert.equal(corrected.omittedTurns,1);
+  assert.equal(quinielonHistorySlots(target,[],{}).source.date,late.date);
+});
+
+test("smart rotation crosses only documented gaps of the same session",async()=>{
+  const {quinielonHistorySlots}=await import("../lib/calendar-absence.ts");
+  const f=rotationFixture("noche","hot");
+  const target={date:"2026-10-08",session:"noche" as const};
+  const prior=quinielonHistorySlots(target,[f.draw],{"quinielon-2026-10-06-noche":"official","quinielon-2026-10-07-noche":"official"});
+  assert.deepEqual(prior.skippedDates,["2026-10-07","2026-10-06"]);
+  assert.equal(winnerRotationContext(target,f.source,f.draw),undefined);
+  const context=winnerRotationContext(target,f.source,f.draw,undefined,prior.skippedDates);
+  assert.ok(context);
+  const result=distribute(f.eligible,[f.source],true,"gap",context);
+  const saved={...f.source,...target,...result,createdAt:"2026-10-08T10:00:00Z"};
+  assert.equal(result.winnerRotation?.sourceDate,f.draw.date);
+  assert.equal(validateAssignment(saved),null);
+  assert.ok(validateAssignment({...saved,winnerRotation:{...result.winnerRotation!,skippedDates:["2026-10-06"]}}));
+});

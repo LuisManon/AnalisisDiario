@@ -1,3 +1,4 @@
+import { absencePath, absenceSchema, quinielonHistorySlots } from "../calendar-absence";
 import { isReadOnlyDeployment } from "../deployment-mode.ts";
 import { readDataFile } from "../data-file-store";
 import { withLocalDataLock, compareAndSwapLocalDataFile } from "../local-data-store";
@@ -8,7 +9,7 @@ import path from "node:path";
 import { readLaPrimeraResults } from "../data";
 import { buildLaPrimeraFrequencyRanking } from "../la-primera";
 import { buildQuinielonV2Rankings } from "../quinielon-rankings";
-import { assignmentDeadline, projectedAssignmentTier, winnerRotationContext, validateAssignment, investorWinnerStartDate, resolveInvestorWinner, rotateBlocks, blockRotationVersion, smartDistributionVersion, distribute, selectedAssignmentSlot, followingSlot, previousSlot, numberDelayBadge, shiftDate, type Assignment, type AssignmentNumber } from "../quinielon-distributor";
+import { assignmentDeadline, projectedAssignmentTier, winnerRotationContext, validateAssignment, investorWinnerStartDate, resolveInvestorWinner, rotateBlocks, blockRotationVersion, smartDistributionVersion, distribute, selectedAssignmentSlot, followingSlot, numberDelayBadge, shiftDate, type Assignment, type AssignmentNumber } from "../quinielon-distributor";
 import { isGitHubDataStoreEnabled, readGitHubJsonFile, readGitHubBranchRevision, writeGitHubAssignment } from "../github-data-store";
 export const runtime = "nodejs";
 const file = (slot: { date: string; session: string }) => `data/quinielon-assignments/${slot.date}-${slot.session}.json`;
@@ -43,13 +44,14 @@ async function prepare(request: Request) {
       if (error) throw new Error(`Reparto pendiente de revisión: ${error}.`);
       return NextResponse.json(existing);
     }
-    const p1 = previousSlot(slot), p2 = previousSlot(p1);
-    const history = (await Promise.all([read(p1), read(p2)])).filter((a): a is Assignment => Boolean(a));
-    const smart = body?.smart ?? existing?.smart ?? history[0]?.smart ?? false;
     const results = (await readLaPrimeraResults()).filter(d => d.date < slot.date || (d.date === slot.date && slot.session === "noche" && d.session === "dia"));
     if (!results.length) throw new Error("No hay resultados disponibles para construir el reparto.");
-    const source = history.find(a => a.date === p2.date && a.session === slot.session) ?? null;
-    const sourceDraw = results.find(d => d.date === p2.date && d.session === slot.session);
+    const rawAbsences = await readDataFile("data/"+absencePath,true);
+    const {first,second,source:prior,skippedDates,omittedTurns} = quinielonHistorySlots(slot,results,absenceSchema.parse(JSON.parse(rawAbsences ?? "{}")));
+    const history = (await Promise.all([read(first), read(second)])).filter((a): a is Assignment => Boolean(a));
+    const smart = body?.smart ?? existing?.smart ?? history[0]?.smart ?? false;
+    const sourceDraw = results.find(d => d.date === prior.date && d.session === slot.session);
+    const source = smart && sourceDraw ? history.find(a => a.date === prior.date && a.session === slot.session) ?? await read(prior) : null;
     const rankings = buildQuinielonV2Rankings(results)[slot.session];
     const d = new Date(`${slot.date}T00:00:00Z`); const monday = shiftDate(slot.date,-((d.getUTCDay()+6)%7));
     const pool: AssignmentNumber[] = (["casa","respaldo"] as const).flatMap(source => (source === "casa" ? rankings.nosotros : rankings.inversionistas).map(item => {
@@ -66,7 +68,7 @@ async function prepare(request: Request) {
         ? [...eligibleCandidates.slice(0,47),protectedWinner]
         : eligibleCandidates.slice(0,48)
       : eligibleCandidates;
-    const rotation = smart ? winnerRotationContext(slot, source, sourceDraw, sourceDraw ? projectedAssignmentTier(eligible,sourceDraw.number) : undefined) : undefined;
+    const rotation = smart ? winnerRotationContext(slot, source, sourceDraw, sourceDraw ? projectedAssignmentTier(eligible,sourceDraw.number) : undefined, skippedDates) : undefined;
     const rotationKey = rotation ? `${rotation.draw.date}:${rotation.draw.session}:${rotation.draw.number}` : "";
     const savedRotationKey = existing?.winnerRotation ? `${existing.winnerRotation.sourceDate}:${existing.winnerRotation.session}:${existing.winnerRotation.winner}` : "";
     if (existing && existing.smart === smart && existing.algorithmVersion === (smart ? smartDistributionVersion : blockRotationVersion) && rotationKey === savedRotationKey) {
@@ -77,7 +79,7 @@ async function prepare(request: Request) {
     // A later draw may already have been prepared from the selector. Protect it too.
     const n1 = followingSlot(slot), n2 = followingSlot(n1);
     const future = smart ? (await Promise.all([read(n1), read(n2)])).filter((a): a is Assignment => Boolean(a)) : [];
-    const allocation = smart ? distribute(eligible,[...history,...future],true,`${slot.date}-${slot.session}`,rotation) : rotateBlocks(pool,slot);
+    const allocation = smart ? distribute(eligible,[...history,...future],true,`${slot.date}-${slot.session}`,rotation) : rotateBlocks(pool,slot,omittedTurns);
     const assignment: Assignment = {...slot, roster: [...rankings.nosotros.map(item=>({number:item.number,group:"nosotros" as const,badge:numberDelayBadge(results,item.number,slot)})),...rankings.inversionistas.map(item=>({number:item.number,group:"inversionistas" as const,badge:numberDelayBadge(results,item.number,slot)})),...rankings.banca.map(item=>({number:item.number,group:"banca" as const,badge:numberDelayBadge(results,item.number,slot)}))], smart, ...allocation, excluded:pool.length-eligible.length, priorCount:history.length, createdAt:new Date().toISOString()};
     const validationError=validateAssignment(assignment);
     if(validationError) throw new Error(`No se guardó el reparto: ${validationError}.`);
