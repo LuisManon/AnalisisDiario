@@ -48,6 +48,7 @@ async function refresh() {
       total: results.length,
       latest: results[0] ?? null,
       results,
+      calendarEvidence: remote.calendarEvidence,
       source: remote.sourceUrl,
       message: added
         ? `Se agregaron ${added} sorteos nuevos.`

@@ -1,3 +1,4 @@
+import { absencePath, absenceSchema } from "./calendar-absence.ts";
 import { z } from "zod";
 import { createReadCache } from "./read-cache.ts";
 import { kinoResultsSchema, kinoSnapshotSchema } from "./super-kino.ts";
@@ -69,7 +70,7 @@ export function createStaticReader(base: string, request: typeof fetch = fetch, 
     if (url.pathname === "/api/results") {
       const product = params.get("product") ?? "loto";
       if (!["kino", "loto", "quinielon"].includes(product)) return failure("Producto inválido.");
-      payload = await results(product);
+      payload = params.get("view") === "absences" ? absenceSchema.parse(await json(absencePath,true) ?? {}) : await results(product);
     } else if (url.pathname === "/api/super-kino/portfolio") {
       if (date) payload = { current: await snapshot(date) };
       else {

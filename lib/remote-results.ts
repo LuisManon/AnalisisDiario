@@ -154,6 +154,7 @@ export async function fetchRemoteResults() {
 
   return {
     results,
+    calendarEvidence: sourceIndex < 2 ? "official" : attempts.slice(2).some(a=>a.status==="fulfilled") ? "archives" : undefined,
     sourceUrl: sourceUrls[sourceIndex] ?? backupSourceUrl
   };
 }

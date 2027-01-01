@@ -1,8 +1,10 @@
 "use client";
+import { useDrawAbsences } from "./useDrawAbsences";
+import { absenceKey } from "../lib/calendar-absence";
 import { appFetch } from "../lib/app-fetch";
 import { useState } from "react";
 import { usePolling } from "./usePolling";
-import { dominicanClock } from "../lib/draw-schedule";
+import { dominicanClock, drawSlots } from "../lib/draw-schedule";
 import { formatMoney } from "../lib/game";
 import type { ThirtyPlayPrizeSummary } from "../lib/types";
 
@@ -12,7 +14,8 @@ function shift(date: string, days: number) {
 function monday(date: string) { const day = new Date(`${date}T12:00:00Z`).getUTCDay(); return shift(date, day === 0 ? -6 : 1 - day); }
 const label = (date: string) => date.split("-").reverse().join("-");
 type Entry = { date: string; day: string; summary: ThirtyPlayPrizeSummary | null; recorded?: boolean; status: "missing" | "pending" };
-export function LotoResultsCalendar({ earliestDate, version }: { earliestDate?: string; version: string }) {
+export function LotoResultsCalendar({ results, earliestDate, version }: { results: readonly {date:string}[]; earliestDate?: string; version: string }) {
+  const absences = useDrawAbsences();
   const [offset, setOffset] = useState(0);
   const today = dominicanClock().date, current = monday(today), week = shift(current, offset * 7);
   const earliest = monday(earliestDate ?? today);
@@ -42,7 +45,7 @@ export function LotoResultsCalendar({ earliestDate, version }: { earliestDate?: 
       <header><strong>{entry.day === "miercoles" ? "Miércoles" : "Sábado"}</strong><span>{label(entry.date)}</span></header>
       {entry.summary ? <><small>{entry.recorded ? "Premio registrado" : "Evaluación sin premio congelado"}</small>
         {entry.summary.groups.length ? <><div className="lotoPortfolioPrizeGroups">{entry.summary.groups.map(group => <p key={`${group.matches}-${group.plusMatched}-${group.amount}`}><strong>{group.count} {group.count === 1 ? "jugada" : "jugadas"} · {group.label}</strong><span>{formatMoney(group.amount)} c/u</span></p>)}</div><footer>Total ganado <strong>{formatMoney(entry.summary.total)}</strong></footer></> : <p className="lotoPortfolioCalendarStatus">Sin premios</p>}
-      </> : <p className="lotoPortfolioCalendarStatus">{entry.status === "missing" ? "Sin cartera guardada" : "Pendiente"}</p>}
+      </> : <p className="lotoPortfolioCalendarStatus">{!drawSlots("loto", entry.date).length ? "Sorteo no realizado" : !results.some(draw=>draw.date===entry.date) && absences[absenceKey("loto",entry.date)] ? <>Sorteo no realizado<br/><small>Sin publicación al cierre</small></> : entry.status === "missing" ? "Sin cartera guardada" : "Pendiente"}</p>}
     </article>)}</div>
   </section>;
 }

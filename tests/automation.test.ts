@@ -339,7 +339,7 @@ test("New Year recovery prepares open Kino and night assignment despite both mis
       const missing = params.date === "2026-12-31" && (params.kind === "kino-result" || params.session === "noche");
       return Response.json({...params, ready: !missing && params.kind.endsWith("-result")});
     }
-    if (url.pathname.endsWith("/update")) return Response.json({ results: [] });
+    if (url.pathname.endsWith("/update")) return Response.json({ results: [], calendarEvidence:"official" });
     writes.push(url.pathname);
     if (url.pathname.endsWith("/distributor")) return Response.json({date,session:"noche",investors:[1,2,3,4]});
     return Response.json({current:{targetDate:date,plays:[{}]}});
@@ -348,6 +348,7 @@ test("New Year recovery prepares open Kino and night assignment despite both mis
     appUrl:"http://localhost",request,writeToken:"fixture-worker-token-with-32-characters"});
   assert.equal(result.failed,false);
   assert.equal(result.report.filter(row=>row.state==="pending").length,2);
+  assert.deepEqual(result.absences,{"kino-2026-12-31":"official","quinielon-2026-12-31-noche":"official"});
   assert.deepEqual(writes,["/api/super-kino/portfolio","/api/quinielon/distributor"]);
   assert.ok(!recoveryPlan("17 0 * * *",local(date,"20:55")).operations.some(op=>op.expect==="portfolio"));
 });
@@ -361,4 +362,25 @@ test("Kino follow-up with no winner yet remains pending, while invalid responses
     assert.equal(result.failed,!valid);
     assert.equal(result.report.at(-1)?.state,"pending");
   }
+});
+
+test("calendar inference requires a checked source and the final Dominican window",async()=>{
+  const {absenceAfterCheck}=await import("../lib/calendar-absence.ts");
+  const date="2027-01-02";
+  for (const product of ["kino","loto"] as const) {
+    assert.equal(absenceAfterCheck(product,date,undefined,local(date,"22:16"),"official"),undefined);
+    assert.equal(absenceAfterCheck(product,date,undefined,local(date,"22:17"),undefined),undefined);
+    assert.equal(absenceAfterCheck(product,date,undefined,local(date,"22:17"),"archives")?.key,product+"-"+date);
+  }
+  assert.equal(absenceAfterCheck("quinielon",date,"dia",local(date,"13:16"),"official"),undefined);
+  assert.equal(absenceAfterCheck("quinielon",date,"dia",local(date,"13:17"),"official")?.key,"quinielon-"+date+"-dia");
+  assert.equal(absenceAfterCheck("quinielon",date,"noche",local(date,"13:17"),"official"),undefined);
+  assert.equal(absenceAfterCheck("kino","2027-01-03",undefined,local("2027-01-03","17:17"),"official")?.key,"kino-2027-01-03");
+});
+
+test("LEIDSA Kino parser respects Dominican date and rejects a challenge page",async()=>{
+  const {parseOfficialKino}=await import("../lib/remote-super-kino.ts");
+  const details={drawTimestamp:"2027-01-01T01:00:00Z",drawnValues:Array.from({length:20},(_,i)=>i+1)};
+  assert.equal(parseOfficialKino(JSON.stringify({slug:"leidsa-kinotv",previousDrawDetails:details}))[0].date,"2026-12-31");
+  assert.throws(()=>parseOfficialKino("<title>Just a moment...</title>"));
 });

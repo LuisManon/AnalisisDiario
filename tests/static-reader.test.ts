@@ -156,3 +156,12 @@ test("Kino shows today's prepared portfolio despite a missing result yesterday",
   assert.equal(portfolio.current.targetDate,"2026-11-25");
   assert.equal(portfolio.waitingForResult,false);
 });
+
+test("calendar metadata is optional and separate from results",async()=>{
+  const empty=fixture();
+  assert.deepEqual(await (await empty.read("/api/results?view=absences")).json(),{});
+  const {files,read}=fixture();
+  const absences={"quinielon-2026-12-31-noche":"official","kino-2026-12-31":"archives"};
+  files["data/public-portfolios/draw-absences.json"]=absences;
+  assert.deepEqual(await (await read("/api/results?view=absences")).json(),absences);
+});

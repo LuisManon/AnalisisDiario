@@ -361,7 +361,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
       </details>
 </> },
 { id: "resultados", label: "Resultados", description: "Revisa los premios de las carteras guardadas de 30 jugadas.", content: <>
-<LotoResultsCalendar earliestDate={data.results.at(-1)?.date} version={version} />
+<LotoResultsCalendar results={data.results} earliestDate={data.results.at(-1)?.date} version={version} />
 
 </> },
 { id: "historial", label: "Historial", description: "Consulta los sorteos cargados. El filtro de día elegido en Analizar también se aplica aquí.", content: <>

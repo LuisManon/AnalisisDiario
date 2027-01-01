@@ -14,7 +14,7 @@ async function update() {
   if (isReadOnlyDeployment()) return { results: existing, expectedDate, waiting: !existing.some(d => d.date === expectedDate), message: "Resultados guardados; la actualización automática se ejecuta en las ventanas programadas." };
   const window = publicationWindow("kino");
   if (window) return { results: existing, expectedDate, waiting: true, remainingMinutes: window.remainingMinutes, message: `Sorteo en curso. Debe esperar ${window.remainingMinutes} minutos.` };
-  const remote = await fetchLatestKinoResults(expectedDate);
+  const {results:remote,calendarEvidence} = await fetchLatestKinoResults(expectedDate);
   // Repair one oldest missing block per update without refetching the entire year every minute.
   const gaps = missingKinoDates([...existing,...remote], expectedDate, kinoYearStart(kinoClock().date));
   if (gaps.length) {
@@ -25,7 +25,7 @@ async function update() {
   const added = results.length-existing.length;
   const missing = missingKinoDates(results,expectedDate,kinoYearStart(kinoClock().date));
   const waiting = !results.some(d=>d.date===expectedDate);
-  return {results, expectedDate, waiting, missingCount:missing.length,
+  return {results, expectedDate, waiting, calendarEvidence, missingCount:missing.length,
     message: waiting ? `Esperando el sorteo del ${expectedDate}. Volveremos a consultar en 60 segundos.` : `${added} sorteos nuevos. Último publicado: ${results[0]?.date ?? "sin datos"}.`};
 }
 export async function POST(request: Request) {

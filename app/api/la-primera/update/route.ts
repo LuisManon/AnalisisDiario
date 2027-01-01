@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
         : added
           ? `Se agregaron ${added} resultados nuevos del Quinielón.`
           : "El Quinielón está actualizado y confirmado.";
-    return NextResponse.json({ ok: true, product: "quinielon", added, confirmed, provisional, conflicts, total: results.length, latest: results[0] ?? null, results, source: remote.sourceUrl, checkedDates: remote.checkedDates, message });
+    return NextResponse.json({ ok: true, product: "quinielon", added, confirmed, provisional, conflicts, calendarEvidence:remote.officialChecked ? "official" : undefined, total: results.length, latest: results[0] ?? null, results, source: remote.sourceUrl, checkedDates: remote.checkedDates, message });
   } catch (error) {
     return NextResponse.json(
       {

@@ -1,3 +1,5 @@
+import { absenceAfterCheck, absencePath, absenceSchema, type Absences } from "../lib/calendar-absence.ts";
+import { updateDataFile } from "../lib/data-file-store.ts";
 import { recoveryPlan } from "../lib/automation-recovery.ts";
 import { appendFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
@@ -30,6 +32,7 @@ export async function runAutomation({ cron, appUrl, now, request = fetch, clock 
   const currentTime = () => now ?? clock();
   const plan = recover ? recoveryPlan(cron, currentTime()) : { ...automationPlan(cron, currentTime()), delayMinutes: 0 };
 
+  const absences: Absences = {};
   const report: Array<{ label: string; state: string; detail: string }> = [];
   if (plan.expired) report.push({ label: "Ventana vencida", state: "warning", detail: "Más de seis horas de retraso: solo se verifican registros guardados; no se generan carteras ni se actualizan resultados." });
   for (const planned of plan.operations) {
@@ -66,6 +69,11 @@ export async function runAutomation({ cron, appUrl, now, request = fetch, clock 
       if (operation.expect.endsWith("-result") && !Array.isArray(payload.results)) throw new Error("Respuesta de resultados inválida");
       if (operation.expect === "saved-state" && typeof payload.ready !== "boolean") throw new Error("Estado guardado inválido");
       if (!ready && (resultCheck || (operation.expect === "portfolio" && payload.waitingForResult === true && operation.deadline === undefined))) {
+        if (operation.expect.endsWith("-result")) {
+          const product = operation.expect === "kino-result" ? "kino" : operation.expect === "loto-result" ? "loto" : "quinielon";
+          const absence = absenceAfterCheck(product,operation.date,operation.session,currentTime(),payload.calendarEvidence);
+          if (absence) absences[absence.key] = absence.evidence;
+        }
         report.push({label:operation.label,state:"pending",detail:`Pendiente ${operation.date} ${operation.session ?? ""} · Se conserva el histórico confirmado.`});
         continue;
       }
@@ -75,7 +83,7 @@ export async function runAutomation({ cron, appUrl, now, request = fetch, clock 
       report.push({ label: operation.label, state: "failed", detail: error instanceof Error ? error.message : "Error de consulta" });
     }
   }
-  return { date: plan.date, expired:plan.expired, delayMinutes:plan.delayMinutes, cron, report, failed: report.some(item => item.state === "failed") };
+  return { absences, date: plan.date, expired:plan.expired, delayMinutes:plan.delayMinutes, cron, report, failed: report.some(item => item.state === "failed") };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -85,6 +93,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const result = await runAutomation({ cron, recover:true, appUrl: automationWorkerUrl(process.env.APP_URL) });
   try {
     if (!result.expired) {
+    if (Object.keys(result.absences).length) {
+      await updateDataFile("data/"+absencePath,raw=>absenceSchema.parse(JSON.parse(raw ?? "{}")),
+        previous=>absenceSchema.parse({...previous,...result.absences}),"Update calendar after publication checks");
+    }
     await publishAutomationViews(automationWorkerUrl(process.env.APP_URL));
     result.report.push({ label: "Índices públicos", state: "ready", detail: "Resúmenes publicados sin regenerar carteras." });
     }

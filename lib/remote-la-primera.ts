@@ -113,9 +113,11 @@ export async function fetchLaPrimeraResultsForDate(date: string, nonce: string) 
 
   if (!response.ok) throw new Error(`La Primera AJAX respondio HTTP ${response.status}.`);
   const payload = (await response.json()) as OfficialResponse;
-  const official = payload.data?.lotteries?.la_primera ?? [];
+  const official = payload.data?.lotteries?.la_primera;
+  if (payload.success === false || !Array.isArray(official)) throw new Error("Respuesta inválida de La Primera.");
   return official.flatMap((item) => {
     const parsed = parseOfficialDraw(date, item);
+    if (!parsed && item.juego_id === 83) throw new Error("Resultado de Quinielón no reconocido.");
     return parsed ? [parsed] : [];
   });
 }
@@ -154,5 +156,5 @@ export async function fetchLaPrimeraResultsSince(startDate: string, endDate?: st
       results.push({ ...confirmed, ...(early?.source ? { provisionalSource: early.source } : {}) });
     } else if (early) results.push(early);
   }
-  return { results, officialResults: official, provisionalResults: provisional, conflicts, sourceUrl: official.length ? resultsUrl : laBancaBaseUrl, checkedDates: dates };
+  return { officialChecked:officialAttempt.status === "fulfilled", results, officialResults: official, provisionalResults: provisional, conflicts, sourceUrl: official.length ? resultsUrl : laBancaBaseUrl, checkedDates: dates };
 }

@@ -1,4 +1,6 @@
 "use client";
+import { useDrawAbsences } from "./useDrawAbsences";
+import { absenceKey } from "../lib/calendar-absence";
 import { isQuinielonNoDraw } from "../lib/draw-schedule";
 import { appFetch } from "../lib/app-fetch";
 import { quinielonOutcomeTone,summarizeQuinielonOutcomes } from "../lib/quinielon-outcome-tone";
@@ -315,13 +317,16 @@ function QuinielonV2WeeklyChallenge({ results }: { results: LaPrimeraDraw[] }) {
     return () => controller.abort();
   }, [active,monday,results]);
 
+  const absences = useDrawAbsences();
+  const cancelled = (date:string,session:"dia"|"noche") => isQuinielonNoDraw(date,session) ||
+    (Boolean(absences[absenceKey("quinielon",date,session)]) && !results.some(draw=>draw.date===date && draw.session===session));
   const baseResults = results.filter((draw) => draw.date < monday);
   const rankings = buildQuinielonV2Rankings(baseResults);
   const rotations = baseResults.length ? buildQuinielonV2WeeklyRotations(results, monday) : [];
   const weekDates = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
   const days = weekDates.map((date) => ({
     date,
-    tandas: (["dia", "noche"] as const).filter(session => !isQuinielonNoDraw(date,session)).map((session) => {
+    tandas: (["dia", "noche"] as const).filter(session => !cancelled(date,session)).map((session) => {
       const draw = results.find((item) => item.date === date && item.session === session);
       const winner = investorWinners.week === monday ? investorWinners.data[`${date}-${session}`] : undefined;
       let status: QuinielonV2Group | "pendiente" = draw ? quinielonV2GroupForNumber(rankings, session, draw.number) : "pendiente";
@@ -350,7 +355,9 @@ function QuinielonV2WeeklyChallenge({ results }: { results: LaPrimeraDraw[] }) {
       <div className="weeklyDayGrid">
         {days.map((day) => <article className={`weeklyDayCard ${day.date === today ? "today" : ""}`} key={day.date}>
           <header><div><strong>{new Intl.DateTimeFormat("es-DO", { weekday: "short", timeZone: "UTC" }).format(new Date(`${day.date}T00:00:00Z`))}</strong><span>{formatShortDate(day.date)}</span></div></header>
-          <div className="weeklyTandas">{isQuinielonNoDraw(day.date,"noche") && <div className="weeklyTanda" style={{order:2}}><span>Noche</span><strong>Sin sorteo</strong></div>}{day.tandas.map((tanda) => <div className={`weeklyTanda ${tanda.status} outcome-${tanda.outcomeTone}`} key={tanda.session}>
+          <div className="weeklyTandas">{(["dia","noche"] as const).filter(session => cancelled(day.date,session)).map(session =>
+            <div key={session} className="weeklyTanda cancelled" style={{order: session === "dia" ? -1 : 2}}><span>{formatSession(session)}</span><strong>Sorteo no realizado</strong>{!isQuinielonNoDraw(day.date,session) && <small>Sin publicación al cierre</small>}</div>
+          )}{day.tandas.map((tanda) => <div className={`weeklyTanda ${tanda.status} outcome-${tanda.outcomeTone}`} key={tanda.session}>
             <span>{formatSession(tanda.session)}</span>
             <strong>{tanda.status === "pendiente" ? (tanda.draw ? "Por validar" : "Pendiente") : quinielonV2GroupLabels[tanda.status]}</strong>
             {tanda.draw ? <div className="weeklyDrawResult"><b>{formatQuinielonNumber(tanda.draw.number)}</b><small>{tanda.draw.verification==="provisional"?"Provisional · La Banca":"Quinielón confirmado"}</small></div> : <small>Esperando resultado</small>}

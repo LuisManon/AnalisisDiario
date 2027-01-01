@@ -317,8 +317,31 @@ test("Dominican night mode switches while open and restores daytime after sleep"
   await expect(page.locator(".appShell")).toHaveCSS("background-color","rgb(12, 20, 35)");
   await info.attach("night-kino",{body:await page.screenshot(),contentType:"image/png"});
   await page.getByRole("tab",{name:"Resultados",exact:true}).click();
-  await expect(page.locator(".kinoWeekStatus").filter({hasText:"Sin sorteo"})).toHaveCount(2);
+  const cancelled = page.locator(".kinoWeekStatus").filter({hasText:"Sorteo no realizado"});
+  await expect(cancelled).toHaveCount(2);
+  await info.attach("kino-cancelled", {body:await cancelled.first().locator("..").screenshot(), contentType:"image/png"});
+  await page.getByRole("button",{name:"El Quinielón 2.0",exact:true}).click();
+  await page.getByRole("tab",{name:"Resultados",exact:true}).click();
+  const night = page.locator(".weeklyTanda").filter({hasText:"Sorteo no realizado"});
+  await expect(night).toHaveCount(1);
+  await expect(night).toContainText("Noche");
+  await info.attach("quinielon-cancelled",{body:await night.screenshot(),contentType:"image/png"});
   await page.clock.setFixedTime(new Date("2026-12-25T11:00:00Z"));
   await page.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
   await expect(root).toHaveAttribute("data-theme","day");
+});
+
+test("delayed calendar notices are distinct from confirmed cancellations and pending draws",async({page},info)=>{
+  await page.clock.setFixedTime(new Date("2027-01-01T17:10:00Z"));
+  await page.route(staticMode ? staticSource+"public-portfolios/draw-absences.json" : "**/api/results?view=absences",
+    route=>route.fulfill({json:{"kino-2026-12-31":"archives","quinielon-2026-12-31-noche":"official","loto-2026-12-30":"official"}}));
+  await page.goto("/");
+  for (const [i,selector] of [".kinoWeekStatus",".weeklyTanda",".lotoPortfolioCalendarStatus"].entries()) {
+    await page.getByRole("button",{name:products[i],exact:true}).click();
+    await page.getByRole("tab",{name:"Resultados",exact:true}).click();
+    const notice=page.locator(selector).filter({hasText:"Sin publicación al cierre"});
+    await expect(notice).toHaveCount(1);
+    await expect(notice).toContainText("Sorteo no realizado");
+    await info.attach("absence-"+i,{body:await notice.screenshot(),contentType:"image/png"});
+  }
 });

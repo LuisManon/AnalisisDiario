@@ -842,6 +842,14 @@
           "anchor": "pendingClosedKinoDate"
         },
         {
+          "path": "lib/calendar-absence.ts",
+          "anchor": "absenceAfterCheck"
+        },
+        {
+          "path": "components/useDrawAbsences.ts",
+          "anchor": "useDrawAbsences"
+        },
+        {
           "path": "lib/automation-recovery.ts",
           "anchor": "recoveryPlan"
         },

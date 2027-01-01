@@ -57,7 +57,8 @@
     .analysisWorkspaceTabLabel,.weeklyDayCard header strong,td,summary) { color: var(--bright) !important; }
   html[data-theme="night"] .appShell :is(.eyebrow,.panelLabel,.muted,.metric > span,.analysisPanelDescription,
     .analysisWorkspaceIntro,.analysisWorkspaceIntro small,.analysisWorkspaceTabLabel small,
-    .kinoWeekStatus,.lotoPortfolioCalendarStatus,.hero p,.heroPanel small,.v2LatestCard small,
+    .kinoWeekStatus,.kinoWeekGrid article > header span,.weeklyTanda.cancelled > span,
+    .weeklyTanda.cancelled > strong,.lotoPortfolioCalendarStatus,.hero p,.heroPanel small,.v2LatestCard small,
     .sectionHeader p,.kinoSectionHead p,.historyCardHeader p,.card > p,.weeklyTopHeader p,
     .kinoWeekPrizeGroups span,.topPositionsAccordion > summary small,.weeklyTanda small) { color: var(--soft) !important; }
   html[data-theme="night"] .appShell :is(a,.kinoAlgorithmLabel,.kinoAward strong,.kinoNoDraws span) {
