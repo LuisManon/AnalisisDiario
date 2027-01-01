@@ -1,5 +1,14 @@
 [
   {
+    "date": "2027-01-01",
+    "session": "dia",
+    "number": 95,
+    "drawId": 955,
+    "source": "https://laprimera.do/resultados/",
+    "verification": "confirmed",
+    "provisionalSource": "https://labanca.do/loterias/la-primera/quinielon-dia/2027-01-01/"
+  },
+  {
     "date": "2026-12-31",
     "session": "dia",
     "number": 66,
