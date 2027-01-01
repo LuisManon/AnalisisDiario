@@ -4,7 +4,7 @@ import { kinoResultsSchema, kinoSnapshotSchema } from "./super-kino.ts";
 import { lotoResultsSchema, quinielonResultsSchema } from "./validation.ts";
 import { lotoPortfolioDisplayDate } from "./loto-portfolio-date.ts";
 import { dominicanClock, drawSlots } from "./draw-schedule.ts";
-import { isKinoNoDraw, kinoClock, kinoDrawMinutes, kinoExpectedDate, kinoTargetDate, shiftKinoDate } from "./super-kino-clock.ts";
+import { pendingClosedKinoDate, kinoExpectedDate, kinoTargetDate, shiftKinoDate } from "./super-kino-clock.ts";
 import { investorWinnerStartDate, selectedAssignmentSlot, resolveInvestorWinner, shiftDate, validateAssignment, type Assignment, type AssignmentSessionChoice } from "./quinielon-distributor.ts";
 import { kinoPublicIndexSchema } from "./public-portfolio-schema.ts";
 
@@ -75,9 +75,8 @@ export function createStaticReader(base: string, request: typeof fetch = fetch, 
       else {
         const index = kinoPublicIndexSchema.parse(await json("public-portfolios/kino.json"));
         const draws = kinoResultsSchema.parse((await results("kino")).results);
-        const local = kinoClock(clock);
-        const pendingDate = !isKinoNoDraw(local.date) && local.minutes >= kinoDrawMinutes(local.date) - 5 ? local.date : kinoExpectedDate(clock);
-        const waitingForResult = !draws.some(draw => draw.date === pendingDate);
+        const pendingDate = pendingClosedKinoDate(draws, clock);
+        const waitingForResult = pendingDate !== null;
         let target = kinoTargetDate(clock);
         if (draws.some(draw => draw.date === target)) target = shiftKinoDate(target, 1);
         const [current, latest] = await Promise.all([snapshot(waitingForResult ? pendingDate : target), index.latestDate ? snapshot(index.latestDate) : null]);

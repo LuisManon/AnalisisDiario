@@ -3,7 +3,7 @@ import { createPublicIndexStore, buildPublicKinoIndex } from "./portfolio-index.
 import { readDataFile, compareAndSwapDataFile } from "./data-file-store.ts";
 import { readKinoSnapshots, readSavedKinoSnapshot } from "./super-kino-portfolio-store.ts";
 import { readKinoResults } from "./super-kino-store";
-import { isKinoNoDraw, kinoClock, kinoDrawMinutes, kinoExpectedDate, kinoTargetDate, shiftKinoDate } from "./super-kino-clock.ts";
+import { pendingClosedKinoDate, kinoTargetDate, shiftKinoDate } from "./super-kino-clock.ts";
 import type { KinoDraw } from "./super-kino.ts";
 
 const store = createPublicIndexStore({
@@ -21,9 +21,8 @@ export async function publishPortfolioIndexes() {
 
 export async function readPublicKinoPortfolio(results: KinoDraw[], now = new Date()) {
   const index = await store.readKino();
-  const clock = kinoClock(now);
-  const pendingDate = !isKinoNoDraw(clock.date) && clock.minutes >= kinoDrawMinutes(clock.date) - 5 ? clock.date : kinoExpectedDate(now);
-  const waitingForResult = !results.some(d => d.date === pendingDate);
+  const pendingDate = pendingClosedKinoDate(results, now);
+  const waitingForResult = pendingDate !== null;
   let target = kinoTargetDate(now);
   if (results.some(d => d.date === target)) target = shiftKinoDate(target, 1);
   const currentDate = waitingForResult ? pendingDate : target;

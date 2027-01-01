@@ -3,7 +3,7 @@ import { isReadOnlyDeployment } from "./deployment-mode.ts";
 import { assertKinoSnapshotTransition } from "./kino-snapshot-transition.ts";
 import { z } from "zod";
 import { buildKinoSnapshot, freezeKinoPrizeSummaries, kinoAlgorithmForDate, kinoSnapshotSchema, kinoStrategyVersionForDate, KINO_V12_BLEND, type KinoDraw, type KinoSnapshot } from "./super-kino.ts";
-import { isKinoNoDraw, kinoClock, kinoDrawMinutes, kinoExpectedDate, kinoTargetDate, shiftKinoDate } from "./super-kino-clock.ts";
+import { pendingClosedKinoDate, kinoTargetDate, shiftKinoDate } from "./super-kino-clock.ts";
 import { readDataFile, compareAndSwapDataFile } from "./data-file-store.ts";
 
 const directory = "data/super-kino-portfolios";
@@ -90,9 +90,8 @@ export async function getKinoPortfolio(results: KinoDraw[], now = new Date(), re
 
     // Hosted requests only display records produced by the scheduled worker.
     if (isReadOnlyDeployment() || readOnly) {
-      const clock = kinoClock(now);
-      const pendingDate = !isKinoNoDraw(clock.date) && clock.minutes >= kinoDrawMinutes(clock.date) - 5 ? clock.date : kinoExpectedDate(now);
-      const waitingForResult = !results.some(d => d.date === pendingDate);
+      const pendingDate = pendingClosedKinoDate(results, now);
+      const waitingForResult = pendingDate !== null;
       return { current: snapshots.find(s => s.targetDate === (waitingForResult ? pendingDate : targetDate)) ?? null, snapshots, waitingForResult };
     }
 
@@ -112,9 +111,8 @@ export async function getKinoPortfolio(results: KinoDraw[], now = new Date(), re
       }
     }
 
-    const clock = kinoClock(now);
-    const pendingDate = !isKinoNoDraw(clock.date) && clock.minutes >= kinoDrawMinutes(clock.date) - 5 ? clock.date : kinoExpectedDate(now);
-    if (!results.some(d => d.date === pendingDate)) {
+    const pendingDate = pendingClosedKinoDate(results, now);
+    if (pendingDate !== null) {
       return {current: snapshots.find(s => s.targetDate === pendingDate) ?? null, snapshots, waitingForResult: true};
     }
 

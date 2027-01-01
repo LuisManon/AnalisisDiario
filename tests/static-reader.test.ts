@@ -147,3 +147,12 @@ test("static Quinielón results ignore a secondary winner even before a cancella
   assert.equal(response.status, 200);
   assert.deepEqual((await response.json()).results, original);
 });
+
+test("Kino shows today's prepared portfolio despite a missing result yesterday", async () => {
+  const {files,read} = fixture();
+  const key = "data/super-kino-results.json";
+  files[key] = kinoResultsSchema.parse(files[key]).filter(draw => draw.date < "2026-11-24");
+  const portfolio = await (await read("/api/super-kino/portfolio")).json();
+  assert.equal(portfolio.current.targetDate,"2026-11-25");
+  assert.equal(portfolio.waitingForResult,false);
+});

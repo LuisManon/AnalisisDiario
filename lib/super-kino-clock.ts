@@ -43,3 +43,11 @@ export function kinoDates(from: string, to: string) {
   for (let date = from; date <= to; date = shiftKinoDate(date, 1)) dates.push(date);
   return dates;
 }
+
+// Only today's closed draw may keep its portfolio on screen while awaiting publication.
+// A missing older result never blocks the next open portfolio.
+export function pendingClosedKinoDate(results: readonly {date: string}[], now: Date) {
+  const {date, minutes} = kinoClock(now);
+  return !isKinoNoDraw(date) && minutes >= kinoDrawMinutes(date) - 5 &&
+    !results.some(draw => draw.date === date) ? date : null;
+}

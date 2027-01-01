@@ -835,8 +835,12 @@
       "title": "Ventanas automáticas y estado guardado",
       "status": "support",
       "owner": "ingeniero-software",
-      "summary": "Verificación previa, recuperación de resultados de 48 horas y respeto de cierres.",
+      "summary": "Recuperación de resultados de 48 horas y preparación con el histórico confirmado aunque falten publicaciones, respetando cierres.",
       "sources": [
+        {
+          "path": "lib/super-kino-clock.ts",
+          "anchor": "pendingClosedKinoDate"
+        },
         {
           "path": "lib/automation-recovery.ts",
           "anchor": "recoveryPlan"

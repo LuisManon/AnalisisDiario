@@ -29,7 +29,7 @@ export async function runAutomation({ cron, appUrl, now, request = fetch, clock 
   appUrl = automationWorkerUrl(appUrl);
   const currentTime = () => now ?? clock();
   const plan = recover ? recoveryPlan(cron, currentTime()) : { ...automationPlan(cron, currentTime()), delayMinutes: 0 };
-  const missing = new Set<string>();
+
   const report: Array<{ label: string; state: string; detail: string }> = [];
   if (plan.expired) report.push({ label: "Ventana vencida", state: "warning", detail: "Más de seis horas de retraso: solo se verifican registros guardados; no se generan carteras ni se actualizan resultados." });
   for (const planned of plan.operations) {
@@ -47,14 +47,6 @@ export async function runAutomation({ cron, appUrl, now, request = fetch, clock 
           continue;
         }
       }
-      if (recover && operation.expect !== "saved-state" && !operation.expect.endsWith("-result")) {
-        const prerequisite = operation.expect === "assignment" ? "quinielon-result" :
-          operation.expect === "portfolio" ? "kino-result" : "loto-result";
-        if (missing.has(prerequisite)) {
-          report.push({label:operation.label,state:(operation.finalAttempt ?? plan.window.final) ? "failed" : "pending",detail:"Falta confirmar el histórico previo"});
-          continue;
-        }
-      }
       // Earlier operations can consume minutes. Recheck at execution time too.
       if (operation.expect !== "saved-state" && operation.deadline !== undefined && currentTime().getTime() >= operation.deadline) {
         operation = savedStateOperation(operation);
@@ -69,10 +61,17 @@ export async function runAutomation({ cron, appUrl, now, request = fetch, clock 
       const payload = await response.json();
       if (!response.ok || payload.ok === false || payload.error) throw new Error(payload.message ?? payload.error ?? `HTTP ${response.status}`);
       const ready = operationReady(operation, payload);
-      if (!ready) missing.add(operation.expect);
+      const resultCheck = operation.expect.endsWith("-result") ||
+        (operation.expect === "saved-state" && new URL(operation.path, appUrl).searchParams.get("kind")?.endsWith("-result"));
+      if (operation.expect.endsWith("-result") && !Array.isArray(payload.results)) throw new Error("Respuesta de resultados inválida");
+      if (operation.expect === "saved-state" && typeof payload.ready !== "boolean") throw new Error("Estado guardado inválido");
+      if (!ready && (resultCheck || (operation.expect === "portfolio" && payload.waitingForResult === true && operation.deadline === undefined))) {
+        report.push({label:operation.label,state:"pending",detail:`Pendiente ${operation.date} ${operation.session ?? ""} · Se conserva el histórico confirmado.`});
+        continue;
+      }
       report.push({ label: operation.label, state: ready ? "ready" : operation.expect === "saved-state" || plan.expired || (operation.finalAttempt ?? plan.window.final) ? "failed" : "pending", detail: ready ? `${operation.date} guardado/verificado` : `Pendiente ${operation.date}${operation.session ? ` ${operation.session}` : ""}${operation.expect === "saved-state" ? ": falta el registro guardado; no se genera fuera de plazo" : ""}` });
     } catch (error) {
-      missing.add(operation.expect);
+
       report.push({ label: operation.label, state: "failed", detail: error instanceof Error ? error.message : "Error de consulta" });
     }
   }

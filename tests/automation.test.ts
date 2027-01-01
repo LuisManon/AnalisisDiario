@@ -35,14 +35,14 @@ test("expired preparation becomes read-only verification of the original targets
   assert.ok(calls.every(path=>path==="/api/automation/status"));
 });
 
-test("expired early attempts still fail for missing records and HTTP errors", async () => {
-  for (const request of [
+test("expired result checks distinguish unpublished draws from HTTP errors", async () => {
+  for (const [index,request] of [
     (async ()=>Response.json({ready:false,date:"2026-11-08",session:"dia"})) as typeof fetch,
     (async ()=>Response.json({error:"storage unavailable"},{status:503})) as typeof fetch
-  ]) {
+  ].entries()) {
     const result=await runAutomation({cron:"17 16 * * *",appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now:local("2026-11-08","19:00"),request});
-    assert.equal(result.failed,true);
-    assert.ok(result.report.some(row=>row.state==="failed"));
+    assert.equal(result.failed,index===1);
+    assert.ok(result.report.some(row=>row.state===(index===1?"failed":"pending")));
   }
 });
 
@@ -145,13 +145,13 @@ test("a provisional result or wrong-date portfolio does not count as success", (
   assert.equal(operationReady(loto, {current: {...payload.current, plays: Array(29).fill({})}}), false);
 });
 
-test("pending publication succeeds on early attempts and fails on final attempt without network retries", async () => {
+test("pending publication remains pending even on the last attempt", async () => {
   let calls = 0;
   const request = (async () => { calls++; return Response.json({ok:true, results:[]}); }) as typeof fetch;
   const early = await runAutomation({cron:"17 16 * * *",appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now:local("2026-11-08","12:17"),request});
   assert.equal(early.failed,false); assert.equal(early.report[0].state,"pending");
   const final = await runAutomation({cron:"17 17 * * *",appUrl:"http://127.0.0.1:3000",writeToken:"fixture-worker-token-with-32-characters",now:local("2026-11-08","13:17"),request});
-  assert.equal(final.failed,true); assert.equal(calls,2);
+  assert.equal(final.failed,false); assert.equal(final.report[0].state,"pending"); assert.equal(calls,2);
 });
 
 test("a failed operation does not stop preparation of other products", async () => {
@@ -260,7 +260,7 @@ test("index publication uses the local worker and reports publication failures",
   await assert.rejects(publishAutomationViews("http://127.0.0.1:3000", (async () => Response.json({error:"storage unavailable"},{status:503})) as typeof fetch, "fixture-worker-token-with-32-characters"), /storage unavailable/);
 });
 
-test("recuperación confirma Día antes de repartir Noche y evita repetir escrituras", async () => {
+test("recuperación prepara Noche sin usar el provisional de Día y evita repetir escrituras", async () => {
   const date = "2026-12-23";
   const writes:string[] = [];
   let confirmed = false, assigned = false;
@@ -279,7 +279,7 @@ test("recuperación confirma Día antes de repartir Noche y evita repetir escrit
   };
   const run = () => runAutomation({cron:"17 16 * * *",recover:true,now:local(date,"12:17"),appUrl:"http://localhost",request,writeToken:"fixture-worker-token-with-32-characters"});
   assert.equal((await run()).failed,false);
-  assert.deepEqual(writes,["/api/la-primera/update"]);
+  assert.deepEqual(writes,["/api/la-primera/update","/api/quinielon/distributor"]);
   confirmed = true;
   assert.equal((await run()).failed,false);
   assert.equal((await run()).failed,false);
@@ -327,4 +327,38 @@ test("Christmas closures skip only canceled slots including late retries and res
   assert.ok(!morning.some(op=>op.date===day.date&&op.session==="noche"));
   assert.ok(automationPlan("37 12 * * *",local("2026-12-26","08:37")).operations.some(op=>op.expect==="portfolio"&&op.date==="2026-12-26"));
   for(const date of ["2026-12-31","2027-01-01"]) assert.equal(kinoTargetDate(local(date,"08:00")),date);
+});
+
+test("New Year recovery prepares open Kino and night assignment despite both missing December results", async () => {
+  const date = "2027-01-01";
+  const writes: string[] = [];
+  const request: typeof fetch = async (input, init) => {
+    const url = new URL(String(input));
+    const params = Object.fromEntries(url.searchParams);
+    if (init?.method !== "POST") {
+      const missing = params.date === "2026-12-31" && (params.kind === "kino-result" || params.session === "noche");
+      return Response.json({...params, ready: !missing && params.kind.endsWith("-result")});
+    }
+    if (url.pathname.endsWith("/update")) return Response.json({ results: [] });
+    writes.push(url.pathname);
+    if (url.pathname.endsWith("/distributor")) return Response.json({date,session:"noche",investors:[1,2,3,4]});
+    return Response.json({current:{targetDate:date,plays:[{}]}});
+  };
+  const result = await runAutomation({cron:"47 16 * * *", recover:true, now:local(date,"12:57"),
+    appUrl:"http://localhost",request,writeToken:"fixture-worker-token-with-32-characters"});
+  assert.equal(result.failed,false);
+  assert.equal(result.report.filter(row=>row.state==="pending").length,2);
+  assert.deepEqual(writes,["/api/super-kino/portfolio","/api/quinielon/distributor"]);
+  assert.ok(!recoveryPlan("17 0 * * *",local(date,"20:55")).operations.some(op=>op.expect==="portfolio"));
+});
+
+test("Kino follow-up with no winner yet remains pending, while invalid responses fail", async () => {
+  for (const valid of [true,false]) {
+    const request:typeof fetch = async input => new URL(String(input)).pathname.endsWith("/update")
+      ? Response.json(valid ? {results:[]} : {}) : Response.json({waitingForResult:true,current:null});
+    const result = await runAutomation({cron:"17 2 * * 0,2-6",now:local("2027-01-01","22:17"),
+      appUrl:"http://localhost",request,writeToken:"fixture-worker-token-with-32-characters"});
+    assert.equal(result.failed,!valid);
+    assert.equal(result.report.at(-1)?.state,"pending");
+  }
 });
