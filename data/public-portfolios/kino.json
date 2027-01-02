@@ -1,8 +1,41 @@
 {
   "version": 1,
-  "sourceVersion": "9ec8b3a338cecff5aa48a39993d321a2b4a5f16ae4c2102f9e364ebaf9b781d9",
+  "sourceVersion": "1c1e00a61d280a84f8dee2b56c23daaaf064fdea53e51aec475af56c067c318e",
   "latestDate": "2026-12-30",
   "snapshots": [
+    {
+      "targetDate": "2027-01-02",
+      "prizes": [
+        {
+          "hits": 10,
+          "amount": 25000000
+        },
+        {
+          "hits": 9,
+          "amount": 200000
+        },
+        {
+          "hits": 8,
+          "amount": 10000
+        },
+        {
+          "hits": 7,
+          "amount": 1000
+        },
+        {
+          "hits": 6,
+          "amount": 300
+        },
+        {
+          "hits": 5,
+          "amount": 60
+        },
+        {
+          "hits": 0,
+          "amount": 80
+        }
+      ]
+    },
     {
       "targetDate": "2027-01-01",
       "prizes": [
